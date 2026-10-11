@@ -234,17 +234,11 @@ public class DBConnection {
                     + "'Get ready to dance & celebrate! The Cultural Club of AIML Department invites you to an evening full of Garba, Dandiya, and festive beats.', "
                     + "'✨ NAVRATRI CARNIVAL 2026 ✨\n\nGet ready to dance & celebrate! 💃🪩\nThe Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️\n\n📅 Date: 29th October 2026\n⏰ Time: 3:00 PM onwards\n📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus\n\n💃 Activities & Highlights:\n• Navratri Garba & Dandiya Beats\n• 🎨 Face & Hand Painting Competition\n• 👗 Traditional Dress Code (Come dressed in your festive best!)\n• 🎵 Live Festive Beats & Music by Student DJs\n\nFaculty Incharges & Leadership:\n• Prof. Firdos Patel (Faculty Incharge)\n• Dr. Smita Ganjare (Faculty Incharge)\n• Dr. Chaitrali Chaudhari (HOD - CSE AIML)\n• Dr. Subhash Shinde (Principal)\n\n🌟 Want to be a participant?\nOfficial Registration Form: https://forms.gle/iiM9pCySvKBxKePV7\n\nCome dressed in your festive best and let us make this Navratri unforgettable! ❤️✨\nSee you all on the Garba floor! 💃🔥\n\nRegards,\nCULTURAL CLUB | AIML Dept', "
                     + "'Cultural', 'CSE (AI & ML)', 'All Years (FE, SE, TE, BE)', '2026-10-29', '3:00 PM', '7:00 PM', 'QUADRANGLE, 4th floor, C Wing', 'AIMSA', 'aimsa@ltce.in | Cultural Council Desk', '2026-10-29', 300, 'Open to all LTCE students. Traditional dress code mandatory.', 'navratri_carnival.jpg', 'Published', 1, "
-                    + "'Student DJ Performances, Face & Hand Painting Prizes, Festive Refreshments', 'Cultural Activity - Attendance Provided for Scheduled Slots', 'EXTERNAL_FORM', 'https://forms.gle/iiM9pCySvKBxKePV7'), "
-
-                    + "(7, 'CESA CodeSprint 2026 - Campus Algorithmic Challenge', "
-                    + "'Annual competitive coding challenge hosted by CESA for all LTCE coders. Test your DSA, problem solving, and logic skills!', "
-                    + "'Computer Engineering Students Association (CESA) presents CESA CodeSprint 2026!\n\nChallenge your algorithmic thinking and compete against top programmers across Lokmanya Tilak College of Engineering.\n\nHighlights:\n• Live Coding rounds on HackerRank / CodeChef\n• Exciting tech prizes & Certificates of Excellence\n• Fast-track selection for Inter-College SIH hackathon teams\n• Faculty & Senior Mentor Review\n\nOpen to all LTCE students. 1-Click direct enrollment via CampusConnect!', "
-                    + "'Technical', 'Computer Engineering', 'All Years (FE, SE, TE, BE)', '2026-10-26', '3:00 PM', '5:30 PM', 'Computer Labs (4th Floor) & Online Portal', 'CESA', 'cesa@ltce.in | Student Association Desk', '2026-10-26', 150, 'Open to all branches & years of LTCE', 'cesa_codesprint.png', 'Published', 1, "
-                    + "'Merit Certificates, Cash Prizes for Top 3, Official Placement Team Recommendation', 'Official Duty Leave (Attendance) Provided', 'INTERNAL', NULL);");
+                    + "'Student DJ Performances, Face & Hand Painting Prizes, Festive Refreshments', 'Cultural Activity - Attendance Provided for Scheduled Slots', 'EXTERNAL_FORM', 'https://forms.gle/iiM9pCySvKBxKePV7');");
 
             // Clean up old events and maintain published/completed status
-            stmt.executeUpdate("DELETE FROM events WHERE id NOT IN (1, 2, 3, 4, 5, 6, 7);");
-            stmt.executeUpdate("UPDATE events SET status = 'Published' WHERE id IN (6, 7);");
+            stmt.executeUpdate("DELETE FROM events WHERE id NOT IN (1, 2, 3, 4, 5, 6);");
+            stmt.executeUpdate("UPDATE events SET status = 'Published' WHERE id IN (6);");
             stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE id IN (1, 2, 3, 4, 5);");
 
             // Sanitize all existing event titles and descriptions: strip out em-dashes and literal escaped newlines

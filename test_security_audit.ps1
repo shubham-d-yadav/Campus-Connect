@@ -214,17 +214,47 @@ if ($regStatus -eq "302" -and $regLocation -match "dashboard" -and $rawDupText -
 # TEST 12: Authenticated 1-Click Event Registration & Concurrency Guard
 # ----------------------------------------------------------------------
 Write-Host "`n[TEST 12] Authenticated 1-Click Registration & Double-Click Guard" -ForegroundColor Yellow
-$eventDetailsHtml = & curl.exe -s -b "scratch_student_cookies.txt" "$baseUrl/event-details?id=7"
+
+# Login as Admin to post temporary internal verification event
+$tAdminInit = & curl.exe -s -i -c "scratch_adm_tmp.txt" "$baseUrl/login"
+$tAdminCsrf = ([regex]::Match($tAdminInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
+$tAdminLog = & curl.exe -s -i -b "scratch_adm_tmp.txt" -c "scratch_adm_tmp.txt" `
+    -d "email=admin@campusconnect.com&password=admin123&csrfToken=$tAdminCsrf" "$baseUrl/login"
+$tCreatePage = & curl.exe -s -b "scratch_adm_tmp.txt" "$baseUrl/admin/create-event"
+$tPostCsrf = ([regex]::Match($tCreatePage, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
+
+$tCreateResp = & curl.exe -s -i -b "scratch_adm_tmp.txt" `
+    -F "title=Audit Verification Event" `
+    -F "eventDate=2026-11-25" `
+    -F "venue=Auditorium" `
+    -F "organizerName=CESA" `
+    -F "registrationMode=INTERNAL" `
+    -F "status=Published" `
+    -F "csrfToken=$tPostCsrf" `
+    "$baseUrl/admin/create-event"
+
+# Find newly created event ID from admin dashboard
+$adminDashHtml = & curl.exe -s -b "scratch_adm_tmp.txt" "$baseUrl/admin/dashboard"
+$dynEventId = ([regex]::Match($adminDashHtml, 'id=(\d+)["'']?>Audit Verification Event')).Groups[1].Value
+if (-not $dynEventId) {
+    $dynEventId = ([regex]::Match($adminDashHtml, 'edit-event\?id=(\d+)')).Groups[1].Value
+}
+
+$eventDetailsHtml = & curl.exe -s -b "scratch_student_cookies.txt" "$baseUrl/event-details?id=$dynEventId"
 $clickCsrf = ([regex]::Match($eventDetailsHtml, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 $hasOneClickBtn = $eventDetailsHtml -match "1-Click Register Now"
 
 # First 1-Click Registration
-$clickResp1 = & curl.exe -s -i -b "scratch_student_cookies.txt" -c "scratch_student_cookies.txt" -d "eventId=7&csrfToken=$clickCsrf" "$baseUrl/register-event"
+$clickResp1 = & curl.exe -s -i -b "scratch_student_cookies.txt" -c "scratch_student_cookies.txt" -d "eventId=$dynEventId&csrfToken=$clickCsrf" "$baseUrl/register-event"
 $clickStatus1 = ($clickResp1 | Select-String "Location: (.*)").Matches.Groups[1].Value
 
 # Immediate Second Click (Double-click / replay attack)
-$clickResp2 = & curl.exe -s -i -b "scratch_student_cookies.txt" -c "scratch_student_cookies.txt" -d "eventId=7&csrfToken=$clickCsrf" "$baseUrl/register-event"
+$clickResp2 = & curl.exe -s -i -b "scratch_student_cookies.txt" -c "scratch_student_cookies.txt" -d "eventId=$dynEventId&csrfToken=$clickCsrf" "$baseUrl/register-event"
 $clickStatus2 = ($clickResp2 | Select-String "Location: (.*)").Matches.Groups[1].Value
+
+# Clean up temporary test event so DB remains 100% clean
+$delResp = & curl.exe -s -i -b "scratch_adm_tmp.txt" -d "id=$dynEventId&csrfToken=$tPostCsrf" "$baseUrl/admin/delete-event"
+Remove-Item -Path "scratch_adm_tmp.txt" -ErrorAction SilentlyContinue
 
 if ($hasOneClickBtn -and $clickStatus1 -match "status=registered_success" -and $clickStatus2 -match "status=already_registered") {
     Write-Host " PASS: First click registered successfully with session profile ($clickStatus1); second click safely blocked as already_registered ($clickStatus2)" -ForegroundColor Green
