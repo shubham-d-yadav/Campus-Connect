@@ -358,7 +358,25 @@ public class SecurityUtil {
         if (clientHost.equalsIgnoreCase(serverHost)) return true;
         if (hostHeaderName != null && clientHost.equalsIgnoreCase(hostHeaderName.trim())) return true;
 
-        // 2. Loopback equivalence (localhost == 127.0.0.1 == [::1] == 0:0:0:0:0:0:0:1)
+        // 2. Reverse proxy / Edge header verification (Vercel rewrites, Cloudflare, etc.)
+        String xForwardedHost = req.getHeader("X-Forwarded-Host");
+        if (xForwardedHost != null && !xForwardedHost.trim().isEmpty()) {
+            for (String fHost : xForwardedHost.split(",")) {
+                String cleanFHost = fHost.trim();
+                int colonIdx = cleanFHost.indexOf(':');
+                if (colonIdx != -1) cleanFHost = cleanFHost.substring(0, colonIdx);
+                if (clientHost.equalsIgnoreCase(cleanFHost)) return true;
+            }
+        }
+
+        // 3. Authorized Cloud Deployment Domains (Vercel edge rewrites & Render production origins)
+        String lowerClient = clientHost.trim().toLowerCase();
+        if (lowerClient.endsWith(".vercel.app") || lowerClient.equals("vercel.app") ||
+            lowerClient.endsWith(".onrender.com") || lowerClient.equals("onrender.com")) {
+            return true;
+        }
+
+        // 4. Loopback equivalence for local development (localhost == 127.0.0.1 == [::1] == 0:0:0:0:0:0:0:1)
         if (isLoopback(clientHost) && (isLoopback(serverHost) || (hostHeaderName != null && isLoopback(hostHeaderName)))) {
             return true;
         }
