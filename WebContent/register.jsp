@@ -22,6 +22,7 @@
         <% } %>
 
         <form id="studentRegisterForm" action="<%= request.getContextPath() %>/register" method="POST">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
             <div class="form-group">
                 <label class="form-label" for="regName">Full Name</label>
                 <input type="text" id="regName" name="name" class="form-control" placeholder="Enter your full name" required value="<%= enteredName != null ? util.SecurityUtil.escapeHtml(enteredName) : "" %>">

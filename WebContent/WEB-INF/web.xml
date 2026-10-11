@@ -32,9 +32,9 @@
         <url-pattern>/admin/*</url-pattern>
     </filter-mapping>
 
-    <!-- Session Security Configuration: 60 minutes, HttpOnly Cookie -->
+    <!-- Session Security Configuration: 30 minutes, HttpOnly Cookie -->
     <session-config>
-        <session-timeout>60</session-timeout>
+        <session-timeout>30</session-timeout>
         <cookie-config>
             <http-only>true</http-only>
             <secure>false</secure>

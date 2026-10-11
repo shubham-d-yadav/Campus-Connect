@@ -58,6 +58,12 @@ public class EventDAO {
         e.setImage(rs.getString("image"));
         e.setStatus(rs.getString("status"));
         e.setCreatedBy(rs.getInt("created_by"));
+        try {
+            e.setBenefits(rs.getString("benefits"));
+        } catch (Exception ignored) {}
+        try {
+            e.setAttendance(rs.getString("attendance"));
+        } catch (Exception ignored) {}
 
         try {
             e.setCreatedAt(rs.getTimestamp("created_at"));
@@ -216,8 +222,8 @@ public class EventDAO {
     public boolean createEvent(Event event) {
         String sql = "INSERT INTO events (title, short_description, description, category, department, eligible_year, "
                 + "event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, "
-                + "max_participants, eligibility, image, status, created_by) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "max_participants, eligibility, image, status, created_by, benefits, attendance) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -240,6 +246,8 @@ public class EventDAO {
             ps.setString(16, event.getImage());
             ps.setString(17, event.getStatus() != null ? event.getStatus() : "Published");
             ps.setInt(18, event.getCreatedBy());
+            ps.setString(19, event.getBenefits() != null ? event.getBenefits() : "");
+            ps.setString(20, event.getAttendance() != null ? event.getAttendance() : "Official Duty Leave (Attendance) Provided");
 
             int rows = ps.executeUpdate();
             if (rows > 0) {
@@ -264,7 +272,7 @@ public class EventDAO {
         String sql = "UPDATE events SET title = ?, short_description = ?, description = ?, category = ?, department = ?, "
                 + "eligible_year = ?, event_date = ?, start_time = ?, end_time = ?, venue = ?, organizer_name = ?, "
                 + "organizer_contact = ?, registration_deadline = ?, max_participants = ?, eligibility = ?, "
-                + "image = ?, status = ? WHERE id = ?";
+                + "image = ?, status = ?, benefits = ?, attendance = ? WHERE id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -286,7 +294,9 @@ public class EventDAO {
             ps.setString(15, event.getEligibility());
             ps.setString(16, event.getImage());
             ps.setString(17, event.getStatus());
-            ps.setInt(18, event.getId());
+            ps.setString(18, event.getBenefits() != null ? event.getBenefits() : "");
+            ps.setString(19, event.getAttendance() != null ? event.getAttendance() : "Official Duty Leave (Attendance) Provided");
+            ps.setInt(20, event.getId());
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {

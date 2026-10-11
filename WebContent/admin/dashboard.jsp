@@ -156,6 +156,7 @@
                                         Edit
                                     </a>
                                     <form action="<%= request.getContextPath() %>/admin/delete-event" method="POST" onsubmit="return confirm('Are you sure you want to delete this event?');" style="display:inline; margin:0;">
+                                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                                         <input type="hidden" name="id" value="<%= e.getId() %>">
                                         <button type="submit" class="btn btn-danger btn-xs" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;" title="Delete">
                                             &times;
@@ -201,17 +202,17 @@
                         for (Registration reg : recentRegs) { 
                     %>
                         <tr>
-                            <td><strong style="color:var(--ltce-navy);"><%= reg.getUserName() %></strong></td>
-                            <td style="color:#64748b; font-size:0.825rem;"><%= reg.getUserEmail() %></td>
-                            <td style="color:#475569; font-size:0.825rem;"><%= reg.getUserDepartment() %> (<%= reg.getUserYear() %>)</td>
+                            <td><strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong></td>
+                            <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
+                            <td style="color:#475569; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %> (<%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %>)</td>
                             <td>
                                 <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="font-weight:600; color:var(--primary); font-size:0.875rem;">
-                                    <%= reg.getEventTitle() %>
+                                    <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>
                                 </a>
                             </td>
                             <td style="font-size:0.8rem; color:#64748b;"><%= reg.getFormattedRegisteredAt() %></td>
                             <td>
-                                <span class="seat-status-pill open" style="font-size:0.725rem;">&#10003; <%= reg.getStatus() %></span>
+                                <span class="seat-status-pill open" style="font-size:0.725rem;">&#10003; <%= util.SecurityUtil.escapeHtml(reg.getStatus()) %></span>
                             </td>
                         </tr>
                     <%  } 

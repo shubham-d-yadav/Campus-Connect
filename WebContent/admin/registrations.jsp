@@ -27,7 +27,7 @@
                 &larr; Back to Admin Dashboard
             </a>
             <h1 class="page-title" style="margin-top:4px;">
-                <%= event != null ? "Attendees: " + event.getTitle() : "All Event Registrations" %>
+                <%= event != null ? "Attendees: " + util.SecurityUtil.escapeHtml(event.getTitle()) : "All Event Registrations" %>
             </h1>
             <p class="page-subtitle">
                 Official registration roster for faculty coordinators and HOD verification.
@@ -52,7 +52,7 @@
                 <option value="">-- All Recent Registrations --</option>
                 <% for (Event e : allEvents) { %>
                     <option value="<%= e.getId() %>" <%= (event != null && event.getId() == e.getId()) ? "selected" : "" %>>
-                        <%= e.getTitle() %> (<%= e.getFormattedDate() %>)
+                        <%= util.SecurityUtil.escapeHtml(e.getTitle()) %> (<%= e.getFormattedDate() %>)
                     </option>
                 <% } %>
             </select>
@@ -85,15 +85,15 @@
                     %>
                         <tr>
                             <td><%= idx++ %></td>
-                            <td><strong style="color:var(--secondary);"><%= reg.getUserName() %></strong></td>
-                            <td><%= reg.getUserEmail() %></td>
-                            <td><%= reg.getUserDepartment() %></td>
-                            <td><%= reg.getUserYear() %></td>
-                            <td><%= reg.getEventTitle() %></td>
+                            <td><strong style="color:var(--secondary);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong></td>
+                            <td><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
+                            <td><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
+                            <td><%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %></td>
+                            <td><%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %></td>
                             <td style="font-size:0.8rem; color:var(--text-muted);"><%= reg.getFormattedRegisteredAt() %></td>
                             <td>
                                 <span class="seat-status-pill open" style="font-size:0.75rem;">
-                                    &#10003; <%= reg.getStatus() %>
+                                    &#10003; <%= util.SecurityUtil.escapeHtml(reg.getStatus()) %>
                                 </span>
                             </td>
                         </tr>

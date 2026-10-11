@@ -25,7 +25,7 @@
     <div class="dashboard-header-row">
         <div>
             <h1 class="page-title">
-                <%= (authUser != null) ? "Welcome back, " + authUser.getName().split(" ")[0] : "Discover Campus Events" %>
+                <%= (authUser != null) ? "Welcome back, " + util.SecurityUtil.escapeHtml(authUser.getName().split(" ")[0]) : "Discover Campus Events" %>
             </h1>
             <p class="page-subtitle">
                 Browse workshops, hackathons, and student activities across LTCE.
@@ -102,7 +102,7 @@
                     </span>
                     <input type="text" id="clientSearchInput" name="search" class="form-control search-input" 
                            placeholder="Search events, guest speakers, GDG, AIMSA, hackathons..." 
-                           value="<%= curSearch != null ? curSearch : "" %>">
+                           value="<%= curSearch != null ? util.SecurityUtil.escapeHtml(curSearch) : "" %>">
                 </div>
                 <button type="submit" class="btn btn-primary">Search</button>
                 <% if ((curSearch != null && !curSearch.isEmpty()) || (curCat != null && !curCat.isEmpty() && !"All".equals(curCat)) || (curDept != null && !curDept.isEmpty() && !"All".equals(curDept))) { %>
@@ -168,15 +168,15 @@
             for (Event e : events) { 
         %>
             <div class="event-card event-card-item" 
-                 data-title="<%= e.getTitle().toLowerCase() %>" 
-                 data-organizer="<%= e.getOrganizerName().toLowerCase() %>" 
-                 data-category="<%= e.getCategory().toLowerCase() %>"
-                 data-dept="<%= e.getDepartment().toLowerCase() %>"
-                 data-year="<%= e.getEligibleYear().toLowerCase() %>">
+                 data-title="<%= util.SecurityUtil.escapeHtml(e.getTitle().toLowerCase()) %>" 
+                 data-organizer="<%= util.SecurityUtil.escapeHtml(e.getOrganizerName().toLowerCase()) %>" 
+                 data-category="<%= util.SecurityUtil.escapeHtml(e.getCategory().toLowerCase()) %>"
+                 data-dept="<%= util.SecurityUtil.escapeHtml(e.getDepartment().toLowerCase()) %>"
+                 data-year="<%= util.SecurityUtil.escapeHtml(e.getEligibleYear().toLowerCase()) %>">
 
                 <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" class="event-card-media" style="display:block;">
-                    <img src="<%= request.getContextPath() %>/images/<%= e.getImage() %>" alt="<%= e.getTitle() %>" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
-                    <span class="event-type-badge"><%= e.getCategory() %></span>
+                    <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(e.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
+                    <span class="event-type-badge"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span>
                     <% if (e.isPastEvent()) { %>
                         <span class="card-concluded-badge">Past Event</span>
                     <% } %>
@@ -201,7 +201,14 @@
                 </a>
 
                 <div class="event-card-body">
-                    <div class="event-dept-tag"><%= e.getDepartment() %> &bull; <%= e.getEligibleYear() %></div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+                        <span class="event-dept-tag" style="margin-bottom:0;"><%= e.getDepartment() %> &bull; <%= e.getEligibleYear() %></span>
+                        <% if (e.isDutyLeaveProvided()) { %>
+                            <span style="font-size:0.675rem; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #bbf7d0; padding:1px 6px; border-radius:4px; flex-shrink:0;" title="Official College Duty Leave Provided">
+                                &#127891; Duty Leave
+                            </span>
+                        <% } %>
+                    </div>
                     <h3 class="event-card-title"><%= e.getTitle() %></h3>
                     <p class="event-card-desc"><%= e.getShortDescription() %></p>
 

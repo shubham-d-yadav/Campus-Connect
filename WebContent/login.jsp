@@ -24,6 +24,7 @@
         <% } %>
 
         <form action="<%= request.getContextPath() %>/login" method="POST">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
             <% if (redirect != null) { %>
                 <input type="hidden" name="redirect" value="<%= util.SecurityUtil.escapeHtml(redirect) %>">
             <% } %>

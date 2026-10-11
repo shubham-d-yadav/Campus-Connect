@@ -21,6 +21,9 @@ public class RegisterServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        // Initialize CSRF token
+        util.SecurityUtil.getOrCreateCsrfToken(req.getSession(true));
+
         HttpSession session = req.getSession(false);
         if (session != null && session.getAttribute("currentUser") != null) {
             resp.sendRedirect(req.getContextPath() + "/dashboard");
@@ -29,8 +32,32 @@ public class RegisterServlet extends HttpServlet {
         req.getRequestDispatcher("/register.jsp").forward(req, resp);
     }
 
+    // IP-based rate limiting on registration to prevent bot flooding
+    private static final java.util.concurrent.ConcurrentHashMap<String, long[]> regAttempts = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int MAX_REG_ATTEMPTS = 5;
+    private static final long REG_LOCK_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String clientIp = util.SecurityUtil.getClientIp(req);
+        long now = System.currentTimeMillis();
+
+        if (regAttempts.size() > 500) {
+            regAttempts.entrySet().removeIf(e -> (now - e.getValue()[1] >= REG_LOCK_WINDOW_MS));
+        }
+
+        long[] ipData = regAttempts.get(clientIp);
+        if (ipData != null) {
+            if (now - ipData[1] < REG_LOCK_WINDOW_MS && ipData[0] >= MAX_REG_ATTEMPTS) {
+                long remainingMin = Math.max(1, (REG_LOCK_WINDOW_MS - (now - ipData[1])) / 60000);
+                req.setAttribute("errorMessage", "Too many account registrations from this network. Please wait " + remainingMin + " minutes.");
+                req.getRequestDispatcher("/register.jsp").forward(req, resp);
+                return;
+            } else if (now - ipData[1] >= REG_LOCK_WINDOW_MS) {
+                regAttempts.remove(clientIp);
+            }
+        }
+
         String name = req.getParameter("name");
         String email = req.getParameter("email");
         String password = req.getParameter("password");
@@ -105,6 +132,7 @@ public class RegisterServlet extends HttpServlet {
             }
             HttpSession session = req.getSession(true);
             session.setAttribute("currentUser", newUser);
+            util.SecurityUtil.getOrCreateCsrfToken(session);
             resp.sendRedirect(req.getContextPath() + "/dashboard?registered=true");
         } else {
             req.setAttribute("errorMessage", "Failed to create account due to a database error. Please try again.");

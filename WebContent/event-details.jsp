@@ -113,21 +113,70 @@
                 </div>
             </div>
 
+            <!-- Attendance / Duty Leave Banner -->
+            <% if (event.hasAttendance()) { %>
+                <div class="attendance-notice-box" style="background:<%= event.isDutyLeaveProvided() ? "#f0fdf4" : "var(--bg-alt)" %>; border:1px solid <%= event.isDutyLeaveProvided() ? "#bbf7d0" : "var(--border-color)" %>; border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; align-items:flex-start; gap:12px;">
+                    <span style="font-size:1.4rem; line-height:1;">&#127891;</span>
+                    <div>
+                        <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "var(--text-primary)" %>; font-size:0.95rem;">
+                            Attendance Policy: <%= util.SecurityUtil.escapeHtml(event.getAttendance()) %>
+                        </div>
+                        <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "var(--text-muted)" %>; line-height:1.4;">
+                            <% if (event.isDutyLeaveProvided()) { %>
+                                Official Duty Leave (DL) / College attendance will be officially recorded by the department for all participating students.
+                            <% } else { %>
+                                Attendance is subject to department schedule. Please confirm with your class coordinator.
+                            <% } %>
+                        </p>
+                    </div>
+                </div>
+            <% } %>
+
             <!-- About Event Section -->
             <div class="details-section">
                 <h3>About This Opportunity</h3>
                 <div style="white-space: pre-line; line-height: 1.7; color: var(--text-secondary); font-size: 0.95rem;">
-                    <%= event.getDescription().replaceAll("(?i)(https?://[^\\s<]+)", "<a href=\"$1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--ltce-blue-light); font-weight:700; text-decoration:underline;\">$1 &nearr;</a>") %>
+                    <%
+                        String rawDesc = (event.getDescription() != null) ? event.getDescription() : "";
+                        String safeDesc = util.SecurityUtil.escapeHtml(rawDesc);
+                        String linkedDesc = safeDesc.replaceAll("(?i)(https?://[^\\s&<]+)", "<a href=\"$1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--ltce-blue-light); font-weight:700; text-decoration:underline;\">$1 &nearr;</a>");
+                    %>
+                    <%= linkedDesc %>
                 </div>
             </div>
+
+            <!-- Perks & Rewards (GDG Passes, T-Shirts, Prizes, Certs) -->
+            <% if (event.hasBenefits()) { %>
+                <div class="details-section perks-rewards-card" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:var(--radius-sm); padding:1.25rem; margin-bottom:1.5rem;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:0.75rem;">
+                        <span style="font-size:1.25rem;">&#127873;</span>
+                        <h3 style="margin:0; font-size:1.05rem; color:var(--ltce-navy); font-weight:800;">Perks, Goodies &amp; Rewards</h3>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                        <% 
+                            String[] perkList = event.getBenefits().split("[,;•|\\n]+");
+                            for (String perk : perkList) {
+                                String pTrim = perk.trim();
+                                if (!pTrim.isEmpty()) {
+                        %>
+                            <span class="perk-tag-item" style="background:#ffffff; border:1px solid #cbd5e1; color:var(--primary); font-weight:700; font-size:0.835rem; padding:6px 12px; border-radius:6px; display:inline-flex; align-items:center; gap:6px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+                                <span style="color:#f59e0b;">&#9733;</span> <%= util.SecurityUtil.escapeHtml(pTrim) %>
+                            </span>
+                        <% 
+                                }
+                            } 
+                        %>
+                    </div>
+                </div>
+            <% } %>
 
             <!-- Eligibility & Rules -->
             <div class="details-section">
                 <h3>Eligibility & Guidelines</h3>
                 <p>
-                    <strong>Who can participate:</strong> <%= event.getEligibility() != null ? event.getEligibility() : "Open to all students" %><br>
-                    <strong>Eligible Branches:</strong> <%= event.getDepartment() %><br>
-                    <strong>Eligible Academic Years:</strong> <%= event.getEligibleYear() %><br>
+                    <strong>Who can participate:</strong> <%= event.getEligibility() != null ? util.SecurityUtil.escapeHtml(event.getEligibility()) : "Open to all students" %><br>
+                    <strong>Eligible Branches:</strong> <%= util.SecurityUtil.escapeHtml(event.getDepartment()) %><br>
+                    <strong>Eligible Academic Years:</strong> <%= util.SecurityUtil.escapeHtml(event.getEligibleYear()) %><br>
                     <strong>Last Date to Register:</strong> <%= event.getFormattedDeadline() %>
                 </p>
             </div>
@@ -142,9 +191,11 @@
                 </div>
                 <div style="display:flex; gap:8px;">
                     <button type="button" id="btnShareWhatsApp" class="btn btn-sm" style="background:#25D366; color:#fff;"
-                            data-title="<%= event.getTitle() %>" 
-                            data-date="<%= event.getFormattedDate() %>" 
-                            data-venue="<%= event.getVenue() %>">
+                            data-title="<%= util.SecurityUtil.escapeHtml(event.getTitle()) %>" 
+                            data-date="<%= util.SecurityUtil.escapeHtml(event.getFormattedDate()) %>" 
+                            data-venue="<%= util.SecurityUtil.escapeHtml(event.getVenue()) %>"
+                            data-benefits="<%= event.hasBenefits() ? util.SecurityUtil.escapeHtml(event.getBenefits()) : "" %>"
+                            data-attendance="<%= event.hasAttendance() ? util.SecurityUtil.escapeHtml(event.getAttendance()) : "" %>">
                         Share on WhatsApp
                     </button>
                     <button type="button" id="btnCopyLink" class="btn btn-secondary btn-sm">Copy Link</button>
@@ -179,9 +230,15 @@
                 </div>
             </div>
 
-            <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem; line-height:1.4;">
+            <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem; line-height:1.5;">
                 <div><strong>Deadline:</strong> <%= event.getFormattedDeadline() %></div>
                 <div><strong>Registration Fee:</strong> <span style="color:var(--success); font-weight:700;">FREE (Sponsored)</span></div>
+                <% if (event.hasAttendance()) { %>
+                    <div><strong>Attendance:</strong> <span style="color:<%= event.isDutyLeaveProvided() ? "var(--success)" : "var(--text-primary)" %>; font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getAttendance()) %></span></div>
+                <% } %>
+                <% if (event.hasBenefits()) { %>
+                    <div><strong>Perks:</strong> <span style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getBenefits()) %></span></div>
+                <% } %>
             </div>
 
             <!-- Action Buttons -->
@@ -206,6 +263,7 @@
 
                 <% if (!event.isPastEvent()) { %>
                     <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                         <input type="hidden" name="eventId" value="<%= event.getId() %>">
                         <button type="submit" class="btn btn-outline btn-full btn-sm" style="color:var(--danger); border-color:var(--danger-border);">
                             Cancel Registration
@@ -218,6 +276,7 @@
                 </button>
             <% } else if (event.isRegistrationOpen()) { %>
                 <form action="<%= request.getContextPath() %>/register-event" method="POST">
+                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                     <input type="hidden" name="eventId" value="<%= event.getId() %>">
                     <button type="submit" class="btn btn-primary btn-full btn-lg">
                         Register Now
@@ -306,6 +365,7 @@
                     <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity:0.65;">Concluded</button>
                 <% } else if (event.isRegistrationOpen()) { %>
                     <form action="<%= request.getContextPath() %>/register-event" method="POST" style="margin:0;">
+                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                         <input type="hidden" name="eventId" value="<%= event.getId() %>">
                         <button type="submit" class="btn btn-primary btn-sm" style="font-weight:800; padding:9px 18px;">
                             Register Now &rarr;

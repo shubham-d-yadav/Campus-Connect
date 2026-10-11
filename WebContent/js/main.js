@@ -184,9 +184,15 @@ function initSaveButtons() {
             const formData = new FormData();
             formData.append('eventId', eventId);
             formData.append('ajax', 'true');
+            if (typeof csrfToken !== 'undefined' && csrfToken) {
+                formData.append('csrfToken', csrfToken);
+            }
 
             fetch(contextPath + '/toggle-save', {
                 method: 'POST',
+                headers: {
+                    'X-CSRF-Token': (typeof csrfToken !== 'undefined') ? csrfToken : ''
+                },
                 body: formData
             })
             .then(res => {
@@ -254,15 +260,26 @@ function initShareButtons() {
     const shareBtn = document.getElementById('btnShareWhatsApp');
     if (shareBtn) {
         shareBtn.addEventListener('click', function () {
-            const title = this.getAttribute('data-title');
-            const date = this.getAttribute('data-date');
-            const venue = this.getAttribute('data-venue');
+            const title = this.getAttribute('data-title') || '';
+            const date = this.getAttribute('data-date') || '';
+            const venue = this.getAttribute('data-venue') || '';
+            const benefits = this.getAttribute('data-benefits') || '';
+            const attendance = this.getAttribute('data-attendance') || '';
             const url = window.location.href;
+
+            let extraInfo = '';
+            if (attendance) {
+                extraInfo += `🎓 *Attendance Policy:* ${attendance}\n`;
+            }
+            if (benefits) {
+                extraInfo += `🎁 *Perks & Rewards:* ${benefits}\n`;
+            }
 
             const text = encodeURIComponent(
                 `📢 *${title}*\n\n` +
                 `🗓 Date: ${date}\n` +
-                `📍 Venue: ${venue}\n\n` +
+                `📍 Venue: ${venue}\n` +
+                (extraInfo ? `${extraInfo}\n` : '\n') +
                 `👉 View complete details & register officially on CampusConnect:\n${url}`
             );
 

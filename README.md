@@ -295,13 +295,13 @@ For academic viva demonstrations and evaluation, predefined accounts are ready:
 
 ### Running on Windows:
 
-1. **Option A — One-Click Batch Script:**
+1. **Option A - One-Click Batch Script:**
    ```cmd
    .\run.bat
    ```
    *(Automatically compiles sources, deploys to Tomcat, and starts the server)*
 
-2. **Option B — PowerShell Script:**
+2. **Option B - PowerShell Script:**
    ```powershell
    .\run.ps1
    ```

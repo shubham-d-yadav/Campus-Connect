@@ -32,6 +32,10 @@ public class Event {
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
+    // Academic & student value additions
+    private String benefits;    // Key Perks, Rewards & Goodies (e.g. Devcon passes, T-shirts, prizes)
+    private String attendance;  // Duty Leave (Attendance) Policy (e.g. Official Duty Leave Provided)
+
     // View helper properties
     private int registeredCount;
     private boolean userRegistered;
@@ -106,6 +110,31 @@ public class Event {
 
     public Timestamp getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Timestamp updatedAt) { this.updatedAt = updatedAt; }
+
+    public String getBenefits() { return benefits; }
+    public void setBenefits(String benefits) { this.benefits = benefits; }
+
+    public String getAttendance() { 
+        if (attendance == null || attendance.trim().isEmpty()) {
+            return "Official Duty Leave (Attendance) Provided";
+        }
+        return attendance; 
+    }
+    public void setAttendance(String attendance) { this.attendance = attendance; }
+
+    public boolean hasBenefits() {
+        return benefits != null && !benefits.trim().isEmpty();
+    }
+
+    public boolean hasAttendance() {
+        return attendance != null && !attendance.trim().isEmpty();
+    }
+
+    public boolean isDutyLeaveProvided() {
+        if (attendance == null) return true;
+        String a = attendance.toLowerCase();
+        return a.contains("duty leave") || a.contains("attendance provided") || a.contains("dl provided");
+    }
 
     public int getRegisteredCount() { return registeredCount; }
     public void setRegisteredCount(int registeredCount) { this.registeredCount = registeredCount; }

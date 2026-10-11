@@ -3,6 +3,11 @@
 <%@ page import="java.util.List" %>
 <%
     request.setAttribute("pageTitle", "Saved Opportunities");
+    model.User authUser = (session != null) ? (model.User) session.getAttribute("currentUser") : null;
+    if (authUser == null) {
+        response.sendRedirect(request.getContextPath() + "/login?redirect=" + request.getContextPath() + "/saved-events");
+        return;
+    }
     List<Event> savedEvents = (List<Event>) request.getAttribute("savedEvents");
 %>
 <jsp:include page="includes/header.jsp" />
@@ -22,28 +27,29 @@
             <% for (Event e : savedEvents) { %>
                 <div class="event-card">
                     <div class="event-card-media">
-                        <img src="<%= request.getContextPath() %>/images/<%= e.getImage() %>" alt="<%= e.getTitle() %>" onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'">
-                        <span class="event-type-badge"><%= e.getCategory() %></span>
+                        <img src="<%= request.getContextPath() %>/images/<%= e.getImage() %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'">
+                        <span class="event-type-badge"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span>
                     </div>
 
                     <div class="event-card-body">
-                        <div class="event-dept-tag"><%= e.getDepartment() %> &bull; <%= e.getEligibleYear() %></div>
-                        <h3 class="event-card-title"><%= e.getTitle() %></h3>
-                        <p class="event-card-desc"><%= e.getShortDescription() %></p>
+                        <div class="event-dept-tag"><%= util.SecurityUtil.escapeHtml(e.getDepartment()) %> &bull; <%= util.SecurityUtil.escapeHtml(e.getEligibleYear()) %></div>
+                        <h3 class="event-card-title"><%= util.SecurityUtil.escapeHtml(e.getTitle()) %></h3>
+                        <p class="event-card-desc"><%= util.SecurityUtil.escapeHtml(e.getShortDescription()) %></p>
 
                         <div class="event-meta-list">
                             <div class="event-meta-item">
                                 <span>&#128197;</span>
-                                <span><%= e.getFormattedDate() %> &bull; <%= e.getStartTime() %></span>
+                                <span><%= e.getFormattedDate() %> &bull; <%= util.SecurityUtil.escapeHtml(e.getStartTime()) %></span>
                             </div>
                             <div class="event-meta-item">
                                 <span>&#128205;</span>
-                                <span><%= e.getVenue() %></span>
+                                <span><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></span>
                             </div>
                         </div>
 
                         <div class="event-card-footer">
                             <form action="<%= request.getContextPath() %>/toggle-save" method="POST" style="margin:0;">
+                                <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                                 <input type="hidden" name="eventId" value="<%= e.getId() %>">
                                 <input type="hidden" name="returnUrl" value="<%= request.getContextPath() %>/saved-events">
                                 <button type="submit" class="btn btn-sm btn-outline" style="color:var(--danger); border-color:var(--danger-border);">

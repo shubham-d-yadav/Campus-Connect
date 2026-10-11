@@ -30,19 +30,12 @@ public class UserDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String storedHash = rs.getString("password");
-                    String inputHash = hashPassword(password);
+                    boolean valid = util.SecurityUtil.verifyPassword(password, storedHash);
 
-                    boolean hashMatches = java.security.MessageDigest.isEqual(
-                            storedHash.toLowerCase().getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                            inputHash.toLowerCase().getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                    );
-                    boolean plainMatches = storedHash.equals(password);
-
-                    // Allow direct match or SHA-256 hash match
-                    if (hashMatches || plainMatches) {
-                        // If password was stored in plain text, upgrade it to SHA-256 hash immediately
-                        if (plainMatches && !hashMatches) {
-                            upgradePassword(rs.getInt("id"), inputHash);
+                    if (valid) {
+                        // If password was stored in plain text or legacy SHA-256, upgrade to PBKDF2 immediately
+                        if (util.SecurityUtil.needsPasswordUpgrade(storedHash)) {
+                            upgradePassword(rs.getInt("id"), util.SecurityUtil.hashPassword(password));
                         }
 
                         User user = new User();
@@ -158,17 +151,7 @@ public class UserDAO {
     }
 
     public static String hashPassword(String password) {
-        if (password == null) return "";
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(password.getBytes("UTF-8"));
-            StringBuilder sb = new StringBuilder();
-            for (byte b : hash) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
-        } catch (Exception e) {
-            return password;
-        }
+        if (password == null || password.isEmpty()) return "";
+        return util.SecurityUtil.hashPassword(password);
     }
 }

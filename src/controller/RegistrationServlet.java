@@ -60,6 +60,12 @@ public class RegistrationServlet extends HttpServlet {
             return;
         }
 
+        // Enforce Synchronizer CSRF Token verification on state-changing actions
+        if (!util.SecurityUtil.isValidCsrfToken(req)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid or missing CSRF token");
+            return;
+        }
+
         if (eventIdParam == null || eventIdParam.trim().isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/dashboard");
             return;

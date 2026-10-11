@@ -38,6 +38,9 @@ RUN cp -r /app/WebContent /usr/local/tomcat/webapps/ROOT && \
     cp -r /app/WebContent /usr/local/tomcat/webapps/CampusConnect && \
     rm -rf /app/src
 
+# Speed up Tomcat initialization: Skip unnecessary JAR scanning during boot
+RUN sed -i 's/tomcat.util.scan.StandardJarScanFilter.jarsToSkip=/tomcat.util.scan.StandardJarScanFilter.jarsToSkip=*.jar,/g' /usr/local/tomcat/conf/catalina.properties
+
 # Set working directory back to Tomcat home
 WORKDIR /usr/local/tomcat
 

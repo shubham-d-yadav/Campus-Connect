@@ -28,6 +28,11 @@ import java.util.Map;
         "/admin/delete-event",
         "/admin/registrations"
 })
+@javax.servlet.annotation.MultipartConfig(
+        fileSizeThreshold = 1024 * 1024 * 2, // 2MB
+        maxFileSize = 1024 * 1024 * 10,      // 10MB
+        maxRequestSize = 1024 * 1024 * 20    // 20MB
+)
 public class AdminEventServlet extends HttpServlet {
 
     private final EventDAO eventDAO = new EventDAO();
@@ -107,6 +112,12 @@ public class AdminEventServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if (!checkAdminAuth(req, resp)) return;
 
+        // Enforce Synchronizer CSRF Token verification on administrative operations
+        if (!util.SecurityUtil.isValidCsrfToken(req)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid or missing CSRF token");
+            return;
+        }
+
         String path = req.getServletPath();
         HttpSession session = req.getSession(false);
         User currentUser = (User) session.getAttribute("currentUser");
@@ -141,6 +152,36 @@ public class AdminEventServlet extends HttpServlet {
         String eligibility = req.getParameter("eligibility");
         String image = req.getParameter("image");
         String status = req.getParameter("status");
+        String benefits = req.getParameter("benefits");
+        String attendance = req.getParameter("attendance");
+
+        // Handle uploaded flyer/poster file if provided
+        try {
+            javax.servlet.http.Part filePart = req.getPart("posterFile");
+            if (filePart != null && filePart.getSize() > 0) {
+                String submittedFileName = filePart.getSubmittedFileName();
+                if (submittedFileName != null && !submittedFileName.trim().isEmpty()) {
+                    String ext = submittedFileName.contains(".") ? submittedFileName.substring(submittedFileName.lastIndexOf(".")).toLowerCase() : ".jpg";
+                    if (ext.equals(".jpg") || ext.equals(".jpeg") || ext.equals(".png") || ext.equals(".webp")) {
+                        String newFileName = "poster_" + System.currentTimeMillis() + ext;
+                        String uploadDir = req.getServletContext().getRealPath("/images");
+                        if (uploadDir != null) {
+                            java.io.File dir = new java.io.File(uploadDir);
+                            if (!dir.exists()) dir.mkdirs();
+                            filePart.write(new java.io.File(dir, newFileName).getAbsolutePath());
+                        }
+                        try {
+                            String devDir = System.getProperty("user.dir") + java.io.File.separator + "WebContent" + java.io.File.separator + "images";
+                            java.io.File dDir = new java.io.File(devDir);
+                            if (dDir.exists()) {
+                                filePart.write(new java.io.File(dDir, newFileName).getAbsolutePath());
+                            }
+                        } catch (Exception ignored) {}
+                        image = newFileName;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
 
         // Validate essentials
         if (title == null || title.trim().isEmpty() ||
@@ -155,13 +196,23 @@ public class AdminEventServlet extends HttpServlet {
             return;
         }
 
+        // Smart auto-generation of short summary from WhatsApp circular description if left blank
+        if (shortDesc == null || shortDesc.trim().isEmpty()) {
+            if (description != null && !description.trim().isEmpty()) {
+                String clean = description.replaceAll("[\\r\\n]+", " ").trim();
+                shortDesc = clean.length() > 200 ? clean.substring(0, 197) + "..." : clean;
+            } else {
+                shortDesc = title;
+            }
+        }
+
         Event event = new Event();
-        event.setTitle(sanitize(title));
-        event.setShortDescription(shortDesc != null ? sanitize(shortDesc) : "");
-        event.setDescription(description != null ? sanitize(description) : "");
-        event.setCategory(category != null ? sanitize(category) : "General");
-        event.setDepartment(department != null ? sanitize(department) : "All Departments");
-        event.setEligibleYear(eligibleYear != null ? sanitize(eligibleYear) : "All Years");
+        event.setTitle(sanitize(title).replace("—", "-"));
+        event.setShortDescription(sanitize(shortDesc).replace("—", "-"));
+        event.setDescription(description != null ? sanitize(description).replace("—", "-") : "");
+        event.setCategory(category != null && !category.trim().isEmpty() ? sanitize(category) : "Technical");
+        event.setDepartment(department != null && !department.trim().isEmpty() ? sanitize(department) : "All Departments");
+        event.setEligibleYear(eligibleYear != null && !eligibleYear.trim().isEmpty() ? sanitize(eligibleYear) : "All Years");
 
         try {
             event.setEventDate(Date.valueOf(eventDateStr.trim()));
@@ -169,10 +220,10 @@ public class AdminEventServlet extends HttpServlet {
             event.setEventDate(new Date(System.currentTimeMillis()));
         }
 
-        event.setStartTime(startTime != null ? sanitize(startTime) : "10:00 AM");
-        event.setEndTime(endTime != null ? sanitize(endTime) : "12:00 PM");
+        event.setStartTime(startTime != null && !startTime.trim().isEmpty() ? sanitize(startTime) : "2:00 PM");
+        event.setEndTime(endTime != null && !endTime.trim().isEmpty() ? sanitize(endTime) : "4:30 PM");
         event.setVenue(sanitize(venue));
-        event.setOrganizerName(organizerName != null ? sanitize(organizerName) : "College Committee");
+        event.setOrganizerName(organizerName != null && !organizerName.trim().isEmpty() ? sanitize(organizerName) : "College Committee");
         event.setOrganizerContact(organizerContact != null ? sanitize(organizerContact) : "");
 
         try {
@@ -186,14 +237,16 @@ public class AdminEventServlet extends HttpServlet {
         }
 
         try {
-            event.setMaxParticipants(maxParticipantsStr != null ? Integer.parseInt(maxParticipantsStr.trim()) : 100);
+            event.setMaxParticipants(maxParticipantsStr != null && !maxParticipantsStr.trim().isEmpty() ? Integer.parseInt(maxParticipantsStr.trim()) : 150);
         } catch (NumberFormatException e) {
-            event.setMaxParticipants(100);
+            event.setMaxParticipants(150);
         }
 
-        event.setEligibility(eligibility != null ? eligibility.trim() : "Open to all students");
-        event.setImage(image != null && !image.trim().isEmpty() ? image.trim() : "gdg_hacktoberfest.jpg");
-        event.setStatus(status != null ? status.trim() : "Published");
+        event.setEligibility(eligibility != null && !eligibility.trim().isEmpty() ? eligibility.trim() : "Open to all students");
+        event.setImage(image != null && !image.trim().isEmpty() ? image.trim() : "default_event.jpg");
+        event.setStatus(status != null && !status.trim().isEmpty() ? status.trim() : "Published");
+        event.setBenefits(benefits != null ? sanitize(benefits) : "");
+        event.setAttendance(attendance != null && !attendance.trim().isEmpty() ? sanitize(attendance) : "Official Duty Leave (Attendance) Provided");
 
         if ("/admin/create-event".equals(path)) {
             event.setCreatedBy(currentUser.getId());

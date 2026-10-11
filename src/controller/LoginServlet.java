@@ -28,9 +28,17 @@ public class LoginServlet extends HttpServlet {
             if (session != null) {
                 session.invalidate();
             }
+            javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie("JSESSIONID", "");
+            cookie.setPath(req.getContextPath().isEmpty() ? "/" : req.getContextPath());
+            cookie.setMaxAge(0);
+            cookie.setHttpOnly(true);
+            resp.addCookie(cookie);
             resp.sendRedirect(req.getContextPath() + "/login?msg=logged_out");
             return;
         }
+
+        // Initialize session and CSRF token for login form
+        util.SecurityUtil.getOrCreateCsrfToken(req.getSession(true));
 
         // If already logged in, redirect to appropriate home
         HttpSession session = req.getSession(false);
@@ -54,10 +62,20 @@ public class LoginServlet extends HttpServlet {
     private static final int MAX_EMAIL_ATTEMPTS = 8;
     private static final long LOCK_WINDOW_MS = 3 * 60 * 1000; // 3 minutes
 
+    private static void pruneExpiredAttempts(long now) {
+        if (ipAttempts.size() > 500) {
+            ipAttempts.entrySet().removeIf(e -> (now - e.getValue()[1] >= LOCK_WINDOW_MS));
+        }
+        if (emailAttempts.size() > 500) {
+            emailAttempts.entrySet().removeIf(e -> (now - e.getValue()[1] >= LOCK_WINDOW_MS));
+        }
+    }
+
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String clientIp = util.SecurityUtil.getClientIp(req);
         long now = System.currentTimeMillis();
+        pruneExpiredAttempts(now);
 
         // 1. Check IP rate limit
         long[] ipData = ipAttempts.get(clientIp);
@@ -116,6 +134,7 @@ public class LoginServlet extends HttpServlet {
             }
             HttpSession session = req.getSession(true);
             session.setAttribute("currentUser", user);
+            util.SecurityUtil.getOrCreateCsrfToken(session);
 
             // Safe Open-Redirect Defense
             if (util.SecurityUtil.isSafeRedirect(redirectUrl, req.getContextPath())) {

@@ -1461,9 +1461,18 @@ button {
     margin-bottom: 1.25rem;
 }
 
+@media (max-width: 600px) {
+    .ticket-meta-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 8px 12px;
+    }
+}
+
 .ticket-meta-cell {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .ticket-meta-label {
@@ -1471,15 +1480,16 @@ button {
     color: var(--text-muted);
     font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.02em;
 }
 
 .ticket-meta-val {
     font-size: 0.875rem;
     font-weight: 700;
     color: var(--text-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.35;
 }
 
 .ticket-seats-bar {

@@ -1,15 +1,18 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="model.User" %>
+<%@ page import="util.SecurityUtil" %>
 <%
     String cp = request.getContextPath();
     User authUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
     String curUri = request.getRequestURI();
+    String activeCsrfToken = SecurityUtil.getOrCreateCsrfToken(session);
 %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="csrf-token" content="<%= activeCsrfToken %>">
     <meta name="theme-color" content="#082c50" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#082c50" media="(prefers-color-scheme: dark)">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,6 +37,7 @@
     
     <script>
         var contextPath = "<%= cp %>";
+        var csrfToken = "<%= activeCsrfToken %>";
         function closeMobileMenu() {
             var d = document.getElementById('mobileNavDrawer');
             var o = document.getElementById('mobileDrawerOverlay');

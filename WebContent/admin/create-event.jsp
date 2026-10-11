@@ -11,7 +11,7 @@
 %>
 <jsp:include page="../includes/header.jsp" />
 
-<div class="container" style="max-width: 820px;">
+<div class="container" style="max-width: 840px;">
 
     <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
         <a href="<%= request.getContextPath() %>/admin/dashboard" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">
@@ -21,151 +21,232 @@
     </div>
 
     <div class="card" style="padding: 2.25rem;">
-        <div style="margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
-            <h1 class="page-title" style="font-size: 1.6rem;">Publish New Campus Opportunity</h1>
-            <p class="page-subtitle">Post once to distribute complete structured event details across the college.</p>
+        <div style="margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem;">
+            <h1 class="page-title" style="font-size: 1.6rem; margin-bottom: 4px;">Publish Campus Event</h1>
+            <p class="page-subtitle" style="font-size: 0.95rem;">
+                Post official flyers, WhatsApp broadcast details, duty leave status, and student perks across LTCE.
+            </p>
         </div>
 
         <% if (error != null) { %>
-            <div class="alert alert-danger"><%= error %></div>
+            <div class="alert alert-danger" style="margin-bottom: 1.5rem;"><%= util.SecurityUtil.escapeHtml(error) %></div>
         <% } %>
 
-        <form id="createEventForm" action="<%= request.getContextPath() %>/admin/create-event" method="POST">
+        <form id="createEventForm" action="<%= request.getContextPath() %>/admin/create-event" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
             
-            <!-- Basic Details -->
-            <div class="form-group">
-                <label class="form-label" for="eventTitle">Event Title *</label>
-                <input type="text" id="eventTitle" name="title" class="form-control" placeholder="e.g. Orientation + GDG x Hacktoberfest HF 2026" required>
+            <!-- SECTION 1: ESSENTIAL DETAILS -->
+            <div style="margin-bottom: 1.75rem;">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <span>📌</span> Event Essentials
+                </h3>
+
+                <div class="form-group">
+                    <label class="form-label" for="eventTitle">Event Title *</label>
+                    <input type="text" id="eventTitle" name="title" class="form-control" 
+                           placeholder="e.g. Navratri Carnival 2026 - Garba, Fun & Festive Vibes" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="organizerName">Organizing Club / Committee *</label>
+                        <select id="organizerName" name="organizerName" class="form-select" required>
+                            <option value="Cultural Club of AIML Dept">Cultural Club of AIML Dept</option>
+                            <option value="AIMSA x Dropcode">AIMSA (CSE AI &amp; ML)</option>
+                            <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
+                            <option value="CESA">CESA (Computer Engineering)</option>
+                            <option value="IIC x AIMSA">IIC (Institution Innovation Council)</option>
+                            <option value="T&amp;P Cell Under IQAC">Training &amp; Placement Cell (TPO)</option>
+                            <option value="DSSA (Data Science)">DSSA (Data Science Student Association)</option>
+                            <option value="E-Cell LTCE">E-Cell LTCE (Entrepreneurship Cell)</option>
+                            <option value="Technical Vidya Club">Technical Vidya Club</option>
+                            <option value="College Organizing Committee">College Organizing Committee</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="eventDept">Department *</label>
+                        <select id="eventDept" name="department" class="form-select" required>
+                            <option value="CSE (AI & ML)">CSE (AI &amp; ML)</option>
+                            <option value="Computer Engineering">Computer Engineering</option>
+                            <option value="All Departments">All Departments (College-Wide)</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Mechanical Engineering">Mechanical Engineering</option>
+                            <option value="Electronics &amp; Telecom">Electronics &amp; Telecom</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="eventDate">Event Date *</label>
+                        <input type="date" id="eventDate" name="eventDate" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="startTime">Timings *</label>
+                        <input type="text" id="startTime" name="startTime" class="form-control" placeholder="e.g. 2:00 PM - 5:00 PM" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="eventVenue">Campus Venue *</label>
+                        <input type="text" id="eventVenue" name="venue" class="form-control" placeholder="e.g. QUADRANGLE, 4th floor, C Wing" required>
+                    </div>
+                </div>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="eventCategory">Event Category *</label>
-                    <select id="eventCategory" name="category" class="form-select" required>
-                        <option value="Technical">Technical Session</option>
-                        <option value="Competition">Competition</option>
-                        <option value="Hackathon">Hackathon</option>
-                        <option value="Workshop">Hands-on Workshop</option>
-                        <option value="Seminar">Seminar & Guest Lecture</option>
-                        <option value="Cultural">Cultural & Extracurricular</option>
+            <!-- SECTION 2: OFFICIAL POSTER / FLYER UPLOAD -->
+            <div style="margin-bottom: 1.75rem; padding: 1.25rem; background: var(--bg-alt); border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                    <span>🖼️</span> Official Event Poster / Flyer
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Upload the poster/flyer image created by your design team. Students can preview and download the high-resolution original directly.
+                </p>
+
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="border: 2px dashed #94a3b8; border-radius: var(--radius-sm); padding: 1.5rem; text-align: center; cursor: pointer; background: #ffffff;"
+                         onclick="document.getElementById('posterFileInput').click()">
+                        <div style="font-size: 2rem; margin-bottom: 6px;">📤</div>
+                        <strong style="color: var(--primary); font-size: 0.95rem;">Click to Upload Official Poster / Flyer</strong>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+                            PNG, JPG, JPEG, WebP supported (Max 10MB)
+                        </div>
+                        <input type="file" id="posterFileInput" name="posterFile" accept="image/*" style="display:none;" onchange="handlePosterSelect(this)">
+                    </div>
+
+                    <!-- Live Image Preview Area -->
+                    <div id="posterPreviewContainer" style="display:none; text-align:center; padding:10px; background:#fff; border:1px solid var(--border-color); border-radius:var(--radius-sm);">
+                        <img id="posterPreviewImg" src="" alt="Poster Preview" style="max-height: 220px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                        <div style="font-size:0.8rem; color:var(--success); font-weight:700; margin-top:6px;">&#10003; Flyer selected and ready to upload</div>
+                    </div>
+
+                    <!-- Fallback / Preset Select Option -->
+                    <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+                        <span style="font-size:0.825rem; color:var(--text-muted); white-space:nowrap;">Or select template poster:</span>
+                        <select id="eventImage" name="image" class="form-select" style="font-size:0.85rem;">
+                            <option value="navratri_carnival.jpg">Navratri Carnival Official Poster</option>
+                            <option value="gdg_hacktoberfest.jpg">GDG x Hacktoberfest Orientation Poster</option>
+                            <option value="iic_aimsa_poster.jpg">IIC x AIMSA Emerging Tech Poster</option>
+                            <option value="rookery_hackathon.jpg">Rookery Hackathon Poster</option>
+                            <option value="gd_workshop.jpg">T&amp;P Placement GD Practice Poster</option>
+                            <option value="project_deep_blue.jpg">Project Deep Blue Orientation Poster</option>
+                            <option value="default_event.jpg">CampusConnect General Emblem Banner</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: WHATSAPP BROADCAST CIRCULAR DESCRIPTION -->
+            <div style="margin-bottom: 1.75rem;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:0.5rem;">
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin: 0; display: flex; align-items: center; gap: 8px;">
+                        <span>💬</span> WhatsApp Broadcast Circular / Full Details *
+                    </h3>
+                    <span style="font-size:0.775rem; color:var(--ltce-blue-light); font-weight:600;">Direct Copy-Paste</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                    Paste the entire WhatsApp message sent across college &amp; batch groups. Any links (Google Forms, Devfolio, Unstop) will automatically turn into clickable student buttons!
+                </p>
+
+                <textarea id="fullDescription" name="description" class="form-control" rows="8" 
+                          placeholder="Paste WhatsApp message here...&#10;&#10;Example:&#10;✨ NAVRATRI CARNIVAL 2026 ✨&#10;The Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️&#10;&#10;📅 Date: 13th October 2026&#10;⏰ Time: 3:00 PM onwards&#10;📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus&#10;&#10;Official Registration Form: https://forms.gle/..." required></textarea>
+            </div>
+
+            <!-- SECTION 4: STUDENT VALUE & ATTENDANCE POLICY (THE 2 KEY FACTORS) -->
+            <div style="margin-bottom: 1.75rem; padding: 1.25rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: #166534; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                    <span>🎓</span> Attendance &amp; Student Value
+                </h3>
+                <p style="font-size: 0.85rem; color: #15803d; margin-bottom: 1rem;">
+                    Specify college duty leave status and event perks so students know the exact benefits of attending.
+                </p>
+
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance / Duty Leave (DL) Policy *</label>
+                    <select id="eventAttendance" name="attendance" class="form-select" style="background:#fff; border-color:#86efac; font-weight:600;">
+                        <option value="Official Duty Leave (Attendance) Provided" selected>&#10003; Official Duty Leave (Attendance) Provided for All Participants</option>
+                        <option value="Attendance Provided for Scheduled Session Duration">&#10003; Attendance Provided for Session Timings Only</option>
+                        <option value="Academic Activity - Attendance Subject to Faculty / HOD Approval">&#9888; Attendance Subject to Class HOD / Faculty Approval</option>
+                        <option value="No Duty Leave (After College Hours / Weekend Activity)">&#8505; No Duty Leave (After College Hours / Weekend)</option>
+                        <option value="Optional / Open Participation">Optional / Open Participation</option>
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label" for="eventDept">Organizing Department *</label>
-                    <select id="eventDept" name="department" class="form-select" required>
-                        <option value="All Departments">All Departments (College-Wide)</option>
-                        <option value="Computer Engineering">Computer Engineering</option>
-                        <option value="CSE (AI & ML)">CSE (AI & ML)</option>
-                        <option value="Information Technology">Information Technology</option>
-                        <option value="Mechanical Engineering">Mechanical Engineering</option>
-                        <option value="Electronics & Telecom">Electronics & Telecom</option>
-                        <option value="Electrical Engineering">Electrical Engineering</option>
-                    </select>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Key Perks, Rewards &amp; Goodies (Optional)</label>
+                    <input type="text" id="eventBenefits" name="benefits" class="form-control" style="background:#fff;"
+                           placeholder="e.g. Free Devcon passes ($99) for top 5, Official MLH T-shirts & stickers, $500 AI credits, Cash prizes">
+                    
+                    <!-- Quick Add Helper Chips -->
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Free Devcon Passes ($99)')">+ Devcon Passes</button>
+                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Official T-Shirts & Stickers')">+ T-Shirts &amp; Stickers</button>
+                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Cash Prizes for Top 3')">+ Cash Prizes</button>
+                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Certificates of Merit')">+ Merit Certificates</button>
+                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Seed Funding ($20-$30)')">+ Seed Funding</button>
+                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Festive Refreshments')">+ Refreshments</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="shortDescription">Short Summary (Shown on Event Cards) *</label>
-                <input type="text" id="shortDescription" name="shortDescription" class="form-control" 
-                       placeholder="Brief 1-2 sentence overview for rapid discovery" maxlength="280" required>
-            </div>
+            <!-- SECTION 5: OPTIONAL ADVANCED SETTINGS (COLLAPSED) -->
+            <details style="background:var(--bg-alt); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1.5rem;">
+                <summary style="font-weight:700; cursor:pointer; color:var(--text-secondary); font-size:0.9rem;">
+                    ⚙️ Advanced Settings (Category, Eligible Years, Max Capacity, Status)
+                </summary>
 
-            <div class="form-group">
-                <label class="form-label" for="fullDescription">Full Description & Agenda *</label>
-                <textarea id="fullDescription" name="description" class="form-control" rows="5" 
-                          placeholder="Detailed overview, guest speakers, topic outline, takeaways, perks and prerequisites..." required></textarea>
-            </div>
+                <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="eventCategory">Category</label>
+                            <select id="eventCategory" name="category" class="form-select">
+                                <option value="Technical">Technical Session</option>
+                                <option value="Competition">Competition</option>
+                                <option value="Hackathon">Hackathon</option>
+                                <option value="Workshop">Hands-on Workshop</option>
+                                <option value="Seminar">Seminar &amp; Guest Lecture</option>
+                                <option value="Cultural" selected>Cultural &amp; Extracurricular</option>
+                            </select>
+                        </div>
 
-            <!-- Schedule & Location -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="eventDate">Event Date *</label>
-                    <input type="date" id="eventDate" name="eventDate" class="form-control" required>
+                        <div class="form-group">
+                            <label class="form-label" for="eligibleYear">Eligible Years</label>
+                            <select id="eligibleYear" name="eligibleYear" class="form-select">
+                                <option value="All Years (FE, SE, TE, BE)" selected>All Years (FE, SE, TE, BE)</option>
+                                <option value="SE, TE, BE">SE, TE, BE (2nd, 3rd, 4th Year)</option>
+                                <option value="TE, BE">TE, BE (3rd &amp; Final Year)</option>
+                                <option value="FE, SE">FE, SE (1st &amp; 2nd Year)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="maxSeats">Maximum Capacity (Seats)</label>
+                            <input type="number" id="maxSeats" name="maxParticipants" class="form-control" value="150" min="1" max="2000">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="eventStatus">Publication Status</label>
+                            <select id="eventStatus" name="status" class="form-select">
+                                <option value="Published" selected>Published (Visible to all students)</option>
+                                <option value="Draft">Draft (Save privately)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="shortDescription">Card Short Summary (Optional - auto-derived if blank)</label>
+                        <input type="text" id="shortDescription" name="shortDescription" class="form-control" 
+                               placeholder="Brief 1-line overview for event cards" maxlength="280">
+                    </div>
                 </div>
+            </details>
 
-                <div class="form-group">
-                    <label class="form-label" for="startTime">Start Time *</label>
-                    <input type="text" id="startTime" name="startTime" class="form-control" placeholder="e.g. 2:00 PM" required>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="endTime">End Time *</label>
-                    <input type="text" id="endTime" name="endTime" class="form-control" placeholder="e.g. 4:30 PM" required>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="eventVenue">Campus Venue *</label>
-                <input type="text" id="eventVenue" name="venue" class="form-control" placeholder="e.g. A510 Auditorium, LTCE Campus or C Building 4th Floor" required>
-            </div>
-
-            <!-- Organizer Info -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="organizerName">Organizer Body / Club Name *</label>
-                    <input type="text" id="organizerName" name="organizerName" class="form-control" placeholder="e.g. GDG on Campus LTCE or IIC x AIMSA" required>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="organizerContact">Organizer Contact (Email / Phone) *</label>
-                    <input type="text" id="organizerContact" name="organizerContact" class="form-control" placeholder="e.g. gdg@ltce.in | +91 98765 43210" required>
-                </div>
-            </div>
-
-            <!-- Registration Parameters -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="regDeadline">Registration Deadline *</label>
-                    <input type="date" id="regDeadline" name="registrationDeadline" class="form-control" required>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="maxSeats">Maximum Capacity (Seats) *</label>
-                    <input type="number" id="maxSeats" name="maxParticipants" class="form-control" value="150" min="1" max="2000" required>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="eligibleYear">Eligible Years</label>
-                    <select id="eligibleYear" name="eligibleYear" class="form-select">
-                        <option value="All Years (FE, SE, TE, BE)">All Years (FE, SE, TE, BE)</option>
-                        <option value="SE, TE, BE">SE, TE, BE</option>
-                        <option value="TE, BE">TE, BE (3rd & Final Year)</option>
-                        <option value="FE, SE">FE, SE (1st & 2nd Year)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="eligibility">Eligibility / Prerequisites</label>
-                <input type="text" id="eligibility" name="eligibility" class="form-control" placeholder="e.g. Open to all students. Laptops required for coding session.">
-            </div>
-
-            <!-- Visual & Status -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label class="form-label" for="eventImage">Banner Poster</label>
-                    <select id="eventImage" name="image" class="form-select">
-                        <option value="gdg_hacktoberfest.jpg">GDG x Hacktoberfest Orientation Poster</option>
-                        <option value="iic_aimsa_poster.jpg">IIC x AIMSA Emerging Tech Poster</option>
-                        <option value="sih_hackathon.png">Smart India Hackathon Poster</option>
-                        <option value="web_bootcamp.png">Web Development Bootcamp Poster</option>
-                        <option value="resume_seminar.png">Training & Placement Seminar Poster</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="eventStatus">Publication Status</label>
-                    <select id="eventStatus" name="status" class="form-select">
-                        <option value="Published">Published (Live to Students)</option>
-                        <option value="Draft">Draft (Save Internally)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
                 <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
-                    Publish Event to CampusConnect
+                    Publish Event to CampusConnect &rarr;
                 </button>
                 <a href="<%= request.getContextPath() %>/admin/dashboard" class="btn btn-secondary btn-lg">
                     Cancel
@@ -176,5 +257,28 @@
     </div>
 
 </div>
+
+<script>
+function handlePosterSelect(input) {
+    if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('posterPreviewImg').src = e.target.result;
+            document.getElementById('posterPreviewContainer').style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function appendPerk(perkText) {
+    var input = document.getElementById('eventBenefits');
+    if (!input) return;
+    if (input.value.trim().length === 0) {
+        input.value = perkText;
+    } else if (!input.value.includes(perkText)) {
+        input.value += ', ' + perkText;
+    }
+}
+</script>
 
 <jsp:include page="../includes/footer.jsp" />

@@ -4,8 +4,12 @@
 <%@ page import="java.util.List" %>
 <%
     request.setAttribute("pageTitle", "My Registrations");
-    List<Registration> registrations = (List<Registration>) request.getAttribute("registrations");
     User authUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
+    if (authUser == null) {
+        response.sendRedirect(request.getContextPath() + "/login?redirect=" + request.getContextPath() + "/my-registrations");
+        return;
+    }
+    List<Registration> registrations = (List<Registration>) request.getAttribute("registrations");
     String status = request.getParameter("status");
 %>
 <jsp:include page="includes/header.jsp" />
@@ -59,10 +63,18 @@
                             <a href="<%= request.getContextPath() %>/event-details?id=<%= r.getEventId() %>" class="btn btn-secondary btn-sm">
                                 View Details
                             </a>
-                            <button type="button" class="btn btn-outline btn-sm btn-print-pass" onclick="printPass('<%= r.getEventTitle() %>', '<%= r.getFormattedEventDate() %>', '<%= r.getEventStartTime() %>', '<%= r.getEventVenue() %>', '<%= authUser.getName() %>', '<%= authUser.getEmail() %>')">
+                            <button type="button" class="btn btn-outline btn-sm btn-print-pass" 
+                                    data-title="<%= util.SecurityUtil.escapeHtml(r.getEventTitle()) %>"
+                                    data-date="<%= util.SecurityUtil.escapeHtml(r.getFormattedEventDate()) %>"
+                                    data-time="<%= util.SecurityUtil.escapeHtml(r.getEventStartTime()) %>"
+                                    data-venue="<%= util.SecurityUtil.escapeHtml(r.getEventVenue()) %>"
+                                    data-student="<%= util.SecurityUtil.escapeHtml(authUser.getName()) %>"
+                                    data-email="<%= util.SecurityUtil.escapeHtml(authUser.getEmail()) %>"
+                                    onclick="handlePrintPass(this)">
                                 &#127915; Print Pass
                             </button>
                             <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Cancel this registration?');" style="display:inline; margin:0;">
+                                <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                                 <input type="hidden" name="eventId" value="<%= r.getEventId() %>">
                                 <button type="submit" class="btn btn-danger btn-sm" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;">
                                     Cancel
@@ -90,6 +102,18 @@
 
 <!-- Event Pass Print Modal Script -->
 <script>
+function handlePrintPass(btn) {
+    if (!btn) return;
+    printPass(
+        btn.getAttribute('data-title') || '',
+        btn.getAttribute('data-date') || '',
+        btn.getAttribute('data-time') || '',
+        btn.getAttribute('data-venue') || '',
+        btn.getAttribute('data-student') || '',
+        btn.getAttribute('data-email') || ''
+    );
+}
+
 function printPass(title, date, time, venue, student, email) {
     const printWindow = window.open('', '_blank', 'width=700,height=550');
     printWindow.document.write(`
