@@ -50,6 +50,9 @@ public class User {
     public String getYear() { return year; }
     public void setYear(String year) { this.year = year; }
 
+    public String getAcademicYear() { return year; }
+    public void setAcademicYear(String year) { this.year = year; }
+
     public String getClubName() { return clubName; }
     public void setClubName(String clubName) { this.clubName = clubName; }
 

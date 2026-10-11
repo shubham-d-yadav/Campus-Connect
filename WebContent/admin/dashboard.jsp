@@ -80,7 +80,7 @@
             <div class="metric-icon-box blue">&#128197;</div>
             <div>
                 <div class="metric-label">Total Events</div>
-                <div class="metric-number"><%= stats != null ? stats.get("totalEvents") : 0 %></div>
+                <div class="metric-number"><%= (stats != null && stats.get("totalEvents") != null) ? stats.get("totalEvents") : 0 %></div>
             </div>
         </div>
 
@@ -88,7 +88,7 @@
             <div class="metric-icon-box green">&#9200;</div>
             <div>
                 <div class="metric-label">Upcoming Events</div>
-                <div class="metric-number"><%= stats != null ? stats.get("upcomingEvents") : 0 %></div>
+                <div class="metric-number"><%= (stats != null && stats.get("upcomingEvents") != null) ? stats.get("upcomingEvents") : 0 %></div>
             </div>
         </div>
 
@@ -96,7 +96,7 @@
             <div class="metric-icon-box amber">&#128101;</div>
             <div>
                 <div class="metric-label">Total Registrations</div>
-                <div class="metric-number"><%= stats != null ? stats.get("totalRegistrations") : 0 %></div>
+                <div class="metric-number"><%= (stats != null && stats.get("totalRegistrations") != null) ? stats.get("totalRegistrations") : 0 %></div>
             </div>
         </div>
 
@@ -104,7 +104,7 @@
             <div class="metric-icon-box purple">&#9881;</div>
             <div>
                 <div class="metric-label">Active / Published</div>
-                <div class="metric-number"><%= stats != null ? stats.get("activeEvents") : 0 %></div>
+                <div class="metric-number"><%= (stats != null && stats.get("activeEvents") != null) ? stats.get("activeEvents") : 0 %></div>
             </div>
         </div>
     </div>

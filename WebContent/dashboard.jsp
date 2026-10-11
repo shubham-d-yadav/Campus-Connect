@@ -44,7 +44,7 @@
                     <% } else if (authUser.isClubPresident()) { %>
                         Official Leadership Session &bull; <%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %>
                     <% } else { %>
-                        Verified Student Access &bull; <%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Student") %> (<%= util.SecurityUtil.escapeHtml(authUser.getAcademicYear() != null ? authUser.getAcademicYear() : "LTCE") %>)
+                        Verified Student Access &bull; <%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Student") %> (<%= util.SecurityUtil.escapeHtml(authUser.getYear() != null ? authUser.getYear() : "LTCE") %>)
                     <% } %>
                 <% } else { %>
                     Browse workshops, hackathons, and student activities across LTCE.
