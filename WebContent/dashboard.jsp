@@ -16,6 +16,13 @@
 
     Integer regCount = (Integer) request.getAttribute("myRegistrationsCount");
     Integer saveCount = (Integer) request.getAttribute("savedEventsCount");
+
+    Integer currentPage = (Integer) request.getAttribute("currentPage");
+    Integer totalPages = (Integer) request.getAttribute("totalPages");
+    Integer totalFound = (Integer) request.getAttribute("totalFound");
+    if (currentPage == null) currentPage = 1;
+    if (totalPages == null) totalPages = 1;
+    if (totalFound == null) totalFound = (events != null ? events.size() : 0);
 %>
 <jsp:include page="includes/header.jsp" />
 
@@ -276,6 +283,54 @@
         <%  } 
            } %>
     </div>
+
+    <!-- Server-Side Bounded Pagination Controls -->
+    <% if (totalPages > 1) { 
+        StringBuilder baseQuery = new StringBuilder();
+        if (curSearch != null && !curSearch.isEmpty()) baseQuery.append("&search=").append(java.net.URLEncoder.encode(curSearch, "UTF-8"));
+        if (curCat != null && !curCat.isEmpty()) baseQuery.append("&category=").append(java.net.URLEncoder.encode(curCat, "UTF-8"));
+        if (curDept != null && !curDept.isEmpty()) baseQuery.append("&department=").append(java.net.URLEncoder.encode(curDept, "UTF-8"));
+        if (curYear != null && !curYear.isEmpty()) baseQuery.append("&year=").append(java.net.URLEncoder.encode(curYear, "UTF-8"));
+        if (curSort != null && !curSort.isEmpty()) baseQuery.append("&sort=").append(java.net.URLEncoder.encode(curSort, "UTF-8"));
+        String pageUrlBase = request.getContextPath() + "/events?" + (baseQuery.length() > 0 ? baseQuery.substring(1) + "&" : "");
+    %>
+        <div class="pagination-container" style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:2.5rem 0 1.5rem;">
+            <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap;">
+                <% if (currentPage > 1) { %>
+                    <a href="<%= pageUrlBase %>page=<%= currentPage - 1 %>" class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:4px; font-weight:700;">
+                        &larr; Prev
+                    </a>
+                <% } else { %>
+                    <span class="btn btn-secondary btn-sm" style="opacity:0.4; cursor:not-allowed;">&larr; Prev</span>
+                <% } %>
+
+                <div style="display:inline-flex; align-items:center; gap:4px;">
+                    <% for (int p = 1; p <= totalPages; p++) {
+                        if (totalPages <= 7 || p == 1 || p == totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) { %>
+                            <a href="<%= pageUrlBase %>page=<%= p %>" 
+                               class="btn btn-sm <%= (p == currentPage) ? "btn-primary" : "btn-secondary" %>"
+                               style="min-width:36px; padding:6px 10px; font-weight:<%= (p == currentPage ? "800" : "600") %>;">
+                                <%= p %>
+                            </a>
+                        <% } else if (p == 2 || p == totalPages - 1) { %>
+                            <span style="color:var(--text-muted); padding:0 3px;">&hellip;</span>
+                        <% } 
+                    } %>
+                </div>
+
+                <% if (currentPage < totalPages) { %>
+                    <a href="<%= pageUrlBase %>page=<%= currentPage + 1 %>" class="btn btn-secondary btn-sm" style="display:inline-flex; align-items:center; gap:4px; font-weight:700;">
+                        Next &rarr;
+                    </a>
+                <% } else { %>
+                    <span class="btn btn-secondary btn-sm" style="opacity:0.4; cursor:not-allowed;">Next &rarr;</span>
+                <% } %>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">
+                Showing Page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong> (<%= totalFound %> total campus opportunities)
+            </div>
+        </div>
+    <% } %>
 
     <!-- Empty State -->
     <div id="noResultsMsg" style="display: <%= (events == null || events.isEmpty()) ? "block" : "none" %>; text-align: center; padding: 4rem 1rem; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md); margin-top: 1.5rem;">

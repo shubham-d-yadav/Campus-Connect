@@ -107,25 +107,19 @@ public class EventDAO {
     /**
      * Get published events with search, filters, and sorting.
      */
-    public List<Event> getDiscoveredEvents(String search, String category, String department, String year, String sort, Integer currentUserId) {
-        List<Event> list = new ArrayList<>();
-        StringBuilder sql = new StringBuilder("SELECT e.*, ");
-        sql.append("(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count ");
-        if (currentUserId != null) {
-            sql.append(", (SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.user_id = ? AND r.status != 'CANCELLED') AS is_registered ");
-            sql.append(", (SELECT COUNT(*) FROM saved_events s WHERE s.event_id = e.id AND s.user_id = ?) AS is_saved ");
-        }
-        sql.append("FROM events e WHERE e.status IN ('Published', 'Completed', 'Demo') ");
-
+    /**
+     * Total count of discovered events matching search and filter criteria.
+     * Essential for scalable server-side pagination with O(1) memory overhead.
+     */
+    public int getDiscoveredEventsCount(String search, String category, String department, String year) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM events e WHERE e.status IN ('Published', 'Completed', 'Demo') ");
         List<Object> params = new ArrayList<>();
-        if (currentUserId != null) {
-            params.add(currentUserId);
-            params.add(currentUserId);
-        }
 
         if (search != null && !search.trim().isEmpty()) {
+            String sanitizedTerm = search.trim();
+            if (sanitizedTerm.length() > 100) sanitizedTerm = sanitizedTerm.substring(0, 100);
             sql.append("AND (LOWER(e.title) LIKE ? OR LOWER(e.organizer_name) LIKE ? OR LOWER(e.category) LIKE ? OR LOWER(e.short_description) LIKE ?) ");
-            String term = "%" + search.trim().toLowerCase() + "%";
+            String term = "%" + sanitizedTerm.toLowerCase() + "%";
             params.add(term);
             params.add(term);
             params.add(term);
@@ -147,15 +141,84 @@ public class EventDAO {
             params.add("%" + year.trim().toLowerCase() + "%");
         }
 
-        // Sorting
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[EventDAO.getDiscoveredEventsCount] " + e.getMessage());
+        }
+        return 0;
+    }
+
+    /**
+     * Get published events with search, filters, deterministic sorting, and bounded server-side pagination.
+     */
+    public List<Event> getDiscoveredEvents(String search, String category, String department, String year, String sort, Integer currentUserId, int page, int pageSize) {
+        List<Event> list = new ArrayList<>();
+        int limit = Math.min(Math.max(pageSize, 1), 48);
+        int offset = Math.max(page - 1, 0) * limit;
+
+        StringBuilder sql = new StringBuilder("SELECT e.*, ");
+        sql.append("(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count ");
+        if (currentUserId != null) {
+            sql.append(", (SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.user_id = ? AND r.status != 'CANCELLED') AS is_registered ");
+            sql.append(", (SELECT COUNT(*) FROM saved_events s WHERE s.event_id = e.id AND s.user_id = ?) AS is_saved ");
+        }
+        sql.append("FROM events e WHERE e.status IN ('Published', 'Completed', 'Demo') ");
+
+        List<Object> params = new ArrayList<>();
+        if (currentUserId != null) {
+            params.add(currentUserId);
+            params.add(currentUserId);
+        }
+
+        if (search != null && !search.trim().isEmpty()) {
+            String sanitizedTerm = search.trim();
+            if (sanitizedTerm.length() > 100) sanitizedTerm = sanitizedTerm.substring(0, 100);
+            sql.append("AND (LOWER(e.title) LIKE ? OR LOWER(e.organizer_name) LIKE ? OR LOWER(e.category) LIKE ? OR LOWER(e.short_description) LIKE ?) ");
+            String term = "%" + sanitizedTerm.toLowerCase() + "%";
+            params.add(term);
+            params.add(term);
+            params.add(term);
+            params.add(term);
+        }
+
+        if (category != null && !category.trim().isEmpty() && !"All".equalsIgnoreCase(category)) {
+            sql.append("AND LOWER(e.category) = LOWER(?) ");
+            params.add(category.trim());
+        }
+
+        if (department != null && !department.trim().isEmpty() && !"All".equalsIgnoreCase(department)) {
+            sql.append("AND (LOWER(e.department) = LOWER(?) OR LOWER(e.department) LIKE '%all%') ");
+            params.add(department.trim());
+        }
+
+        if (year != null && !year.trim().isEmpty() && !"All".equalsIgnoreCase(year)) {
+            sql.append("AND (LOWER(e.eligible_year) LIKE ? OR LOWER(e.eligible_year) LIKE '%all%') ");
+            params.add("%" + year.trim().toLowerCase() + "%");
+        }
+
+        // Deterministic Sorting with Unique Primary Key Tie-Breaker
         if ("latest".equalsIgnoreCase(sort)) {
-            sql.append("ORDER BY e.created_at DESC, e.id DESC");
+            sql.append("ORDER BY e.created_at DESC, e.id DESC ");
         } else if ("deadline".equalsIgnoreCase(sort)) {
-            sql.append("ORDER BY e.registration_deadline ASC, e.event_date ASC");
+            sql.append("ORDER BY e.registration_deadline ASC, e.event_date ASC, e.id ASC ");
         } else {
             // Default: Upcoming first (soonest first), then past events (most recent first)
-            sql.append("ORDER BY CASE WHEN e.event_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC, CASE WHEN e.event_date >= CURRENT_DATE THEN e.event_date END ASC, e.event_date DESC, e.id DESC");
+            sql.append("ORDER BY CASE WHEN e.event_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC, CASE WHEN e.event_date >= CURRENT_DATE THEN e.event_date END ASC, e.event_date DESC, e.id DESC ");
         }
+
+        // Bounded Server-Side Pagination
+        sql.append("LIMIT ? OFFSET ?");
+        params.add(limit);
+        params.add(offset);
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
@@ -180,6 +243,13 @@ public class EventDAO {
             e.printStackTrace();
         }
         return list;
+    }
+
+    /**
+     * Backward-compatible overload retrieving discovered events (bounded default).
+     */
+    public List<Event> getDiscoveredEvents(String search, String category, String department, String year, String sort, Integer currentUserId) {
+        return getDiscoveredEvents(search, category, department, year, sort, currentUserId, 1, 48);
     }
 
     /**
@@ -451,6 +521,23 @@ public class EventDAO {
             System.err.println("[EventDAO.getSavedEventsByUser] " + e.getMessage());
         }
         return list;
+    }
+
+    /**
+     * Retrieves total bookmarked events count for a user (Fast indexed count).
+     */
+    public int getUserSavedCount(int userId) {
+        String sql = "SELECT COUNT(*) FROM saved_events WHERE user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("[EventDAO.getUserSavedCount] " + e.getMessage());
+        }
+        return 0;
     }
 
     /**

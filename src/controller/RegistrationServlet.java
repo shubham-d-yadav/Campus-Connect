@@ -37,8 +37,22 @@ public class RegistrationServlet extends HttpServlet {
         String servletPath = req.getServletPath();
 
         if ("/my-registrations".equals(servletPath)) {
-            List<Registration> list = registrationDAO.getRegistrationsByUser(currentUser.getId());
+            int page = 1;
+            String pStr = req.getParameter("page");
+            if (pStr != null) {
+                try { page = Integer.parseInt(pStr.trim()); } catch (NumberFormatException ignored) {}
+            }
+            if (page < 1) page = 1;
+            int pageSize = 10;
+            int totalRegs = registrationDAO.getUserRegistrationCount(currentUser.getId());
+            int totalPages = totalRegs > 0 ? (int) Math.ceil((double) totalRegs / pageSize) : 1;
+            if (page > totalPages) page = totalPages;
+
+            List<Registration> list = registrationDAO.getRegistrationsByUser(currentUser.getId(), page, pageSize);
             req.setAttribute("registrations", list);
+            req.setAttribute("currentPage", page);
+            req.setAttribute("totalPages", totalPages);
+            req.setAttribute("totalRegs", totalRegs);
             req.getRequestDispatcher("/my-registrations.jsp").forward(req, resp);
         } else if ("/saved-events".equals(servletPath)) {
             List<Event> savedList = eventDAO.getSavedEventsByUser(currentUser.getId());

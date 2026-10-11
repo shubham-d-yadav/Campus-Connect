@@ -1,361 +1,202 @@
-# CAMPUSCONNECT
-### Connecting Students with Every Campus Opportunity
-**An Institutional Digital Platform for Lokmanya Tilak College of Engineering (LTCE), Navi Mumbai**
+# CampusConnect
+
+### Centralized Campus Events & Student Opportunities Portal
+**Lokmanya Tilak College of Engineering (LTCE), Navi Mumbai**  
+*Department of Computer Science & Engineering (Artificial Intelligence & Machine Learning)*  
+*Academic Mini-Project Submission / Institutional Evaluation*
 
 ---
 
-## 1. Executive Summary & Problem Statement
+## 1. Project Overview & Problem Statement
 
-College event information is currently fragmented across countless informal WhatsApp groups:
-* Department and Class groups
-* Student Council and Committee groups
-* Technical Club groups (GDG on Campus, AIMSA, CSI, IEEE, ACM)
-* Cultural & Sports groups
-* Batch-specific and unofficial peer chats
+At Lokmanya Tilak College of Engineering, event notices, hackathon alerts, and workshop registrations are traditionally dispersed across dozens of informal WhatsApp groups (class chats, student chapter groups, council announcements, and batch lists).
 
-### Real Problems Solved:
-1. **Organizer Fatigue:** Faculty and student organizers spend hours repeatedly copy-pasting identical announcements into 15+ different WhatsApp groups.
-2. **Missed Opportunities:** Students miss critical hackathons, workshops, and placement drives simply because they are not members of that specific group or the chat got buried.
-3. **Information Buried in Noise:** Important rules, deadlines, and registration links vanish beneath hundreds of conversational messages.
-4. **No Central Archive:** Colleges lack a searchable, institutional record of past and upcoming events.
-5. **Registration Chaos:** Disconnected Google Forms lead to duplicate submissions, unclear eligibility, and manual spreadsheet consolidation.
+### Problems Addressed
+1. **Information Fragmentation:** Important notices, rulebooks, and registration deadlines are quickly buried under conversational chat noise.
+2. **Organizer Overhead:** Club leads and faculty coordinators spend hours repeatedly copy-pasting the same notice across 15+ groups.
+3. **Missed Opportunities:** Students often miss eligibility-critical hackathons or placement seminars because they were not added to specific informal groups.
+4. **Registration Overbooking & Disconnection:** Third-party forms frequently result in duplicate signups, lack seat capacity enforcement, and require manual spreadsheet collation.
+
+### The Solution
+CampusConnect provides an institutional web platform functioning as the **Single Source of Truth** for college opportunities. Organizers publish an event once, and students discover, filter, and register with verified college credentials and instant digital attendance passes.
 
 ---
 
-## 2. The CampusConnect Solution
+## 2. Project Architecture & Code Segregation
 
-CampusConnect serves as the **Single Source of Truth** for all campus events and opportunities:
-
-```
-┌─────────────────────────┐
-│  ORGANIZER POSTS ONCE   │  (Department, Club, or Faculty)
-└────────────┬────────────┘
-             ▼
-┌─────────────────────────┐
-│ STORED CENTRALLY IN DB  │  (Structured parameters: dates, seats, eligibility)
-└────────────┬────────────┘
-             ▼
-┌─────────────────────────┐
-│   STUDENTS DISCOVER     │  (Filter by Branch, Year, Category)
-└────────────┬────────────┘
-             ▼
-┌─────────────────────────┐
-│  STUDENTS REGISTER      │  (One-click official registration, no duplicate entries)
-└────────────┬────────────┘
-             ▼
-┌─────────────────────────┐
-│ ORGANIZER MANAGES PASS  │  (Live attendee roster, printable pass & CSV export)
-└─────────────────────────┘
-```
-
-> **Important Positioning:** CampusConnect is not positioned to fight WhatsApp; rather, it complements it. Organizers and students can share a single, structured CampusConnect event link with WhatsApp preview, directing everyone to verified information.
-
----
-
-## 3. Key Features
-
-### For Students:
-* **Instant Discovery:** Search events by keyword, organizer, or topic with real-time responsive filtering.
-* **Granular Filtering:** Filter by Department (Computer, AI&ML, IT, Mechanical, Extc), Academic Year (FE, SE, TE, BE), and Category (Technical, Competition, Hackathon, Workshop, Seminar).
-* **Detailed Event View:** Structured overview with date, time, venue, eligibility rules, speaker profiles, and live remaining seat counters.
-* **One-Click Registration:** Instant registration with duplicate prevention and vacancy validation.
-* **My Registrations:** Personal dashboard of all registered events with digital printable entry pass.
-* **Saved Bookmarks:** Save upcoming opportunities for quick reference later.
-* **WhatsApp Share:** Pre-populated structured announcement text with verified link.
-
-### For Organizers & Administrators:
-* **Metric Overview:** Key performance cards showing Total Events, Upcoming Events, Total Registrations, and Active Events.
-* **Event Management:** Create, edit, and cancel events with structured input validation.
-* **Real-time Attendee Rosters:** Filter registrations per event with verified student profiles (Name, Email, Branch, Academic Year).
-* **Export & Print:** One-click CSV export and print preview for faculty submission and HOD approval.
-
----
-
-## 4. Technology Stack (Java Full Stack Syllabus Alignment)
-
-This application strictly aligns with university-prescribed **Java Full Stack Web Development** syllabi:
-
-| Layer | Technology | Syllabus Role & Implementation |
-|---|---|---|
-| **Frontend** | HTML5, CSS3, Vanilla JavaScript | Responsive institutional design, semantic forms, client-side validation, live search filtering, and asynchronous bookmark toggling. |
-| **Presentation (View)** | JavaServer Pages (JSP) | Server-rendered dynamic pages, modular layout inclusion (`header.jsp`, `footer.jsp`), session status checks, and data iteration. |
-| **Controller** | Java Servlets (`javax.servlet`) | Handles HTTP requests, session management, access control checks, business validations, and request forwarding (MVC). |
-| **Model** | Java POJO Beans | Strongly-typed business entities (`User`, `Event`, `Registration`) with encapsulation and helper accessors. |
-| **Persistence (DAO)** | JDBC (`PreparedStatement`) | Data Access Objects (`UserDAO`, `EventDAO`, `RegistrationDAO`) using parameterized queries to guarantee SQL injection safety. |
-| **Database** | MySQL (with zero-config fallback) | Normalized relational database (`campusconnect_db`) with primary keys, foreign keys, unique constraints, and indexes. |
-| **Application Server** | Apache Tomcat 9 | Standard Java Servlet/JSP container running on port 8080. |
-
----
-
-## 5. System Architecture (MVC)
-
-CampusConnect strictly implements the classic **Model-View-Controller (MVC)** architectural pattern:
-
-```
-                      Browser (Student / Organizer)
-                                │      ▲
-             HTTP GET/POST      │      │  HTML / CSS / JS
-                                ▼      │
-                     ┌───────────────────────────┐
-                     │        CONTROLLERS        │
-                     │ (LoginServlet, EventDAO,  │
-                     │  RegistrationServlet...)  │
-                     └─────────────┬─────────────┘
-                                   │
-              Dispatches Data      ▼      Queries / Updates
-          ┌────────────────────────┴────────────────────────┐
-          ▼                                                 ▼
-┌──────────────────┐                              ┌──────────────────┐
-│      VIEWS       │                              │   DAO & MODEL    │
-│  (JSP Templates, │                              │  (UserDAO, POJOs,│
-│  dashboard.jsp)  │                              │   DBConnection)  │
-└──────────────────┘                              └─────────┬────────┘
-                                                            │
-                                                     JDBC PreparedStmt
-                                                            │
-                                                            ▼
-                                                  ┌──────────────────┐
-                                                  │     DATABASE     │
-                                                  │ (MySQL / Schema) │
-                                                  └──────────────────┘
-```
-
----
-
-## 6. Directory Structure & Clean Separation of Concerns
-
-The project adheres strictly to the Java Enterprise Dynamic Web Project standard, with total physical separation of presentation (HTML/JSP), styling (CSS), client interaction (JavaScript), server business logic (Servlets), data access (DAO/JDBC), and database schemas:
+The application strictly follows the classic **Model-View-Controller (MVC)** design pattern with clear physical separation of concerns across four primary directories:
 
 ```
 Campus-Connect/
 │
-├── WebContent/                     ──▶ [VIEW LAYER] Client-Facing Web Resources
-│   ├── css/
-│   │   └── style.css               ──▶ [CSS] Centralized styling, variables, 3D animations & themes
-│   ├── js/
-│   │   └── main.js                 ──▶ [JAVASCRIPT] Client-side filters, modal controls & interactions
-│   ├── images/
-│   │   ├── clubs/                  ──▶ [SVG/PNG] High-fidelity student chapter and college logos
-│   │   └── *.jpg, *.png            ──▶ [ASSETS] Official event posters & banners
-│   ├── includes/
-│   │   ├── header.jsp              ──▶ [JSP COMPONENT] Institutional navigation bar & responsive drawer
-│   │   └── footer.jsp              ──▶ [JSP COMPONENT] Institutional footer, quick links & scripts
-│   ├── admin/
-│   │   ├── dashboard.jsp           ──▶ [ADMIN] Metric analytics & event control panel
-│   │   ├── create-event.jsp        ──▶ [ADMIN] Event publishing form
-│   │   ├── edit-event.jsp          ──▶ [ADMIN] Event update form
-│   │   └── registrations.jsp       ──▶ [ADMIN] Attendee roster & CSV export
-│   ├── WEB-INF/
-│   │   ├── web.xml                 ──▶ [CONFIG] Servlet mappings, error pages & session timeout
-│   │   └── lib/*.jar               ──▶ [LIBRARIES] JSTL, JDBC drivers (MySQL & H2)
-│   ├── index.jsp                   ──▶ [VIEW] Modern collegiate landing page with 3D pass & live search
-│   ├── dashboard.jsp               ──▶ [VIEW] Filterable event discovery portal
-│   ├── event-details.jsp           ──▶ [VIEW] Event page with uncropped high-res poster lightbox
-│   ├── clubs.jsp                   ──▶ [VIEW] Student chapter directory
-│   ├── login.jsp                   ──▶ [VIEW] Authentication login portal
-│   ├── register.jsp                ──▶ [VIEW] Student registration portal
-│   ├── my-registrations.jsp        ──▶ [VIEW] Student pass & ticket printing
-│   └── saved-events.jsp            ──▶ [VIEW] Student bookmarks
+├── src/                    ──▶ [BACKEND / BUSINESS LOGIC LAYER]
+│   ├── controller/         ──▶ Java Servlets handling HTTP routing, sessions, & CSRF
+│   ├── dao/                ──▶ Data Access Objects with parameterized JDBC queries
+│   ├── model/              ──▶ JavaBeans / Entity POJOs (User, Event, Registration)
+│   ├── filter/             ──▶ Security filters (RBAC authorization, security headers)
+│   └── util/               ──▶ HikariCP connection pool & PBKDF2 cryptography utilities
 │
-├── src/                            ──▶ [CONTROLLER & MODEL LAYER] Java Backend MVC
-│   ├── controller/                 ──▶ [SERVLETS] HTTP Request handlers & routing
-│   │   ├── EventServlet.java       ──▶ Event discovery, search & filtering dispatcher
-│   │   ├── EventDetailsServlet.java──▶ Single event details controller
-│   │   ├── RegistrationServlet.java──▶ Event registration & cancellation handler
-│   │   ├── LoginServlet.java       ──▶ Authentication & role-based session manager
-│   │   ├── RegisterServlet.java    ──▶ User signup controller
-│   │   ├── ClubServlet.java        ──▶ Student bodies directory controller
-│   │   └── AdminEventServlet.java  ──▶ Organizer CRUD & roster controller
-│   ├── dao/                        ──▶ [DATA ACCESS OBJECTS] JDBC PreparedStatement queries
-│   │   ├── EventDAO.java           ──▶ Event queries, filters, counters & persistence
-│   │   ├── RegistrationDAO.java    ──▶ Registration transactions & attendee rosters
-│   │   └── UserDAO.java            ──▶ User credentials & profile lookup
-│   ├── model/                      ──▶ [POJO BEANS] Encapsulated business domain models
-│   │   ├── Event.java              ──▶ Event entity bean with convenience formatters
-│   │   ├── User.java               ──▶ User account bean
-│   │   └── Registration.java       ──▶ Student-Event registration relation bean
-│   └── util/
-│       └── DBConnection.java       ──▶ Thread-safe JDBC Connection pool & auto-fallback
+├── WebContent/             ──▶ [FRONTEND / PRESENTATION LAYER]
+│   ├── admin/              ──▶ Administrative & Club President JSP interfaces
+│   ├── css/                ──▶ Modular, responsive institutional stylesheets
+│   ├── js/                 ──▶ Client-side validation & filter interactions
+│   ├── images/             ──▶ Official LTCE badges, club logos, and event posters
+│   ├── includes/           ──▶ Reusable JSP partials (header.jsp, footer.jsp)
+│   ├── WEB-INF/            ──▶ Deployment descriptor (web.xml) & runtime JARs
+│   └── *.jsp               ──▶ Dynamic user views (dashboard, event-details, passes)
 │
-├── database/
-│   └── schema.sql                  ──▶ [DATABASE] Standard ANSI SQL normalized DDL & seed data
+├── database/               ──▶ [DATABASE SCRIPTS]
+│   └── schema.sql          ──▶ Normalized relational DDL, composite indexes, & seed data
 │
-├── lib/*.jar                       ──▶ Compile-time dependencies (Servlet API, JSTL, JDBC)
-├── build.bat / build.ps1           ──▶ Automated compilation & deployment scripts
-├── run.bat / run.ps1               ──▶ One-click server launcher
-├── .gitignore                      ──▶ Clean version control filter
-└── README.md                       ──▶ Academic project documentation
+└── tests/                  ──▶ [AUTOMATED TEST & BENCHMARK SUITE]
+    ├── test_security_audit.ps1        ──▶ 15-control security & RBAC verification
+    ├── test_concurrency_capacity.ps1  ──▶ High-concurrency race condition benchmark
+    └── test_browse_throughput.ps1     ──▶ Browse, search, & pagination latency benchmark
 ```
 
 ---
 
-## 7. Database Schema Design
+## 3. Technology Stack
 
-The database schema is normalized to 3NF and includes constraints to guarantee relational integrity.
-
-### Tables:
-1. **`users`**
-   * `id` (INT, PK, AUTO_INCREMENT)
-   * `name` (VARCHAR(100))
-   * `email` (VARCHAR(120), UNIQUE)
-   * `password` (VARCHAR(255))
-   * `role` (ENUM: 'STUDENT', 'ADMIN')
-   * `department` (VARCHAR(80))
-   * `academic_year` (VARCHAR(20))
-   * `created_at` (TIMESTAMP)
-
-2. **`events`**
-   * `id` (INT, PK, AUTO_INCREMENT)
-   * `title` (VARCHAR(200))
-   * `short_description` (VARCHAR(300))
-   * `description` (TEXT)
-   * `category` (VARCHAR(50))
-   * `department` (VARCHAR(80))
-   * `eligible_year` (VARCHAR(50))
-   * `event_date` (DATE)
-   * `start_time` (VARCHAR(20))
-   * `end_time` (VARCHAR(20))
-   * `venue` (VARCHAR(150))
-   * `organizer_name` (VARCHAR(120))
-   * `organizer_contact` (VARCHAR(100))
-   * `registration_deadline` (DATE)
-   * `max_participants` (INT)
-   * `eligibility` (VARCHAR(200))
-   * `image` (VARCHAR(255))
-   * `status` (ENUM: 'Draft', 'Published', 'Cancelled', 'Completed')
-   * `created_by` (INT, FK -> users.id)
-   * `created_at`, `updated_at` (TIMESTAMP)
-
-3. **`registrations`**
-   * `id` (INT, PK, AUTO_INCREMENT)
-   * `user_id` (INT, FK -> users.id)
-   * `event_id` (INT, FK -> events.id)
-   * `registered_at` (TIMESTAMP)
-   * `status` (ENUM: 'CONFIRMED', 'CANCELLED', 'ATTENDED')
-   * *UNIQUE constraint on `(user_id, event_id)` prevents duplicate registrations.*
-
-4. **`saved_events`**
-   * `id` (INT, PK, AUTO_INCREMENT)
-   * `user_id` (INT, FK -> users.id)
-   * `event_id` (INT, FK -> events.id)
-   * `saved_at` (TIMESTAMP)
-   * *UNIQUE constraint on `(user_id, event_id)` prevents duplicate bookmarks.*
-
-The complete SQL setup script is located at:
-[database/schema.sql](file:///D:/Antigravity%20Workspace/JAVA%20project/database/schema.sql)
+| Layer | Technology | Version | Purpose / Academic Role |
+| :--- | :--- | :--- | :--- |
+| **Backend Language** | Java (JDK) | 17 LTS | Core server-side business logic, models, and controllers |
+| **Server Runtime** | Apache Tomcat | 9.0 (javax.servlet) | Standard Java EE Servlet container & HTTP web server |
+| **MVC Controller** | Java Servlets | 4.0 API | Request dispatching, session fixation defense, and CSRF validation |
+| **Frontend Views** | JavaServer Pages (JSP) & JSTL | 2.3 / 1.2 | Server-side HTML rendering with XSS entity escaping |
+| **Styling & Layout** | HTML5 / CSS3 | Modern CSS | Mobile-first responsive UI, institutional LTCE theme |
+| **Client Scripting** | JavaScript (Vanilla) | ES6+ | Real-time search debounce, double-click lock, print modal |
+| **Database Engine** | MySQL (Primary) | 8.0+ | Relational storage with foreign keys and composite indexing |
+| **Fallback Engine** | H2 Database (Embedded) | 2.2.x | Zero-setup offline fallback in MySQL compatibility mode for vivas |
+| **Connection Pooling** | HikariCP | 5.1.0 | High-performance pooled connection reuse (20 max connections) |
+| **Security / Crypto** | PBKDF2 with HMAC-SHA256 | Java Native | Salted password hashing and secure token generation |
 
 ---
 
-## 8. Adding Club Logos & Branding
+## 4. Database Schema Design
 
-CampusConnect includes built-in visual branding for campus student bodies and technical chapters.
+The relational database (`campusconnect_db`) is normalized to 3NF with foreign keys and indexing:
 
-### Pre-configured Club Logos:
-The folder `WebContent/images/clubs/` includes high-fidelity SVG logos for:
-* **GDG on Campus LTCE** (`gdg.svg`)
-* **AIMSA (Artificial Intelligence & ML Student Association)** (`aimsa.svg`)
-* **Institution Innovation Council (IIC - MoE Initiative)** (`iic.svg`)
-* **Computer Society of India (CSI)** (`csi.svg`)
-* **IEEE Student Branch** (`ieee.svg`)
-* **Rotaract Club of LTCE** (`rotaract.svg`)
-* **Training & Placement Cell** (`tnp.svg`)
-* **SIH Innovation Cell** (`sih.svg`)
-* **ACM LTCE Chapter** (`acm.svg`)
-* **Lokmanya Tilak College of Engineering (LTCE)** (`ltce.svg`)
+| Table | Primary Key | Key Columns | Relationships / Constraints |
+| :--- | :--- | :--- | :--- |
+| **`users`** | `id` (INT) | `name`, `email`, `password`, `role`, `department`, `academic_year`, `club_name` | `email` is `UNIQUE`. Roles: `STUDENT`, `PRESIDENT`, `ADMIN`. |
+| **`events`** | `id` (INT) | `title`, `description`, `category`, `department`, `event_date`, `max_participants`, `status`, `registration_mode` | FK `created_by` $\rightarrow$ `users.id`. Status: `Published`, `Completed`, `Draft`. |
+| **`registrations`** | `id` (INT) | `user_id`, `event_id`, `registered_at`, `status` | FK to `users` and `events`. `UNIQUE(user_id, event_id)` prevents duplicates. |
+| **`saved_events`** | `id` (INT) | `user_id`, `event_id`, `saved_at` | FK to `users` and `events`. `UNIQUE(user_id, event_id)` for personal bookmarks. |
 
-### How to Add More Club Logos:
-1. Save your club's logo file (SVG or PNG format) into:
-   ```
-   WebContent/images/clubs/<club_name>.svg
-   ```
-2. When creating an event in the Admin Console, enter or select the club name.
-3. The platform automatically displays the official club badge on the Landing Page, Event Discovery cards, Filter strip, and Dedicated Event Details page.
+### Performance Indexes
+* `idx_events_status_date`: Composite index on `(status, event_date)` for fast upcoming event feeds.
+* `idx_events_status_cat`: Composite index on `(status, category)` for instant category filtering.
+* `idx_reg_event_status`: Covering index on `(event_id, status)` for sub-millisecond capacity counting.
 
 ---
 
-## 9. Demo Accounts & Credentials
+## 5. User Roles & Capabilities
 
-For academic viva demonstrations and evaluation, predefined accounts are ready:
+### 1. Student Access
+* **Browse & Filter:** Search events by keyword, branch (CSE AI&ML, Computer, IT, etc.), academic year (FE, SE, TE, BE), and category.
+* **1-Click Registration:** Authenticated registration with zero repetitive data entry.
+* **Pass Management:** View confirmed passes in "My Registrations" with printable entry passes.
+* **Bookmark Events:** Save upcoming sessions for quick access.
 
-| Role | Email | Password | Access Level |
-|---|---|---|---|
-| **Student** | `student@campusconnect.com` | `student123` | Event Discovery, Registration, Saved Events, Digital Pass |
-| **Admin / Organizer** | `admin@campusconnect.com` | `admin123` | Create Events, Edit Events, Manage Attendees, Metric Dashboard |
+### 2. Club President Access (GDG, AIMSA, CESA, etc.)
+* **Club Scoped Portal:** Manage events and view metrics restricted exclusively to their student body (enforced via server-side IDOR checks).
+* **Attendee Tracking:** View live rosters of registered participants for their events.
+* **CSV Export:** One-click attendance download formatted with anti-formula injection safeguards.
 
-*Tip: The login page provides 1-click demo buttons to automatically populate these credentials.*
+### 3. Chief Administrator Access (Faculty / Institutional Head)
+* **College-Wide Oversight:** Manage all events and monitor campus-wide student participation analytics.
+* **Role Governance:** Oversee student chapter leadership accounts and audit platform security.
 
 ---
 
-## 10. Installation & Running Instructions
+## 6. Scalability & Security Architecture
+
+1. **Connection Pooling (HikariCP):** Sized with 20 maximum connections, 5 idle connections, and 3000ms timeout to prevent socket exhaustion under burst traffic.
+2. **Pessimistic Row-Level Locking:** During registration storms, `SELECT ... FOR UPDATE` exclusively locks the event row at the database level. Capacity checks are atomic, guaranteeing **zero seat overbooking**.
+3. **Server-Side Bounded Pagination:** Event feeds use `LIMIT ? OFFSET ?` with deterministic tie-breakers (`id DESC`), preventing memory bloat on large catalogs.
+4. **15 Verified Security Controls (100% Pass Rate):**
+   * Synchronizer CSRF tokens on all state-changing `POST` requests.
+   * Salted PBKDF2 password hashing (no plain-text passwords).
+   * Session fixation defense (session regeneration on login).
+   * Strict Role-Based Access Control (RBAC) preventing privilege escalation.
+   * Defensive output escaping against XSS.
+   * Open redirect prevention and login brute-force throttling.
+
+---
+
+## 7. Setup & Execution Guide
 
 ### Prerequisites
-* JDK 17 (or JDK 8/11/21)
-* Apache Tomcat 9 (included pre-configured in project root)
-* MySQL Server (optional; zero-config embedded demo mode activates automatically if MySQL is not running)
+* Java JDK 17 (or JDK 11+)
+* Git & PowerShell (or Windows Command Prompt)
+* MySQL Server (optional: if MySQL is not detected, embedded H2 engine initializes automatically)
 
-### Running on Windows:
+### Steps to Run
 
-1. **Option A - One-Click Batch Script:**
-   ```cmd
-   .\run.bat
+1. **Clone the Repository:**
+   ```bash
+   git clone https://github.com/shubham25-droid/Campus-Connect.git
+   cd Campus-Connect
    ```
-   *(Automatically compiles sources, deploys to Tomcat, and starts the server)*
 
-2. **Option B - PowerShell Script:**
+2. **Build and Deploy to Local Tomcat:**
    ```powershell
-   .\run.ps1
+   powershell -ExecutionPolicy Bypass -File .\build.ps1
    ```
+   *(Or run `build.bat` on Command Prompt)*
 
-3. **Open in Browser:**
-   Navigate to:
+3. **Launch the Server:**
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\run.ps1
    ```
-   http://localhost:8080/CampusConnect/
-   ```
-   or simply:
-   ```
-   http://localhost:8080/
-   ```
+   *(Or run `run.bat` on Command Prompt)*
+
+4. **Access in Web Browser:**
+   Open: **`http://localhost:8080/CampusConnect/`**
 
 ---
 
-## 11. Real Campus Opportunities Included
+## 8. Pre-Configured Demo Credentials (For Viva / Evaluation)
 
-The initial database is seeded with authentic college events matching official LTCE club posters:
-
-1. **Orientation + GDG x Hacktoberfest HF 2026**
-   * Organizer: *Google Developer Groups on Campus LTCE*
-   * Speakers: *Shankar Warang (Co-founder @Nothing, Tychee Labs), Anurag Pandey (Maintainer @IPFS-Meshkit)*
-   * Venue: *A510 Auditorium, LTCE*
-   * Perks: *Devcon passes worth $99, MLH t-shirts & stickers*
-
-2. **Poster Making & Presentation Competition: Emerging Tech for Sustainability**
-   * Organizer: *Institution Innovation Council (IIC) × AIMSA (AI & ML Association)*
-   * Faculty Coordinators: *Prof. Arti Ochani, Prof. Megha Khadke, Prof. Ujjwala Pandharkar, Dr. Snehal Junnarkar, Dr. Chaitrali Chaudhari (HOD CSE AI&ML), Dr. Subhash Shinde (Principal)*
-   * Venue: *C Building, 4th Floor Quadrangle*
-
-3. **Smart India Hackathon (SIH) 2026 College Round**
-   * Organizer: *LTCE Innovation Cell*
-   * Venue: *Central Computing Facility (CCF)*
-
-4. **Hands-on Masterclass: Full-Stack Web Development**
-   * Organizer: *CSI Student Chapter*
-   * Venue: *Lab 302, IT Department*
-
-5. **Seminar: Cracking Product-Based Placements & Resume Clinic**
-   * Organizer: *Training & Placement Cell (T&P)*
-   * Venue: *Seminar Hall 1, Admin Block*
+| Role | Name | Email | Password | Access Level |
+| :--- | :--- | :--- | :--- | :--- |
+| **Administrator** | Chief Administrator (LTCE) | `admin@campusconnect.com` | `admin123` | Institutional Control & College Analytics |
+| **Student** | Rahul Sharma (Student) | `student@campusconnect.com` | `student123` | Event Discovery, 1-Click Passes, Bookmarks |
+| **Club President** | Haresh Chavan (AIMSA Lead) | `aimsa.president@campusconnect.com` | `aimsa123` | Scoped to CSE (AI & ML) Department Events |
+| **Club President** | Aarav Patel (GDG Lead) | `gdg.president@campusconnect.com` | `gdg123` | Scoped to GDG on Campus LTCE Events |
+| **Club President** | Tanmay Rane (CESA Lead) | `cesa.president@campusconnect.com` | `cesa123` | Scoped to Computer Engineering Association Events |
 
 ---
 
-## 12. Future Scope & Roadmap
+## 9. Automated Testing & Verification Suite
 
-While this MVP addresses the core event discovery and registration challenges, the clean MVC architecture allows seamless extension for:
-* **QR Code Check-in:** Instant ticket scanner on student phones at the auditorium gate.
-* **Automated Certificate Generation:** PDF participation certificates sent to registered attendees after attendance is marked.
-* **Faculty & Club Portals:** Multi-tiered authorization where clubs submit events for HOD digital sign-off before publishing.
-* **Direct WhatsApp Cloud API:** Automated alert triggers directly to student phone numbers.
-* **Inter-College Cross Discovery:** Expanding to affiliated institutes across Mumbai University.
+All tests can be executed directly from PowerShell:
+
+```powershell
+# 1. Run full 15-control security and RBAC audit
+powershell -ExecutionPolicy Bypass -File .\tests\test_security_audit.ps1
+
+# 2. Run high-concurrency race condition benchmark (20 simultaneous registrations for 5 seats)
+powershell -ExecutionPolicy Bypass -File .\tests\test_concurrency_capacity.ps1
+
+# 3. Run event discovery throughput and latency benchmark (100 requests)
+powershell -ExecutionPolicy Bypass -File .\tests\test_browse_throughput.ps1
+```
 
 ---
 
-&copy; 2026 CampusConnect &bull; Lokmanya Tilak College of Engineering. Built for academic viva and institutional adoption.
+## 10. Authentic College Events Seeded
+
+The platform comes pre-seeded with authentic Lokmanya Tilak College of Engineering activities:
+
+1. **Orientation + GDG x Hacktoberfest 2026** — *Google Developer Groups on Campus LTCE (Auditorium A510)*
+2. **Poster Presentation: Emerging Tech for Sustainability** — *IIC $\times$ AIMSA (C-Building Quadrangle)*
+3. **Rookery Hackathon: Keep Building!** — *CSE (AI & ML) Department $\times$ Dropcode*
+4. **Hands-on Group Discussion Practice Workshop** — *Training & Placement Cell under IQAC $\times$ CESA*
+5. **Orientation on Project Deep Blue Season 12** — *Institution Innovation Council $\times$ Mastek*
+6. **Navratri Carnival 2026** — *Cultural Club, CSE (AI & ML) Department (Google Form Registration)*
+
+---
+
+*Lokmanya Tilak College of Engineering &bull; Sector 4, Vikas Nagar, Koparkhairane, Navi Mumbai, Maharashtra 400709*

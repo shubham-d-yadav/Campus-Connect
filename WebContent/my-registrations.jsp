@@ -11,6 +11,13 @@
     }
     List<Registration> registrations = (List<Registration>) request.getAttribute("registrations");
     String status = request.getParameter("status");
+
+    Integer currentPage = (Integer) request.getAttribute("currentPage");
+    Integer totalPages = (Integer) request.getAttribute("totalPages");
+    Integer totalRegs = (Integer) request.getAttribute("totalRegs");
+    if (currentPage == null) currentPage = 1;
+    if (totalPages == null) totalPages = 1;
+    if (totalRegs == null) totalRegs = (registrations != null ? registrations.size() : 0);
 %>
 <jsp:include page="includes/header.jsp" />
 
@@ -91,6 +98,39 @@
                 </div>
             <% } %>
         </div>
+
+        <% if (totalPages > 1) { %>
+            <div class="pagination-container" style="display:flex; flex-direction:column; align-items:center; gap:8px; margin:2rem 0 1.5rem;">
+                <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap;">
+                    <% if (currentPage > 1) { %>
+                        <a href="<%= request.getContextPath() %>/my-registrations?page=<%= currentPage - 1 %>" class="btn btn-secondary btn-sm" style="font-weight:700;">
+                            &larr; Prev
+                        </a>
+                    <% } else { %>
+                        <span class="btn btn-secondary btn-sm" style="opacity:0.4; cursor:not-allowed;">&larr; Prev</span>
+                    <% } %>
+
+                    <% for (int p = 1; p <= totalPages; p++) { %>
+                        <a href="<%= request.getContextPath() %>/my-registrations?page=<%= p %>" 
+                           class="btn btn-sm <%= (p == currentPage) ? "btn-primary" : "btn-secondary" %>"
+                           style="min-width:36px; padding:6px 10px; font-weight:<%= (p == currentPage ? "800" : "600") %>;">
+                            <%= p %>
+                        </a>
+                    <% } %>
+
+                    <% if (currentPage < totalPages) { %>
+                        <a href="<%= request.getContextPath() %>/my-registrations?page=<%= currentPage + 1 %>" class="btn btn-secondary btn-sm" style="font-weight:700;">
+                            Next &rarr;
+                        </a>
+                    <% } else { %>
+                        <span class="btn btn-secondary btn-sm" style="opacity:0.4; cursor:not-allowed;">Next &rarr;</span>
+                    <% } %>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">
+                    Showing Page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong> (<%= totalRegs %> total confirmed registrations)
+                </div>
+            </div>
+        <% } %>
     <% } else { %>
         <div style="text-align: center; padding: 4.5rem 1.5rem; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md);">
             <div style="font-size: 3rem; margin-bottom: 0.75rem;">&#128197;</div>

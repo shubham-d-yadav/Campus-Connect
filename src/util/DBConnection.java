@@ -1,5 +1,8 @@
 package util;
 
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -8,8 +11,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 /**
- * DBConnection - Database Connection Manager for CampusConnect.
+ * DBConnection - Production-Grade Database Connection Manager for CampusConnect.
  * 
+ * Powered by HikariCP Connection Pool for ultra-low latency, thread-safe connection reuse,
+ * and high-concurrency throughput under massive traffic spikes.
  * Supports MySQL as primary database with automated initialization.
  * If MySQL service is unavailable, gracefully falls back to an embedded H2 database
  * in MySQL compatibility mode to guarantee 100% operational demo readiness during academic vivas and evaluations.
@@ -52,42 +57,79 @@ public class DBConnection {
     private static final String H2_USER = "sa";
     private static final String H2_PASSWORD = "";
 
+    // HikariCP Connection Pool Instance
+    private static volatile HikariDataSource dataSource = null;
     private static boolean useFallback = false;
     private static boolean initialized = false;
 
     static {
         initializeDatabase();
+        // Register JVM shutdown hook for clean connection pool drainage
+        Runtime.getRuntime().addShutdownHook(new Thread(DBConnection::shutdown, "HikariPool-Shutdown-Hook"));
     }
 
     public static synchronized void initializeDatabase() {
-        if (initialized) return;
+        if (initialized && dataSource != null && !dataSource.isClosed()) return;
 
         // Try primary MySQL first (local or cloud via environment variables)
         try {
             Class.forName(MYSQL_DRIVER);
-            String url = getMysqlUrl();
-            String user = getMysqlUser();
-            String pass = getMysqlPassword();
-            try (Connection conn = DriverManager.getConnection(url, user, pass)) {
-                System.out.println("[CampusConnect] Connected successfully to MySQL Database.");
-                createTables(conn);
+            HikariConfig mysqlConfig = new HikariConfig();
+            mysqlConfig.setJdbcUrl(getMysqlUrl());
+            mysqlConfig.setUsername(getMysqlUser());
+            mysqlConfig.setPassword(getMysqlPassword());
+            mysqlConfig.setDriverClassName(MYSQL_DRIVER);
+            mysqlConfig.setMaximumPoolSize(20);
+            mysqlConfig.setMinimumIdle(5);
+            mysqlConfig.setConnectionTimeout(3000);
+            mysqlConfig.setIdleTimeout(300000);
+            mysqlConfig.setMaxLifetime(1800000);
+            mysqlConfig.setLeakDetectionThreshold(10000);
+            mysqlConfig.setPoolName("CampusConnect-MySQL-Pool");
+            
+            // MySQL specific high-performance optimizations
+            mysqlConfig.addDataSourceProperty("cachePrepStmts", "true");
+            mysqlConfig.addDataSourceProperty("prepStmtCacheSize", "250");
+            mysqlConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+            mysqlConfig.addDataSourceProperty("useServerPrepStmts", "true");
+
+            HikariDataSource ds = new HikariDataSource(mysqlConfig);
+            try (Connection conn = ds.getConnection()) {
+                System.out.println("[CampusConnect] Connected successfully to MySQL Database via HikariCP Pool.");
                 useFallback = false;
+                createTables(conn);
+                dataSource = ds;
                 initialized = true;
                 return;
             } catch (SQLException e) {
                 System.out.println("[CampusConnect] Primary database not reachable (" + e.getMessage() + "). Switching to embedded fallback engine.");
+                ds.close();
             }
-        } catch (ClassNotFoundException e) {
-            System.out.println("[CampusConnect] MySQL Driver not found. Switching to embedded fallback engine.");
+        } catch (Throwable e) {
+            System.out.println("[CampusConnect] MySQL Driver or Server unavailable (" + e.getMessage() + "). Switching to embedded fallback engine.");
         }
 
-        // Initialize H2 Fallback
+        // Initialize H2 Fallback with HikariCP
         try {
             Class.forName(H2_DRIVER);
-            try (Connection conn = DriverManager.getConnection(H2_URL, H2_USER, H2_PASSWORD)) {
-                System.out.println("[CampusConnect] Initialized Embedded Database for 100% guaranteed zero-setup demo.");
-                createTables(conn);
+            HikariConfig h2Config = new HikariConfig();
+            h2Config.setJdbcUrl(H2_URL);
+            h2Config.setUsername(H2_USER);
+            h2Config.setPassword(H2_PASSWORD);
+            h2Config.setDriverClassName(H2_DRIVER);
+            h2Config.setMaximumPoolSize(20);
+            h2Config.setMinimumIdle(5);
+            h2Config.setConnectionTimeout(3000);
+            h2Config.setIdleTimeout(300000);
+            h2Config.setMaxLifetime(1800000);
+            h2Config.setPoolName("CampusConnect-H2-Pool");
+
+            HikariDataSource ds = new HikariDataSource(h2Config);
+            try (Connection conn = ds.getConnection()) {
+                System.out.println("[CampusConnect] Initialized Embedded Database via HikariCP Pool for 100% zero-setup resilience.");
                 useFallback = true;
+                createTables(conn);
+                dataSource = ds;
                 initialized = true;
             }
         } catch (Exception e) {
@@ -97,19 +139,22 @@ public class DBConnection {
     }
 
     public static Connection getConnection() throws SQLException {
-        if (!initialized) {
+        if (!initialized || dataSource == null || dataSource.isClosed()) {
             initializeDatabase();
         }
-
-        if (!useFallback) {
-            try {
-                return DriverManager.getConnection(getMysqlUrl(), getMysqlUser(), getMysqlPassword());
-            } catch (SQLException ex) {
-                useFallback = true;
-            }
+        if (dataSource == null) {
+            throw new SQLException("Database connection pool is not available.");
         }
+        return dataSource.getConnection();
+    }
 
-        return DriverManager.getConnection(H2_URL, H2_USER, H2_PASSWORD);
+    public static synchronized void shutdown() {
+        if (dataSource != null && !dataSource.isClosed()) {
+            System.out.println("[CampusConnect] Draining and closing HikariCP Connection Pool...");
+            dataSource.close();
+            dataSource = null;
+            initialized = false;
+        }
     }
 
     public static boolean isFallbackActive() {
@@ -117,7 +162,7 @@ public class DBConnection {
     }
 
     public static String getDatabaseType() {
-        return useFallback ? "Embedded Engine (Zero-Config Viva Mode)" : "MySQL (Primary Production Database)";
+        return useFallback ? "Embedded Engine (Zero-Config Viva Mode - HikariCP Pooled)" : "MySQL (Primary Production Database - HikariCP Pooled)";
     }
 
     /**
@@ -190,6 +235,16 @@ public class DBConnection {
                     + "CONSTRAINT uq_saved_user_event UNIQUE (user_id, event_id)"
                     + ");");
 
+            // Production Scalability: Performance Composite Indexes
+            createIndexSafe(stmt, "events", "idx_events_status_date", "status, event_date");
+            createIndexSafe(stmt, "events", "idx_events_status_cat", "status, category");
+            createIndexSafe(stmt, "events", "idx_events_status_dept", "status, department");
+            createIndexSafe(stmt, "events", "idx_events_organizer", "organizer_name");
+            createIndexSafe(stmt, "events", "idx_events_deadline", "status, registration_deadline");
+            createIndexSafe(stmt, "registrations", "idx_reg_event_status", "event_id, status");
+            createIndexSafe(stmt, "registrations", "idx_reg_user_status", "user_id, status");
+            createIndexSafe(stmt, "saved_events", "idx_saved_user_date", "user_id, saved_at");
+
             // Seed / Update standard demo accounts with PBKDF2 hashed credentials
             stmt.executeUpdate("MERGE INTO users (id, name, email, password, role, department, academic_year, club_name) KEY(id) VALUES "
                     + "(1, 'Chief Administrator (LTCE)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Computer Engineering', 'Faculty Coordinator', NULL), "
@@ -236,10 +291,11 @@ public class DBConnection {
                     + "'Cultural', 'CSE (AI & ML)', 'All Years (FE, SE, TE, BE)', '2026-10-29', '3:00 PM', '7:00 PM', 'QUADRANGLE, 4th floor, C Wing', 'AIMSA', 'aimsa@ltce.in | Cultural Council Desk', '2026-10-29', 300, 'Open to all LTCE students. Traditional dress code mandatory.', 'navratri_carnival.jpg', 'Published', 1, "
                     + "'Student DJ Performances, Face & Hand Painting Prizes, Festive Refreshments', 'Cultural Activity - Attendance Provided for Scheduled Slots', 'EXTERNAL_FORM', 'https://forms.gle/iiM9pCySvKBxKePV7');");
 
-            // Clean up old events and maintain published/completed status
-            stmt.executeUpdate("DELETE FROM events WHERE id NOT IN (1, 2, 3, 4, 5, 6);");
-            stmt.executeUpdate("UPDATE events SET status = 'Published' WHERE id IN (6);");
-            stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE id IN (1, 2, 3, 4, 5);");
+            // Maintain published/completed baseline status for standard events
+            try {
+                stmt.executeUpdate("UPDATE events SET status = 'Published' WHERE id IN (6);");
+                stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE id IN (1, 2, 3, 4, 5);");
+            } catch (Exception ignored) {}
 
             // Sanitize all existing event titles and descriptions: strip out em-dashes and literal escaped newlines
             try {
@@ -260,4 +316,24 @@ public class DBConnection {
             System.err.println("[CampusConnect] Error setting up database tables: " + e.getMessage());
         }
     }
+
+    /**
+     * Safely creates indexes across both H2 and MySQL engines without throwing duplicate index errors.
+     */
+    private static void createIndexSafe(Statement stmt, String tableName, String indexName, String columns) {
+        try {
+            if (useFallback) {
+                stmt.executeUpdate("CREATE INDEX IF NOT EXISTS " + indexName + " ON " + tableName + " (" + columns + ")");
+            } else {
+                try {
+                    stmt.executeUpdate("ALTER TABLE " + tableName + " ADD INDEX IF NOT EXISTS " + indexName + " (" + columns + ")");
+                } catch (Exception ex) {
+                    try {
+                        stmt.executeUpdate("CREATE INDEX " + indexName + " ON " + tableName + " (" + columns + ")");
+                    } catch (Exception ignored) {}
+                }
+            }
+        } catch (Exception ignored) {}
+    }
 }
+

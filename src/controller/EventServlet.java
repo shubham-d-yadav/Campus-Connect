@@ -40,8 +40,32 @@ public class EventServlet extends HttpServlet {
             sort = "upcoming";
         }
 
-        // Retrieve filtered events
-        List<Event> events = eventDAO.getDiscoveredEvents(search, category, department, year, sort, currentUserId);
+        // Server-Side Bounded Pagination
+        int page = 1;
+        String pageParam = req.getParameter("page");
+        if (pageParam != null) {
+            try {
+                page = Integer.parseInt(pageParam.trim());
+            } catch (NumberFormatException ignored) {}
+        }
+        if (page < 1) page = 1;
+
+        int pageSize = 12; // 12 cards per page for optimal mobile and desktop render performance
+        String sizeParam = req.getParameter("pageSize");
+        if (sizeParam != null) {
+            try {
+                pageSize = Integer.parseInt(sizeParam.trim());
+            } catch (NumberFormatException ignored) {}
+        }
+        pageSize = Math.min(Math.max(pageSize, 1), 48); // Bounded upper limit to prevent client exhaustion
+
+        // Total count of matching events across entire catalog (indexed, O(1) memory)
+        int totalFound = eventDAO.getDiscoveredEventsCount(search, category, department, year);
+        int totalPages = (totalFound > 0) ? (int) Math.ceil((double) totalFound / pageSize) : 1;
+        if (page > totalPages) page = totalPages;
+
+        // Retrieve bounded page slice
+        List<Event> events = eventDAO.getDiscoveredEvents(search, category, department, year, sort, currentUserId, page, pageSize);
 
         // Featured event: prioritize active upcoming events
         Event featuredEvent = null;
@@ -65,17 +89,20 @@ public class EventServlet extends HttpServlet {
             }
         }
 
-        // Quick user counts if logged in
+        // Quick user counts using fast indexed aggregate queries (no full list instantiation)
         int myRegistrationsCount = 0;
         int savedEventsCount = 0;
         if (currentUserId != null) {
-            myRegistrationsCount = registrationDAO.getRegistrationsByUser(currentUserId).size();
-            savedEventsCount = eventDAO.getSavedEventsByUser(currentUserId).size();
+            myRegistrationsCount = registrationDAO.getUserRegistrationCount(currentUserId);
+            savedEventsCount = eventDAO.getUserSavedCount(currentUserId);
         }
 
         req.setAttribute("events", events);
         req.setAttribute("featuredEvent", featuredEvent);
-        req.setAttribute("totalFound", events.size());
+        req.setAttribute("totalFound", totalFound);
+        req.setAttribute("currentPage", page);
+        req.setAttribute("pageSize", pageSize);
+        req.setAttribute("totalPages", totalPages);
         req.setAttribute("paramSearch", search);
         req.setAttribute("paramCategory", category);
         req.setAttribute("paramDepartment", department);

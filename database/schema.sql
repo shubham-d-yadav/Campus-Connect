@@ -44,7 +44,12 @@ CREATE TABLE IF NOT EXISTS events (
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
     INDEX idx_event_date (event_date),
     INDEX idx_status (status),
-    INDEX idx_category (category)
+    INDEX idx_category (category),
+    INDEX idx_events_status_date (status, event_date),
+    INDEX idx_events_status_cat (status, category),
+    INDEX idx_events_status_dept (status, department),
+    INDEX idx_events_organizer (organizer_name),
+    INDEX idx_events_deadline (status, registration_deadline)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 3. Registrations Table
@@ -58,7 +63,9 @@ CREATE TABLE IF NOT EXISTS registrations (
     FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
     UNIQUE KEY uq_user_event (user_id, event_id),
     INDEX idx_reg_user (user_id),
-    INDEX idx_reg_event (event_id)
+    INDEX idx_reg_event (event_id),
+    INDEX idx_reg_event_status (event_id, status),
+    INDEX idx_reg_user_status (user_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 4. Saved Events (Bookmarks) Table
@@ -69,7 +76,8 @@ CREATE TABLE IF NOT EXISTS saved_events (
     saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
-    UNIQUE KEY uq_saved_user_event (user_id, event_id)
+    UNIQUE KEY uq_saved_user_event (user_id, event_id),
+    INDEX idx_saved_user_date (user_id, saved_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ===================================================

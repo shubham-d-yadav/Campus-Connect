@@ -31,125 +31,150 @@ public class RegistrationDAO {
     }
 
     /**
-     * Registers a student for an event using a single ACID database transaction.
-     * Prevents overbooking, capacity bypasses, and duplicate registrations.
+     * Registers a student for an event using a single ACID database transaction with
+     * pessimistic row-level locking (SELECT ... FOR UPDATE).
+     * 
+     * Concurrency Guarantee:
+     * - The event row is exclusively locked at the database level, serializing concurrent
+     *   registration attempts for the same event across all JVM threads and cluster instances.
+     * - Registrations for other events run concurrently without blocking.
+     * - Guarantees zero seat overbooking, zero phantom reads, and strict capacity invariant.
+     * 
      * Returns:
      *  1 = Success
      *  0 = Already registered
      * -1 = Event full, concluded, or registration closed
      * -2 = Database error
      */
-    public synchronized int registerUser(int userId, int eventId) {
-        Connection conn = null;
-        try {
-            conn = DBConnection.getConnection();
-            conn.setAutoCommit(false);
+    public int registerUser(int userId, int eventId) {
+        int maxRetries = 2;
+        for (int attempt = 1; attempt <= maxRetries; attempt++) {
+            Connection conn = null;
+            try {
+                conn = DBConnection.getConnection();
+                conn.setAutoCommit(false);
 
-            // 1. Query event publication status, deadline, capacity, and current active registration count
-            String eventSql = "SELECT max_participants, status, registration_deadline, "
-                    + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS current_regs "
-                    + "FROM events e WHERE e.id = ?";
-            
-            int maxParticipants = 100;
-            String status = "";
-            java.sql.Date deadline = null;
-            int currentRegs = 0;
+                // 1. PESSIMISTIC ROW LOCK: Exclusively lock the event row to serialize capacity evaluations
+                String lockEventSql = "SELECT max_participants, status, registration_deadline FROM events WHERE id = ? FOR UPDATE";
+                
+                int maxParticipants = 100;
+                String status = "";
+                java.sql.Date deadline = null;
 
-            try (PreparedStatement eps = conn.prepareStatement(eventSql)) {
-                eps.setInt(1, eventId);
-                try (ResultSet rs = eps.executeQuery()) {
-                    if (!rs.next()) {
-                        conn.rollback();
-                        return -1; // Event not found
-                    }
-                    maxParticipants = rs.getInt("max_participants");
-                    status = rs.getString("status");
-                    try {
-                        deadline = rs.getDate("registration_deadline");
-                    } catch (Exception ex) {
-                        String dStr = rs.getString("registration_deadline");
-                        if (dStr != null && dStr.length() >= 10) {
-                            try { deadline = java.sql.Date.valueOf(dStr.trim().substring(0, 10)); } catch (Exception ignored) {}
+                try (PreparedStatement eps = conn.prepareStatement(lockEventSql)) {
+                    eps.setInt(1, eventId);
+                    try (ResultSet rs = eps.executeQuery()) {
+                        if (!rs.next()) {
+                            conn.rollback();
+                            return -1; // Event not found
+                        }
+                        maxParticipants = rs.getInt("max_participants");
+                        status = rs.getString("status");
+                        try {
+                            deadline = rs.getDate("registration_deadline");
+                        } catch (Exception ex) {
+                            String dStr = rs.getString("registration_deadline");
+                            if (dStr != null && dStr.length() >= 10) {
+                                try { deadline = java.sql.Date.valueOf(dStr.trim().substring(0, 10)); } catch (Exception ignored) {}
+                            }
                         }
                     }
-                    currentRegs = rs.getInt("current_regs");
                 }
-            }
 
-            // Verify event status is open
-            if (!"Published".equalsIgnoreCase(status) && !"Demo".equalsIgnoreCase(status)) {
-                conn.rollback();
-                return -1; // Event concluded or draft
-            }
-
-            // Verify registration deadline
-            if (deadline != null) {
-                java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
-                if (deadline.before(today)) {
+                // Verify event status is open
+                if (!"Published".equalsIgnoreCase(status) && !"Demo".equalsIgnoreCase(status)) {
                     conn.rollback();
-                    return -1; // Deadline has expired
+                    return -1; // Event concluded or draft
                 }
-            }
 
-            // 2. Check user's current registration status
-            String checkUserSql = "SELECT id, status FROM registrations WHERE user_id = ? AND event_id = ?";
-            Integer existingRegId = null;
-            String existingStatus = null;
-
-            try (PreparedStatement ups = conn.prepareStatement(checkUserSql)) {
-                ups.setInt(1, userId);
-                ups.setInt(2, eventId);
-                try (ResultSet rs = ups.executeQuery()) {
-                    if (rs.next()) {
-                        existingRegId = rs.getInt("id");
-                        existingStatus = rs.getString("status");
+                // Verify registration deadline
+                if (deadline != null) {
+                    java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
+                    if (deadline.before(today)) {
+                        conn.rollback();
+                        return -1; // Deadline has expired
                     }
                 }
-            }
 
-            if (existingRegId != null && !"CANCELLED".equalsIgnoreCase(existingStatus)) {
-                conn.rollback();
-                return 0; // Already registered
-            }
-
-            // 3. ATOMIC CAPACITY CHECK: Ensure remaining seats exist
-            if (maxParticipants > 0 && currentRegs >= maxParticipants) {
-                conn.rollback();
-                return -1; // Capacity reached
-            }
-
-            // 4. Insert fresh record or reactivate previously cancelled registration
-            if (existingRegId != null) {
-                String reactivateSql = "UPDATE registrations SET status = 'CONFIRMED', registered_at = CURRENT_TIMESTAMP WHERE id = ?";
-                try (PreparedStatement rps = conn.prepareStatement(reactivateSql)) {
-                    rps.setInt(1, existingRegId);
-                    rps.executeUpdate();
+                // 2. Query active registered seats count under locked event row (uses idx_reg_event_status index)
+                int currentRegs = 0;
+                String countSql = "SELECT COUNT(*) FROM registrations WHERE event_id = ? AND status != 'CANCELLED'";
+                try (PreparedStatement cps = conn.prepareStatement(countSql)) {
+                    cps.setInt(1, eventId);
+                    try (ResultSet crs = cps.executeQuery()) {
+                        if (crs.next()) {
+                            currentRegs = crs.getInt(1);
+                        }
+                    }
                 }
-            } else {
-                String insertSql = "INSERT INTO registrations (user_id, event_id, status) VALUES (?, ?, 'CONFIRMED')";
-                try (PreparedStatement ips = conn.prepareStatement(insertSql)) {
-                    ips.setInt(1, userId);
-                    ips.setInt(2, eventId);
-                    ips.executeUpdate();
-                }
-            }
 
-            conn.commit();
-            return 1; // Registration confirmed
-        } catch (SQLException e) {
-            System.err.println("[RegistrationDAO.registerUser] Transaction failed: " + e.getMessage());
-            if (conn != null) {
-                try { conn.rollback(); } catch (SQLException ignored) {}
-            }
-            return -2;
-        } finally {
-            if (conn != null) {
-                try {
-                    conn.setAutoCommit(true);
-                    conn.close();
-                } catch (SQLException ignored) {}
+                // 3. Check user's current registration status
+                String checkUserSql = "SELECT id, status FROM registrations WHERE user_id = ? AND event_id = ?";
+                Integer existingRegId = null;
+                String existingStatus = null;
+
+                try (PreparedStatement ups = conn.prepareStatement(checkUserSql)) {
+                    ups.setInt(1, userId);
+                    ups.setInt(2, eventId);
+                    try (ResultSet rs = ups.executeQuery()) {
+                        if (rs.next()) {
+                            existingRegId = rs.getInt("id");
+                            existingStatus = rs.getString("status");
+                        }
+                    }
+                }
+
+                if (existingRegId != null && !"CANCELLED".equalsIgnoreCase(existingStatus)) {
+                    conn.rollback();
+                    return 0; // Already registered
+                }
+
+                // 4. ATOMIC CAPACITY CHECK: Ensure remaining seats exist
+                if (maxParticipants > 0 && currentRegs >= maxParticipants) {
+                    conn.rollback();
+                    return -1; // Capacity reached
+                }
+
+                // 5. Insert fresh record or reactivate previously cancelled registration
+                if (existingRegId != null) {
+                    String reactivateSql = "UPDATE registrations SET status = 'CONFIRMED', registered_at = CURRENT_TIMESTAMP WHERE id = ?";
+                    try (PreparedStatement rps = conn.prepareStatement(reactivateSql)) {
+                        rps.setInt(1, existingRegId);
+                        rps.executeUpdate();
+                    }
+                } else {
+                    String insertSql = "INSERT INTO registrations (user_id, event_id, status) VALUES (?, ?, 'CONFIRMED')";
+                    try (PreparedStatement ips = conn.prepareStatement(insertSql)) {
+                        ips.setInt(1, userId);
+                        ips.setInt(2, eventId);
+                        ips.executeUpdate();
+                    }
+                }
+
+                conn.commit();
+                return 1; // Registration confirmed
+            } catch (SQLException e) {
+                if (conn != null) {
+                    try { conn.rollback(); } catch (SQLException ignored) {}
+                }
+                // Check for transient lock conflict / deadlock; retry once
+                String sqlState = e.getSQLState();
+                if (attempt < maxRetries && ("40001".equals(sqlState) || "41000".equals(sqlState) || e.getErrorCode() == 1213)) {
+                    try { Thread.sleep(30L * attempt); } catch (InterruptedException ignored) {}
+                    continue;
+                }
+                System.err.println("[RegistrationDAO.registerUser] Transaction error: " + e.getMessage());
+                return -2;
+            } finally {
+                if (conn != null) {
+                    try {
+                        conn.setAutoCommit(true);
+                        conn.close();
+                    } catch (SQLException ignored) {}
+                }
             }
         }
+        return -2;
     }
 
     /**
@@ -169,20 +194,43 @@ public class RegistrationDAO {
     }
 
     /**
-     * Retrieves all registrations made by a particular student (My Registrations).
+     * Retrieves total active registration count for a student (Fast indexed count).
      */
-    public List<Registration> getRegistrationsByUser(int userId) {
+    public int getUserRegistrationCount(int userId) {
+        String sql = "SELECT COUNT(*) FROM registrations WHERE user_id = ? AND status != 'CANCELLED'";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            System.err.println("[RegistrationDAO.getUserRegistrationCount] " + e.getMessage());
+        }
+        return 0;
+    }
+
+    /**
+     * Retrieves paginated registrations made by a particular student.
+     */
+    public List<Registration> getRegistrationsByUser(int userId, int page, int pageSize) {
         List<Registration> list = new ArrayList<>();
+        int limit = Math.min(Math.max(pageSize, 1), 50);
+        int offset = Math.max(page - 1, 0) * limit;
+
         String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
                 + "e.title AS event_title, e.event_date, e.start_time, e.venue, e.category, e.organizer_name, e.image "
                 + "FROM registrations r "
                 + "INNER JOIN events e ON r.event_id = e.id "
                 + "WHERE r.user_id = ? AND r.status != 'CANCELLED' "
-                + "ORDER BY e.event_date ASC, r.registered_at DESC";
+                + "ORDER BY e.event_date ASC, r.registered_at DESC, r.id DESC "
+                + "LIMIT ? OFFSET ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);
+            ps.setInt(2, limit);
+            ps.setInt(3, offset);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Registration reg = new Registration();
@@ -214,6 +262,13 @@ public class RegistrationDAO {
             System.err.println("[RegistrationDAO.getRegistrationsByUser] " + e.getMessage());
         }
         return list;
+    }
+
+    /**
+     * Backward-compatible overload retrieving registrations for a student.
+     */
+    public List<Registration> getRegistrationsByUser(int userId) {
+        return getRegistrationsByUser(userId, 1, 50);
     }
 
     /**
