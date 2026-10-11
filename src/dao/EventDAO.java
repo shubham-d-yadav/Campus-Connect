@@ -15,15 +15,28 @@ import java.util.Map;
  */
 public class EventDAO {
 
+    private static String cleanMultilineText(String s) {
+        if (s == null) return "";
+        return s.replace("\\r\\n", "\n")
+                .replace("\\n", "\n")
+                .replace("\\r", "")
+                .replace("—", "-");
+    }
+
+    private static String cleanSingleLineText(String s) {
+        if (s == null) return "";
+        return cleanMultilineText(s).replaceAll("[\\r\\n]+", " ").trim();
+    }
+
     /**
-     * Map ResultSet row to Event object.
+     * Map ResultSet row to Event object with defensive text sanitation.
      */
     private Event mapResultSetToEvent(ResultSet rs) throws SQLException {
         Event e = new Event();
         e.setId(rs.getInt("id"));
-        e.setTitle(rs.getString("title"));
-        e.setShortDescription(rs.getString("short_description"));
-        e.setDescription(rs.getString("description"));
+        e.setTitle(cleanSingleLineText(rs.getString("title")));
+        e.setShortDescription(cleanSingleLineText(rs.getString("short_description")));
+        e.setDescription(cleanMultilineText(rs.getString("description")));
         e.setCategory(rs.getString("category"));
         e.setDepartment(rs.getString("department"));
         e.setEligibleYear(rs.getString("eligible_year"));
@@ -63,6 +76,22 @@ public class EventDAO {
         } catch (Exception ignored) {}
         try {
             e.setAttendance(rs.getString("attendance"));
+        } catch (Exception ignored) {}
+        try {
+            e.setRegistrationMode(rs.getString("registration_mode"));
+        } catch (Exception ignored) {}
+        try {
+            String fUrl = rs.getString("external_form_url");
+            if (fUrl != null) {
+                fUrl = fUrl.trim();
+                if (fUrl.contains("\\n") || fUrl.contains("\n") || fUrl.contains(" ")) {
+                    String[] parts = fUrl.split("[\\s\\\\n]+");
+                    if (parts.length > 0 && parts[0].startsWith("http")) {
+                        fUrl = parts[0];
+                    }
+                }
+            }
+            e.setExternalFormUrl(fUrl);
         } catch (Exception ignored) {}
 
         try {
@@ -222,8 +251,8 @@ public class EventDAO {
     public boolean createEvent(Event event) {
         String sql = "INSERT INTO events (title, short_description, description, category, department, eligible_year, "
                 + "event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, "
-                + "max_participants, eligibility, image, status, created_by, benefits, attendance) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -248,6 +277,8 @@ public class EventDAO {
             ps.setInt(18, event.getCreatedBy());
             ps.setString(19, event.getBenefits() != null ? event.getBenefits() : "");
             ps.setString(20, event.getAttendance() != null ? event.getAttendance() : "Official Duty Leave (Attendance) Provided");
+            ps.setString(21, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
+            ps.setString(22, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
 
             int rows = ps.executeUpdate();
             if (rows > 0) {
@@ -272,7 +303,7 @@ public class EventDAO {
         String sql = "UPDATE events SET title = ?, short_description = ?, description = ?, category = ?, department = ?, "
                 + "eligible_year = ?, event_date = ?, start_time = ?, end_time = ?, venue = ?, organizer_name = ?, "
                 + "organizer_contact = ?, registration_deadline = ?, max_participants = ?, eligibility = ?, "
-                + "image = ?, status = ?, benefits = ?, attendance = ? WHERE id = ?";
+                + "image = ?, status = ?, benefits = ?, attendance = ?, registration_mode = ?, external_form_url = ? WHERE id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -296,7 +327,9 @@ public class EventDAO {
             ps.setString(17, event.getStatus());
             ps.setString(18, event.getBenefits() != null ? event.getBenefits() : "");
             ps.setString(19, event.getAttendance() != null ? event.getAttendance() : "Official Duty Leave (Attendance) Provided");
-            ps.setInt(20, event.getId());
+            ps.setString(20, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
+            ps.setString(21, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
+            ps.setInt(22, event.getId());
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -304,6 +337,73 @@ public class EventDAO {
             e.printStackTrace();
         }
         return false;
+    }
+
+    /**
+     * Retrieves all events belonging to a specific student club.
+     */
+    public List<Event> getEventsByClub(String clubName) {
+        List<Event> list = new ArrayList<>();
+        if (clubName == null) return list;
+        String sql = "SELECT e.*, "
+                + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count "
+                + "FROM events e WHERE LOWER(e.organizer_name) LIKE ? ORDER BY e.event_date DESC, e.id DESC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "%" + clubName.trim().toLowerCase() + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Event event = mapResultSetToEvent(rs);
+                    event.setRegisteredCount(rs.getInt("reg_count"));
+                    list.add(event);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[EventDAO.getEventsByClub] " + e.getMessage());
+        }
+        return list;
+    }
+
+    /**
+     * Retrieves dashboard analytics scoped strictly to an organizer's club.
+     */
+    public java.util.Map<String, Integer> getDashboardStatsForClub(String clubName) {
+        java.util.Map<String, Integer> stats = new java.util.HashMap<>();
+        stats.put("totalEvents", 0);
+        stats.put("activeEvents", 0);
+        stats.put("totalRegistrations", 0);
+        if (clubName == null) return stats;
+
+        String term = "%" + clubName.trim().toLowerCase() + "%";
+        String eventSql = "SELECT COUNT(*) AS total, "
+                + "SUM(CASE WHEN status IN ('Published', 'Demo') AND event_date >= CURRENT_DATE THEN 1 ELSE 0 END) AS active "
+                + "FROM events WHERE LOWER(organizer_name) LIKE ?";
+        String regSql = "SELECT COUNT(*) FROM registrations r "
+                + "INNER JOIN events e ON r.event_id = e.id "
+                + "WHERE r.status != 'CANCELLED' AND LOWER(e.organizer_name) LIKE ?";
+
+        try (Connection conn = DBConnection.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(eventSql)) {
+                ps.setString(1, term);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        stats.put("totalEvents", rs.getInt("total"));
+                        stats.put("activeEvents", rs.getInt("active"));
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(regSql)) {
+                ps.setString(1, term);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        stats.put("totalRegistrations", rs.getInt(1));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[EventDAO.getDashboardStatsForClub] " + e.getMessage());
+        }
+        return stats;
     }
 
     /**

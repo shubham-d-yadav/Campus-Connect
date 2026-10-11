@@ -341,4 +341,40 @@ public class SecurityUtil {
         // True CSRF protection relies on the Synchronizer CSRF token.
         return true;
     }
+
+    // -------------------------------------------------------------------------
+    // 7. Strict Google Form URL Validation (Open-Redirect / Phishing Prevention)
+    // -------------------------------------------------------------------------
+
+    private static final Pattern GOOGLE_FORM_PATTERN = Pattern.compile(
+            "^https://(forms\\.gle/[a-zA-Z0-9_-]+|docs\\.google\\.com/forms/d/(e/)?[a-zA-Z0-9_-]+/(viewform|formResponse).*)$",
+            Pattern.CASE_INSENSITIVE
+    );
+
+    public static boolean isValidGoogleFormUrl(String url) {
+        if (url == null || url.trim().isEmpty()) return false;
+        String clean = url.trim();
+        return GOOGLE_FORM_PATTERN.matcher(clean).matches();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Safe CSV Cell Escaping (Formula Injection Prevention)
+    // -------------------------------------------------------------------------
+
+    public static String escapeCsv(String input) {
+        if (input == null) return "";
+        String val = input.trim();
+        // Prevent formula execution in Excel/Sheets if text begins with =, +, -, @, or tab
+        if (!val.isEmpty()) {
+            char first = val.charAt(0);
+            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') {
+                val = "'" + val;
+            }
+        }
+        // If string contains comma, quote, or newline, enclose in quotes and double internal quotes
+        if (val.contains(",") || val.contains("\"") || val.contains("\n") || val.contains("\r")) {
+            val = "\"" + val.replace("\"", "\"\"") + "\"";
+        }
+        return val;
+    }
 }

@@ -7,11 +7,11 @@
 <%@ page import="java.util.Map" %>
 <%
     User adminUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
-    if (adminUser == null || !adminUser.isAdmin()) {
+    if (adminUser == null || !adminUser.canManageEvents()) {
         response.sendRedirect(request.getContextPath() + "/login");
         return;
     }
-    request.setAttribute("pageTitle", "Admin Dashboard");
+    request.setAttribute("pageTitle", adminUser.isAdmin() ? "Admin Dashboard" : (adminUser.getClubName() + " Dashboard"));
     Map<String, Integer> stats = (Map<String, Integer>) request.getAttribute("stats");
     List<Event> events = (List<Event>) request.getAttribute("events");
     List<Registration> recentRegs = (List<Registration>) request.getAttribute("recentRegistrations");
@@ -25,16 +25,33 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem; margin-bottom: 2rem;">
         <div>
             <div style="display:flex; align-items:center; gap:8px;">
-                <span class="role-tag admin">Administrative Portal</span>
+                <span class="role-tag <%= adminUser.isAdmin() ? "admin" : "president" %>">
+                    <%= adminUser.isAdmin() ? "🛡️ Super Admin Portal" : ("🏛️ " + adminUser.getClubName() + " President Portal") %>
+                </span>
                 <span style="font-size:0.8rem; color:var(--text-muted);">&bull; <%= DBConnection.getDatabaseType() %></span>
             </div>
-            <h1 class="page-title" style="margin-top:4px;">Campus Event Management</h1>
-            <p class="page-subtitle">Centralized governance for college events, departments, and registrations</p>
+            <h1 class="page-title" style="margin-top:4px;">
+                <% if (adminUser.isAdmin()) { %>
+                    Welcome, Respected Administrator <%= util.SecurityUtil.escapeHtml(adminUser.getName()) %>
+                <% } else { %>
+                    Welcome, President <%= util.SecurityUtil.escapeHtml(adminUser.getName()) %>
+                <% } %>
+            </h1>
+            <p class="page-subtitle">
+                <% if (adminUser.isAdmin()) { %>
+                    Apex institutional governance across all LTCE clubs (GDG, AIMSA, CESA), event publishing, attendee rosters, and platform compliance.
+                <% } else { %>
+                    Official organizer portal for <strong><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></strong>. Manage upcoming events, review student attendees, and export verified registrations.
+                <% } %>
+            </p>
         </div>
 
-        <div style="display:flex; gap:10px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline" style="border-color:#cbd5e1; background:#fff; font-weight:600;">
+                📥 Export CSV
+            </a>
             <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-secondary">
-                &#128101; View All Attendees
+                &#128101; View Attendees
             </a>
             <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary">
                 + Create New Event
@@ -141,6 +158,11 @@
                                 <span class="role-tag <%= "Published".equalsIgnoreCase(e.getStatus()) ? "student" : "admin" %>" style="font-size:0.725rem;">
                                     <%= e.getStatus() %>
                                 </span>
+                                <% if (e.isExternalForm()) { %>
+                                    <div style="margin-top:3px;"><span style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-size:0.68rem; font-weight:700; padding:2px 6px; border-radius:4px; display:inline-block;">📋 Google Form</span></div>
+                                <% } else { %>
+                                    <div style="margin-top:3px;"><span style="background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; font-size:0.68rem; font-weight:700; padding:2px 6px; border-radius:4px; display:inline-block;">⚡ 1-Click Pass</span></div>
+                                <% } %>
                             </td>
                             <td>
                                 <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="font-weight:700; color:var(--primary); font-size:0.9rem;">

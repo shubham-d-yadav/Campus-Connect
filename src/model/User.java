@@ -13,6 +13,7 @@ public class User {
     private String role; // 'STUDENT' or 'ADMIN'
     private String department;
     private String year;
+    private String clubName; // Assigned club if role is 'PRESIDENT' (e.g. 'GDG on Campus LTCE')
     private Timestamp createdAt;
 
     public User() {}
@@ -49,10 +50,56 @@ public class User {
     public String getYear() { return year; }
     public void setYear(String year) { this.year = year; }
 
+    public String getClubName() { return clubName; }
+    public void setClubName(String clubName) { this.clubName = clubName; }
+
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
 
     public boolean isAdmin() {
         return "ADMIN".equalsIgnoreCase(this.role);
+    }
+
+    public boolean isClubPresident() {
+        return "PRESIDENT".equalsIgnoreCase(this.role) || "ORGANIZER".equalsIgnoreCase(this.role);
+    }
+
+    public boolean canManageEvents() {
+        return isAdmin() || isClubPresident();
+    }
+
+    public boolean canManageClub(String club) {
+        if (isAdmin()) return true;
+        if (isClubPresident() && this.clubName != null && club != null) {
+            String c1 = this.clubName.trim().toLowerCase();
+            String c2 = club.trim().toLowerCase();
+            return c1.equals(c2) || c2.contains(c1) || c1.contains(c2);
+        }
+        return false;
+    }
+
+    public boolean isStudent() {
+        return "STUDENT".equalsIgnoreCase(this.role);
+    }
+
+    public String getRoleTitle() {
+        if (isAdmin()) return "Super Admin";
+        if (isClubPresident()) {
+            if (clubName != null && !clubName.trim().isEmpty()) {
+                return clubName.split(" ")[0] + " Pres.";
+            }
+            return "Club Pres.";
+        }
+        return "Student";
+    }
+
+    public String getRespectfulGreeting() {
+        if (isAdmin()) {
+            return "Honorable Administrator " + (name != null ? name : "");
+        } else if (isClubPresident()) {
+            return "President " + (name != null ? name : "");
+        } else {
+            return (name != null ? name : "Student");
+        }
     }
 }

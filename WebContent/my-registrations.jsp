@@ -18,8 +18,14 @@
 
     <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
         <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                <span class="user-pill-role-badge badge-student" style="font-size:0.75rem; padding:2px 10px;">
+                    &#127891; Student Passholder: <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                </span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">&bull; <%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "LTCE") %></span>
+            </div>
             <h1 class="page-title">My Registered Events</h1>
-            <p class="page-subtitle">Manage your event attendance passes and upcoming schedules</p>
+            <p class="page-subtitle">Manage your verified college event attendance passes, QR digital receipts, and schedules</p>
         </div>
         <a href="<%= request.getContextPath() %>/dashboard" class="btn btn-outline btn-sm">Explore More Opportunities &rarr;</a>
     </div>

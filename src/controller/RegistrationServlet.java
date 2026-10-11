@@ -80,6 +80,20 @@ public class RegistrationServlet extends HttpServlet {
         }
 
         if ("/register-event".equals(servletPath)) {
+            Event targetEvent = eventDAO.getEventById(eventId, currentUser.getId());
+            if (targetEvent == null) {
+                resp.sendRedirect(req.getContextPath() + "/dashboard?error=notfound");
+                return;
+            }
+            if (targetEvent.isExternalForm()) {
+                String externalUrl = targetEvent.getExternalFormUrl();
+                if (externalUrl != null && util.SecurityUtil.isValidGoogleFormUrl(externalUrl)) {
+                    resp.sendRedirect(externalUrl);
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/event-details?id=" + eventId);
+                }
+                return;
+            }
             int result = registrationDAO.registerUser(currentUser.getId(), eventId);
             if (result == 1) {
                 resp.sendRedirect(req.getContextPath() + "/event-details?id=" + eventId + "&status=registered_success");

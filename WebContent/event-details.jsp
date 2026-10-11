@@ -138,8 +138,9 @@
                 <div style="white-space: pre-line; line-height: 1.7; color: var(--text-secondary); font-size: 0.95rem;">
                     <%
                         String rawDesc = (event.getDescription() != null) ? event.getDescription() : "";
+                        rawDesc = rawDesc.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "");
                         String safeDesc = util.SecurityUtil.escapeHtml(rawDesc);
-                        String linkedDesc = safeDesc.replaceAll("(?i)(https?://[^\\s&<]+)", "<a href=\"$1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--ltce-blue-light); font-weight:700; text-decoration:underline;\">$1 &nearr;</a>");
+                        String linkedDesc = safeDesc.replaceAll("(?i)(https?://[^\\s&<\\\\\r\n]+)", "<a href=\"$1\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--ltce-blue-light); font-weight:700; text-decoration:underline;\">$1 &nearr;</a>");
                     %>
                     <%= linkedDesc %>
                 </div>
@@ -242,67 +243,79 @@
             </div>
 
             <!-- Action Buttons -->
-            <% if (authUser == null) { %>
-                <% if (event.isPastEvent()) { %>
-                    <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed;">
-                        Registration Closed (Event Ended)
-                    </button>
-                <% } else { %>
-                    <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-full">
-                        Login to Register
-                    </a>
-                    <div style="font-size:0.775rem; color:var(--text-muted); text-align:center; margin-top:8px;">
-                        Student account required to register.
+            <% if (event.isExternalForm()) { %>
+                <!-- OPTION B: External Google Form Registration Mode -->
+                <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:var(--radius-sm); padding:1.25rem; margin-bottom:1rem; text-align:center;">
+                    <div style="display:inline-flex; align-items:center; gap:6px; background:#e0f2fe; color:#0369a1; font-size:0.75rem; font-weight:800; text-transform:uppercase; padding:3px 10px; border-radius:20px; margin-bottom:0.75rem; letter-spacing:0.04em;">
+                        <span>&#128221;</span> External Registration Form
                     </div>
-                <% } %>
-            <% } else if (event.isUserRegistered()) { %>
-                <div style="background:var(--success-bg); border:1px solid var(--success-border); border-radius:var(--radius-sm); padding:1rem; text-align:center; margin-bottom:1rem;">
-                    <div style="color:var(--success); font-weight:700; font-size:0.95rem;">Registration Confirmed!</div>
-                    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Your pass is ready in My Registrations.</div>
+                    <h4 style="font-size:0.95rem; font-weight:800; color:#0c4a6e; margin-bottom:0.5rem;">Organizer Google Form</h4>
+                    <p style="font-size:0.8rem; color:#0284c7; line-height:1.5; margin-bottom:1rem;">
+                        This event requires specialized survey details or project documents submitted directly on Google Forms.
+                    </p>
+                    <a href="<%= util.SecurityUtil.escapeHtml(event.getExternalFormUrl()) %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full btn-lg" style="background:#1a73e8; border-color:#1a73e8; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:800;">
+                        <span>&#128221;</span> Register via Google Form &nearr;
+                    </a>
+                    <div style="font-size:0.725rem; color:var(--text-muted); margin-top:8px;">
+                        Opens official Google Forms link &bull; Not stored in CampusConnect passes
+                    </div>
                 </div>
 
-                <% if (!event.isPastEvent()) { %>
-                    <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+            <% } else { %>
+                <!-- OPTION A: CampusConnect 1-Click Internal Registration Mode -->
+                <% if (authUser == null) { %>
+                    <% if (event.isPastEvent()) { %>
+                        <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed;">
+                            Registration Closed (Event Ended)
+                        </button>
+                    <% } else { %>
+                        <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-full btn-lg" style="font-weight:700;">
+                            Login to 1-Click Register &rarr;
+                        </a>
+                        <div style="font-size:0.775rem; color:var(--text-muted); text-align:center; margin-top:8px;">
+                            Student account required. Register instantly with zero extra typing!
+                        </div>
+                    <% } %>
+                <% } else if (event.isUserRegistered()) { %>
+                    <div style="background:var(--success-bg); border:1px solid var(--success-border); border-radius:var(--radius-sm); padding:1rem; text-align:center; margin-bottom:1rem;">
+                        <div style="color:var(--success); font-weight:800; font-size:1rem; display:flex; align-items:center; justify-content:center; gap:6px;">
+                            <span>&#10003;</span> Registration Confirmed!
+                        </div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Registered as <strong><%= util.SecurityUtil.escapeHtml(authUser.getName()) %></strong></div>
+                        <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-secondary btn-sm" style="margin-top:8px; display:inline-block; font-weight:700;">
+                            View My Pass &rarr;
+                        </a>
+                    </div>
+
+                    <% if (!event.isPastEvent()) { %>
+                        <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                            <input type="hidden" name="eventId" value="<%= event.getId() %>">
+                            <button type="submit" class="btn btn-outline btn-full btn-sm" style="color:var(--danger); border-color:var(--danger-border);">
+                                Cancel Registration
+                            </button>
+                        </form>
+                    <% } %>
+                <% } else if (event.isPastEvent()) { %>
+                    <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed;">
+                        Registration Closed (Event Concluded)
+                    </button>
+                <% } else if (event.isRegistrationOpen()) { %>
+                    <form action="<%= request.getContextPath() %>/register-event" method="POST" onsubmit="var b=document.getElementById('btnOneClickReg'); if(b){b.disabled=true; b.innerText='Registering...';} return true;">
                         <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                         <input type="hidden" name="eventId" value="<%= event.getId() %>">
-                        <button type="submit" class="btn btn-outline btn-full btn-sm" style="color:var(--danger); border-color:var(--danger-border);">
-                            Cancel Registration
+                        <button type="submit" id="btnOneClickReg" class="btn btn-primary btn-full btn-lg" style="font-weight:800; padding:12px; font-size:1.05rem; display:flex; align-items:center; justify-content:center; gap:8px;">
+                            <span>&#9889;</span> 1-Click Register Now
                         </button>
                     </form>
-                <% } %>
-            <% } else if (event.isPastEvent()) { %>
-                <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed;">
-                    Registration Closed (Event Concluded)
-                </button>
-            <% } else if (event.isRegistrationOpen()) { %>
-                <form action="<%= request.getContextPath() %>/register-event" method="POST">
-                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                    <input type="hidden" name="eventId" value="<%= event.getId() %>">
-                    <button type="submit" class="btn btn-primary btn-full btn-lg">
-                        Register Now
+                    <div style="font-size:0.775rem; color:var(--text-muted); text-align:center; margin-top:8px;">
+                        Instant enrollment as <strong><%= util.SecurityUtil.escapeHtml(authUser.getName()) %></strong> (<%= util.SecurityUtil.escapeHtml(authUser.getEmail()) %>).
+                    </div>
+                <% } else { %>
+                    <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.6; cursor:not-allowed;">
+                        Registration Closed
                     </button>
-                </form>
-            <% } else { %>
-                <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.6; cursor:not-allowed;">
-                    Registration Closed
-                </button>
-            <% } %>
-
-            <% 
-               String extFormUrl = null;
-               if (event.getDescription() != null && event.getDescription().contains("http")) {
-                   java.util.regex.Matcher m = java.util.regex.Pattern.compile("(https?://[^\\s<]+)").matcher(event.getDescription());
-                   if (m.find()) {
-                       extFormUrl = m.group(1);
-                   }
-               }
-            %>
-            <% if (extFormUrl != null) { %>
-                <div style="margin-top: 0.75rem;">
-                    <a href="<%= extFormUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-full btn-sm" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:700; border-color:var(--ltce-blue-border); color:var(--ltce-blue);">
-                        <span>&#128221;</span> Open Official Registration Form &nearr;
-                    </a>
-                </div>
+                <% } %>
             <% } %>
 
             <!-- Save / Bookmark Button -->
@@ -349,7 +362,11 @@
                 <span class="mobile-sticky-deadline">&#128197; <%= event.getFormattedDate() %></span>
             </div>
             <div class="mobile-sticky-cta">
-                <% if (authUser == null) { %>
+                <% if (event.isExternalForm()) { %>
+                    <a href="<%= util.SecurityUtil.escapeHtml(event.getExternalFormUrl()) %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#1a73e8; border-color:#1a73e8; font-weight:800; padding:9px 16px;">
+                        Google Form &nearr;
+                    </a>
+                <% } else if (authUser == null) { %>
                     <% if (event.isPastEvent()) { %>
                         <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity:0.65;">Concluded</button>
                     <% } else { %>
@@ -364,11 +381,11 @@
                 <% } else if (event.isPastEvent()) { %>
                     <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity:0.65;">Concluded</button>
                 <% } else if (event.isRegistrationOpen()) { %>
-                    <form action="<%= request.getContextPath() %>/register-event" method="POST" style="margin:0;">
+                    <form action="<%= request.getContextPath() %>/register-event" method="POST" style="margin:0;" onsubmit="var b=document.getElementById('btnMobileReg'); if(b){b.disabled=true; b.innerText='Registering...';} return true;">
                         <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                         <input type="hidden" name="eventId" value="<%= event.getId() %>">
-                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight:800; padding:9px 18px;">
-                            Register Now &rarr;
+                        <button type="submit" id="btnMobileReg" class="btn btn-primary btn-sm" style="font-weight:800; padding:9px 18px;">
+                            &#9889; 1-Click Register
                         </button>
                     </form>
                 <% } else { %>

@@ -33,8 +33,13 @@ public class Event {
     private Timestamp updatedAt;
 
     // Academic & student value additions
+    public static final String MODE_INTERNAL = "INTERNAL";
+    public static final String MODE_EXTERNAL_FORM = "EXTERNAL_FORM";
+
     private String benefits;    // Key Perks, Rewards & Goodies (e.g. Devcon passes, T-shirts, prizes)
     private String attendance;  // Duty Leave (Attendance) Policy (e.g. Official Duty Leave Provided)
+    private String registrationMode = MODE_INTERNAL; // "INTERNAL" (1-Click) or "EXTERNAL_FORM" (Google Form)
+    private String externalFormUrl;               // Official Google Form URL if EXTERNAL_FORM
 
     // View helper properties
     private int registeredCount;
@@ -49,10 +54,16 @@ public class Event {
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
 
-    public String getShortDescription() { return shortDescription; }
+    public String getShortDescription() {
+        if (shortDescription == null) return "";
+        return shortDescription.replace("\\r\\n", " ").replace("\\n", " ").replace("\\r", "").replace("—", "-").trim();
+    }
     public void setShortDescription(String shortDescription) { this.shortDescription = shortDescription; }
 
-    public String getDescription() { return description; }
+    public String getDescription() {
+        if (description == null) return "";
+        return description.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\\r", "").replace("—", "-");
+    }
     public void setDescription(String description) { this.description = description; }
 
     public String getCategory() { return category; }
@@ -276,5 +287,33 @@ public class Event {
 
     public boolean isDemoEvent() {
         return false;
+    }
+
+    public String getRegistrationMode() {
+        return registrationMode != null ? registrationMode : "INTERNAL";
+    }
+
+    public void setRegistrationMode(String registrationMode) {
+        this.registrationMode = registrationMode;
+    }
+
+    public boolean isExternalForm() {
+        return "EXTERNAL_FORM".equalsIgnoreCase(this.registrationMode);
+    }
+
+    public String getExternalFormUrl() {
+        if (externalFormUrl == null) return "";
+        String clean = externalFormUrl.trim();
+        if (clean.contains("\\n") || clean.contains("\n") || clean.contains(" ")) {
+            String[] parts = clean.split("[\\s\\\\n]+");
+            if (parts.length > 0 && parts[0].startsWith("http")) {
+                clean = parts[0];
+            }
+        }
+        return clean;
+    }
+
+    public void setExternalFormUrl(String externalFormUrl) {
+        this.externalFormUrl = externalFormUrl;
     }
 }

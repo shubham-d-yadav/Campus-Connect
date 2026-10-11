@@ -38,7 +38,7 @@ public class AdminAuthFilter implements Filter {
             return;
         }
 
-        if (!user.isAdmin()) {
+        if (!user.canManageEvents()) {
             resp.sendRedirect(req.getContextPath() + "/dashboard?error=unauthorized");
             return;
         }

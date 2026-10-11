@@ -3,13 +3,17 @@
 <%@ page import="model.User" %>
 <%
     User adminUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
-    if (adminUser == null || !adminUser.isAdmin()) {
+    if (adminUser == null || !adminUser.canManageEvents()) {
         response.sendRedirect(request.getContextPath() + "/login");
         return;
     }
     Event event = (Event) request.getAttribute("event");
     if (event == null) {
         response.sendRedirect(request.getContextPath() + "/admin/dashboard");
+        return;
+    }
+    if (!adminUser.canManageClub(event.getOrganizerName())) {
+        response.sendRedirect(request.getContextPath() + "/admin/dashboard?error=unauthorized");
         return;
     }
     request.setAttribute("pageTitle", "Edit Campus Event");
@@ -21,9 +25,11 @@
 
     <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
         <a href="<%= request.getContextPath() %>/admin/dashboard" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">
-            &larr; Back to Admin Dashboard
+            &larr; Back to Dashboard
         </a>
-        <span class="role-tag admin">Editing Event #<%= event.getId() %></span>
+        <span class="role-tag <%= adminUser.isAdmin() ? "admin" : "president" %>">
+            <%= adminUser.isAdmin() ? "Super Admin Portal" : (adminUser.getClubName() + " President") %> &bull; Event #<%= event.getId() %>
+        </span>
     </div>
 
     <div class="card" style="padding: 2.25rem;">
@@ -54,7 +60,12 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label" for="organizerName">Organizing Club / Committee *</label>
-                        <input type="text" id="organizerName" name="organizerName" class="form-control" value="<%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %>" required>
+                        <% if (adminUser.isClubPresident()) { %>
+                            <input type="text" class="form-control" value="<%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %>" readonly style="background:#f8fafc; font-weight:700; color:var(--primary);">
+                            <input type="hidden" name="organizerName" value="<%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %>">
+                        <% } else { %>
+                            <input type="text" id="organizerName" name="organizerName" class="form-control" value="<%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %>" required>
+                        <% } %>
                     </div>
 
                     <div class="form-group">
@@ -224,6 +235,49 @@
                 </div>
             </details>
 
+            <!-- SECTION 6: REGISTRATION MODE & GOOGLE FORM SETTINGS -->
+            <div style="margin-top: 1.5rem; margin-bottom: 1.75rem; padding: 1.25rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-sm);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                    <span>⚙️</span> Registration Mode &amp; Student Enrollment
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Configure how students register for this event: CampusConnect 1-Click vs External Google Form.
+                </p>
+
+                <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:1rem;">
+                    <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; padding:12px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                        <input type="radio" name="registrationMode" value="INTERNAL" id="modeInternal" <%= !event.isExternalForm() ? "checked" : "" %> onchange="toggleRegMode(this.value)" style="margin-top:4px;">
+                        <div>
+                            <strong style="color:var(--text-primary); font-size:0.95rem;">⚡ CampusConnect 1-Click Registration (Default)</strong>
+                            <p style="margin:2px 0 0; font-size:0.8rem; color:var(--text-muted); line-height:1.4;">
+                                Students click "Register Now" and their details are saved automatically in your club dashboard.
+                            </p>
+                        </div>
+                    </label>
+
+                    <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; padding:12px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                        <input type="radio" name="registrationMode" value="EXTERNAL_FORM" id="modeExternal" <%= event.isExternalForm() ? "checked" : "" %> onchange="toggleRegMode(this.value)" style="margin-top:4px;">
+                        <div>
+                            <strong style="color:var(--text-primary); font-size:0.95rem;">📋 External Google Form</strong>
+                            <p style="margin:2px 0 0; font-size:0.8rem; color:var(--text-muted); line-height:1.4;">
+                                Redirect students to an official Google Form for custom questionnaires, project abstracts, or team rosters.
+                            </p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Dynamic Google Form URL Container -->
+                <div id="googleFormUrlGroup" style="display:<%= event.isExternalForm() ? "block" : "none" %>; padding:12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px;">
+                    <label class="form-label" for="externalFormUrl" style="color:#1e40af; font-weight:700;">Google Form URL *</label>
+                    <input type="url" id="externalFormUrl" name="externalFormUrl" class="form-control" 
+                           value="<%= event.getExternalFormUrl() != null ? util.SecurityUtil.escapeHtml(event.getExternalFormUrl()) : "" %>"
+                           placeholder="https://forms.gle/xyz123 or https://docs.google.com/forms/d/e/.../viewform" style="background:#fff;">
+                    <div style="font-size:0.775rem; color:#3b82f6; margin-top:4px;">
+                        🔒 Only official HTTPS Google Forms links are allowed (forms.gle or docs.google.com/forms).
+                    </div>
+                </div>
+            </div>
+
             <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
                 <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
                     Save Changes &rarr;
@@ -239,6 +293,18 @@
 </div>
 
 <script>
+function toggleRegMode(mode) {
+    var group = document.getElementById('googleFormUrlGroup');
+    var input = document.getElementById('externalFormUrl');
+    if (mode === 'EXTERNAL_FORM') {
+        group.style.display = 'block';
+        input.required = true;
+    } else {
+        group.style.display = 'none';
+        input.required = false;
+    }
+}
+
 function handlePosterSelect(input) {
     if (input.files && input.files[0]) {
         var reader = new FileReader();

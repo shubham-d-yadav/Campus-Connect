@@ -527,20 +527,37 @@ button {
     color: #ffffff;
 }
 
-/* User Pill (Logged in) */
+/* User Pill (Logged in - Ultra-Premium Obsidian Glass) */
 .user-pill {
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 4px 10px;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 3px 12px 3px 4px;
     border-radius: var(--radius-full);
+    backdrop-filter: blur(12px);
+    transition: all 0.25s ease;
+}
+
+.user-pill:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.user-pill.user-pill-admin {
+    border-color: rgba(251, 191, 36, 0.35);
+    background: rgba(251, 191, 36, 0.08);
+}
+
+.user-pill.user-pill-president {
+    border-color: rgba(45, 212, 191, 0.35);
+    background: rgba(45, 212, 191, 0.08);
 }
 
 .user-avatar-initial {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     background: linear-gradient(135deg, #0284c7, #2563eb);
     color: #ffffff;
@@ -549,45 +566,159 @@ button {
     justify-content: center;
     font-weight: 700;
     font-size: 0.85rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-@media (min-width: 768px) {
-    .user-pill-meta {
-        display: flex;
-    }
+.avatar-admin {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    border: 1.5px solid #fbbf24;
+    color: #ffffff;
+}
+
+.avatar-president {
+    background: linear-gradient(135deg, #0d9488, #0f766e);
+    border: 1.5px solid #2dd4bf;
+    color: #ffffff;
+}
+
+.avatar-student {
+    background: linear-gradient(135deg, #0284c7, #1d4ed8);
+    border: 1.5px solid #38bdf8;
+    color: #ffffff;
+}
+
+.user-pill-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    line-height: 1.15;
 }
 
 .user-pill-name {
-    font-size: 0.85rem;
+    font-size: 0.825rem;
     font-weight: 600;
-    color: #f1f5f9;
-    line-height: 1.1;
+    color: #f8fafc;
+    max-width: 130px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
 }
 
-.user-pill-role {
-    font-size: 0.65rem;
+.user-pill-role-badge {
+    font-size: 0.6rem;
     font-weight: 700;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+    line-height: 1.2;
 }
 
-.user-pill-role.admin {
+.badge-super-admin {
+    background: rgba(251, 191, 36, 0.2);
     color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.45);
 }
 
-.user-pill-role.student {
+.badge-president {
+    background: rgba(45, 212, 191, 0.2);
+    color: #2dd4bf;
+    border: 1px solid rgba(45, 212, 191, 0.45);
+}
+
+.badge-student {
+    background: rgba(56, 189, 248, 0.2);
     color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.4);
 }
 
 .user-pill-logout {
     color: #94a3b8;
-    font-size: 1rem;
+    font-size: 1.1rem;
     padding: 2px 4px;
     border-radius: 4px;
     text-decoration: none;
+    transition: all 0.2s;
+    margin-left: 2px;
 }
 
 .user-pill-logout:hover {
     color: #f87171;
+    transform: translateX(2px);
+}
+
+/* Demo Club Selector Dropdown in Login */
+.demo-club-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 290px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.18), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    z-index: 50;
+    padding: 6px;
+    animation: fadeInDown 0.15s ease-out;
+}
+
+.demo-club-header {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    padding: 6px 8px 4px;
+    border-bottom: 1px solid #f1f5f9;
+    letter-spacing: 0.05em;
+}
+
+.demo-club-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.demo-club-item:hover {
+    background: #f1f5f9;
+}
+
+.demo-club-icon {
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.demo-club-info {
+    flex: 1;
+}
+
+.demo-club-name {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+}
+
+.demo-club-pres {
+    font-size: 0.68rem;
+    color: #64748b;
+    line-height: 1.2;
 }
 
 /* Mobile Hamburger Button */

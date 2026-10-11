@@ -2,7 +2,7 @@
 <%@ page import="model.User" %>
 <%
     User adminUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
-    if (adminUser == null || !adminUser.isAdmin()) {
+    if (adminUser == null || !adminUser.canManageEvents()) {
         response.sendRedirect(request.getContextPath() + "/login");
         return;
     }
@@ -15,9 +15,11 @@
 
     <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
         <a href="<%= request.getContextPath() %>/admin/dashboard" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">
-            &larr; Back to Admin Dashboard
+            &larr; Back to Dashboard
         </a>
-        <span class="role-tag admin">Organizer Portal</span>
+        <span class="role-tag <%= adminUser.isAdmin() ? "admin" : "president" %>">
+            <%= adminUser.isAdmin() ? "Super Admin Portal" : (adminUser.getClubName() + " President") %>
+        </span>
     </div>
 
     <div class="card" style="padding: 2.25rem;">
@@ -50,18 +52,23 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label" for="organizerName">Organizing Club / Committee *</label>
-                        <select id="organizerName" name="organizerName" class="form-select" required>
-                            <option value="Cultural Club of AIML Dept">Cultural Club of AIML Dept</option>
-                            <option value="AIMSA x Dropcode">AIMSA (CSE AI &amp; ML)</option>
-                            <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
-                            <option value="CESA">CESA (Computer Engineering)</option>
-                            <option value="IIC x AIMSA">IIC (Institution Innovation Council)</option>
-                            <option value="T&amp;P Cell Under IQAC">Training &amp; Placement Cell (TPO)</option>
-                            <option value="DSSA (Data Science)">DSSA (Data Science Student Association)</option>
-                            <option value="E-Cell LTCE">E-Cell LTCE (Entrepreneurship Cell)</option>
-                            <option value="Technical Vidya Club">Technical Vidya Club</option>
-                            <option value="College Organizing Committee">College Organizing Committee</option>
-                        </select>
+                        <% if (adminUser.isClubPresident()) { %>
+                            <input type="text" class="form-control" value="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" readonly style="background:#f8fafc; font-weight:700; color:var(--primary);">
+                            <input type="hidden" name="organizerName" value="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>">
+                        <% } else { %>
+                            <select id="organizerName" name="organizerName" class="form-select" required>
+                                <option value="Cultural Club of AIML Dept">Cultural Club of AIML Dept</option>
+                                <option value="AIMSA x Dropcode">AIMSA (CSE AI &amp; ML)</option>
+                                <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
+                                <option value="CESA">CESA (Computer Engineering)</option>
+                                <option value="IIC x AIMSA">IIC (Institution Innovation Council)</option>
+                                <option value="T&amp;P Cell Under IQAC">Training &amp; Placement Cell (TPO)</option>
+                                <option value="DSSA (Data Science)">DSSA (Data Science Student Association)</option>
+                                <option value="E-Cell LTCE">E-Cell LTCE (Entrepreneurship Cell)</option>
+                                <option value="Technical Vidya Club">Technical Vidya Club</option>
+                                <option value="College Organizing Committee">College Organizing Committee</option>
+                            </select>
+                        <% } %>
                     </div>
 
                     <div class="form-group">
@@ -244,6 +251,47 @@
                 </div>
             </details>
 
+            <!-- SECTION 6: REGISTRATION MODE & GOOGLE FORM SETTINGS -->
+            <div style="margin-top: 1.5rem; margin-bottom: 1.75rem; padding: 1.25rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-sm);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
+                    <span>⚙️</span> Registration Mode &amp; Student Enrollment
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    Choose whether students enroll directly with 1-click using their verified CampusConnect account, or redirect to an external Google Form for questionnaires/team registrations.
+                </p>
+
+                <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:1rem;">
+                    <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; padding:12px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                        <input type="radio" name="registrationMode" value="INTERNAL" id="modeInternal" checked onchange="toggleRegMode(this.value)" style="margin-top:4px;">
+                        <div>
+                            <strong style="color:var(--text-primary); font-size:0.95rem;">⚡ CampusConnect 1-Click Registration (Default)</strong>
+                            <p style="margin:2px 0 0; font-size:0.8rem; color:var(--text-muted); line-height:1.4;">
+                                Logged-in students click "Register Now" and their details (Name, Email, Dept, Year) are saved automatically in your club dashboard. No re-typing required.
+                            </p>
+                        </div>
+                    </label>
+
+                    <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; padding:12px; border:1px solid #cbd5e1; border-radius:6px; background:#fff;">
+                        <input type="radio" name="registrationMode" value="EXTERNAL_FORM" id="modeExternal" onchange="toggleRegMode(this.value)" style="margin-top:4px;">
+                        <div>
+                            <strong style="color:var(--text-primary); font-size:0.95rem;">📋 External Google Form</strong>
+                            <p style="margin:2px 0 0; font-size:0.8rem; color:var(--text-muted); line-height:1.4;">
+                                Select if your event requires extra survey questions (e.g. project abstract, hackathon team members, dietary preferences). Students will be redirected directly to Google Forms.
+                            </p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Dynamic Google Form URL Container -->
+                <div id="googleFormUrlGroup" style="display:none; padding:12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px;">
+                    <label class="form-label" for="externalFormUrl" style="color:#1e40af; font-weight:700;">Google Form URL *</label>
+                    <input type="url" id="externalFormUrl" name="externalFormUrl" class="form-control" placeholder="https://forms.gle/xyz123 or https://docs.google.com/forms/d/e/.../viewform" style="background:#fff;">
+                    <div style="font-size:0.775rem; color:#3b82f6; margin-top:4px;">
+                        🔒 Only official HTTPS Google Forms links are allowed (forms.gle or docs.google.com/forms).
+                    </div>
+                </div>
+            </div>
+
             <div style="display: flex; gap: 1rem; margin-top: 1rem;">
                 <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
                     Publish Event to CampusConnect &rarr;
@@ -259,6 +307,19 @@
 </div>
 
 <script>
+function toggleRegMode(mode) {
+    var group = document.getElementById('googleFormUrlGroup');
+    var input = document.getElementById('externalFormUrl');
+    if (mode === 'EXTERNAL_FORM') {
+        group.style.display = 'block';
+        input.required = true;
+    } else {
+        group.style.display = 'none';
+        input.required = false;
+        input.value = '';
+    }
+}
+
 function handlePosterSelect(input) {
     if (input.files && input.files[0]) {
         var reader = new FileReader();

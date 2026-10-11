@@ -6,7 +6,7 @@
 <%@ page import="java.util.List" %>
 <%
     User adminUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
-    if (adminUser == null || !adminUser.isAdmin()) {
+    if (adminUser == null || !adminUser.canManageEvents()) {
         response.sendRedirect(request.getContextPath() + "/login");
         return;
     }
@@ -15,7 +15,7 @@
     List<Registration> attendees = (List<Registration>) request.getAttribute("attendees");
 
     EventDAO eventDAO = new EventDAO();
-    List<Event> allEvents = eventDAO.getAllEventsForAdmin();
+    List<Event> allEvents = adminUser.isAdmin() ? eventDAO.getAllEventsForAdmin() : eventDAO.getEventsByClub(adminUser.getClubName());
 %>
 <jsp:include page="../includes/header.jsp" />
 
@@ -23,21 +23,26 @@
 
     <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap:wrap; gap:1rem;">
         <div>
-            <a href="<%= request.getContextPath() %>/admin/dashboard" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">
-                &larr; Back to Admin Dashboard
-            </a>
-            <h1 class="page-title" style="margin-top:4px;">
-                <%= event != null ? "Attendees: " + util.SecurityUtil.escapeHtml(event.getTitle()) : "All Event Registrations" %>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <a href="<%= request.getContextPath() %>/admin/dashboard" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">
+                    &larr; Back to Dashboard
+                </a>
+                <span class="role-tag <%= adminUser.isAdmin() ? "admin" : "president" %>">
+                    <%= adminUser.isAdmin() ? "Super Admin" : (adminUser.getClubName() + " President") %>
+                </span>
+            </div>
+            <h1 class="page-title" style="margin-top:6px;">
+                <%= event != null ? "Attendees: " + util.SecurityUtil.escapeHtml(event.getTitle()) : (adminUser.isAdmin() ? "All Event Registrations" : (adminUser.getClubName() + " Registrations")) %>
             </h1>
             <p class="page-subtitle">
-                Official registration roster for faculty coordinators and HOD verification.
+                Official registration roster for faculty coordinators and club management.
             </p>
         </div>
 
         <div style="display:flex; gap:10px;">
-            <button type="button" class="btn btn-outline" onclick="exportTableToCSV('campusconnect_attendees.csv')">
-                &#128190; Export to CSV
-            </button>
+            <a href="<%= request.getContextPath() %>/admin/export-registrations<%= event != null ? "?eventId=" + event.getId() : "" %>" class="btn btn-outline" style="font-weight:600;">
+                &#128190; Download CSV
+            </a>
             <button type="button" class="btn btn-secondary" onclick="window.print()">
                 &#128424; Print Roster
             </button>

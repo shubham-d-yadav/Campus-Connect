@@ -124,6 +124,10 @@
                         <% if (authUser.isAdmin()) { %>
                             <li><a href="<%= cp %>/admin/dashboard" class="nav-item nav-admin-badge">Admin</a></li>
                             <li><a href="<%= cp %>/admin/create-event" class="nav-item nav-create-badge">+ Post</a></li>
+                        <% } else if (authUser.isClubPresident()) { %>
+                            <li><a href="<%= cp %>/admin/dashboard" class="nav-item nav-admin-badge"><%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %></a></li>
+                            <li><a href="<%= cp %>/admin/create-event" class="nav-item nav-create-badge">+ Post</a></li>
+                            <li><a href="<%= cp %>/my-registrations" class="nav-item <%= curUri.contains("registrations") ? "active" : "" %>">My Passes</a></li>
                         <% } else { %>
                             <li><a href="<%= cp %>/my-registrations" class="nav-item <%= curUri.contains("registrations") ? "active" : "" %>">My Passes</a></li>
                             <li><a href="<%= cp %>/saved-events" class="nav-item <%= curUri.contains("saved") ? "active" : "" %>">Saved</a></li>
@@ -151,13 +155,23 @@
                     <a href="<%= cp %>/login" class="btn-clean-ghost">Sign In</a>
                     <a href="<%= cp %>/register" class="btn-clean-primary">Get Started</a>
                 <% } else { %>
-                    <div class="user-pill">
-                        <div class="user-avatar-initial"><%= authUser.getName().substring(0, 1).toUpperCase() %></div>
-                        <div class="user-pill-meta">
-                            <span class="user-pill-name"><%= authUser.getName().split(" ")[0] %></span>
-                            <span class="user-pill-role <%= authUser.isAdmin() ? "admin" : "student" %>"><%= authUser.getRole() %></span>
+                    <div class="user-pill <%= authUser.isAdmin() ? "user-pill-admin" : (authUser.isClubPresident() ? "user-pill-president" : "") %>" title="<%= SecurityUtil.escapeHtml(authUser.getName()) %> &bull; <%= authUser.isAdmin() ? "Super Admin" : (authUser.isClubPresident() ? authUser.getClubName() + " President" : "Student") %>">
+                        <div class="user-avatar-initial <%= authUser.isAdmin() ? "avatar-admin" : (authUser.isClubPresident() ? "avatar-president" : "avatar-student") %>">
+                            <%= authUser.getName().substring(0, 1).toUpperCase() %>
                         </div>
-                        <a href="<%= cp %>/logout" class="user-pill-logout" title="Sign Out">&#x21AA;</a>
+                        <div class="user-pill-meta">
+                            <span class="user-pill-name"><%= SecurityUtil.escapeHtml(authUser.getName()) %></span>
+                            <span class="user-pill-role-badge <%= authUser.isAdmin() ? "badge-super-admin" : (authUser.isClubPresident() ? "badge-president" : "badge-student") %>">
+                                <% if (authUser.isAdmin()) { %>
+                                    &#128737; Super Admin
+                                <% } else if (authUser.isClubPresident()) { %>
+                                    &#127963; <%= authUser.getClubName() != null ? SecurityUtil.escapeHtml(authUser.getClubName().split(" ")[0]) : "Club" %> Pres.
+                                <% } else { %>
+                                    &#127891; Student
+                                <% } %>
+                            </span>
+                        </div>
+                        <a href="<%= cp %>/logout" class="user-pill-logout" title="Sign Out Securely">&#x21AA;</a>
                     </div>
                 <% } %>
 
@@ -215,9 +229,17 @@
                 <li class="mobile-nav-divider"></li>
                 <% if (authUser.isAdmin()) { %>
                     <li><a href="<%= cp %>/admin/dashboard" class="mobile-nav-link" onclick="closeMobileMenu()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:8px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Organizer / Admin Dashboard
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:8px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>Admin Dashboard
                     </a></li>
                     <li><a href="<%= cp %>/admin/create-event" class="mobile-nav-link" style="color:var(--ltce-gold-hover); font-weight:700;" onclick="closeMobileMenu()">+ Create New Event</a></li>
+                <% } else if (authUser.isClubPresident()) { %>
+                    <li><a href="<%= cp %>/admin/dashboard" class="mobile-nav-link" onclick="closeMobileMenu()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:8px;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %> Portal
+                    </a></li>
+                    <li><a href="<%= cp %>/admin/create-event" class="mobile-nav-link" style="color:var(--ltce-gold-hover); font-weight:700;" onclick="closeMobileMenu()">+ Post Event</a></li>
+                    <li><a href="<%= cp %>/my-registrations" class="mobile-nav-link" onclick="closeMobileMenu()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:8px;"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"></path></svg>My Registrations
+                    </a></li>
                 <% } else { %>
                     <li><a href="<%= cp %>/my-registrations" class="mobile-nav-link" onclick="closeMobileMenu()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle; margin-right:8px;"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"></path></svg>My Registrations &amp; Passes
@@ -236,11 +258,19 @@
                     <a href="<%= cp %>/login" class="btn btn-clean-ghost" style="width:100%; text-align:center;" onclick="closeMobileMenu()">Organizer / Student Sign In</a>
                 </div>
             <% } else { %>
-                <div class="mobile-user-card">
-                    <div class="user-avatar-initial" style="width:40px; height:40px; font-size:1.1rem;"><%= authUser.getName().substring(0, 1).toUpperCase() %></div>
+                <div class="mobile-user-card <%= authUser.isAdmin() ? "mobile-user-admin" : (authUser.isClubPresident() ? "mobile-user-president" : "") %>">
+                    <div class="user-avatar-initial <%= authUser.isAdmin() ? "avatar-admin" : (authUser.isClubPresident() ? "avatar-president" : "avatar-student") %>" style="width:40px; height:40px; font-size:1.1rem;"><%= authUser.getName().substring(0, 1).toUpperCase() %></div>
                     <div style="flex:1;">
-                        <div style="font-weight:700; color:#ffffff;"><%= authUser.getName() %></div>
-                        <div style="font-size:0.8rem; color:#94a3b8;"><%= authUser.getEmail() %> &bull; <%= authUser.getRole() %></div>
+                        <div style="font-weight:700; color:#ffffff;"><%= SecurityUtil.escapeHtml(authUser.getName()) %></div>
+                        <div style="font-size:0.75rem; margin-top:3px;">
+                            <% if (authUser.isAdmin()) { %>
+                                <span class="user-pill-role-badge badge-super-admin">&#128737; Super Admin</span>
+                            <% } else if (authUser.isClubPresident()) { %>
+                                <span class="user-pill-role-badge badge-president">&#127963; <%= SecurityUtil.escapeHtml(authUser.getClubName()) %> Pres.</span>
+                            <% } else { %>
+                                <span class="user-pill-role-badge badge-student">&#127891; <%= SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Student") %></span>
+                            <% } %>
+                        </div>
                     </div>
                     <a href="<%= cp %>/logout" class="btn-logout" title="Sign Out" style="color:#f87171;">&#x21AA;</a>
                 </div>

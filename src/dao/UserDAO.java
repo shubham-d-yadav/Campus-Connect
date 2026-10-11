@@ -22,7 +22,7 @@ public class UserDAO {
     public User authenticate(String email, String password) {
         if (email == null || password == null) return null;
 
-        String sql = "SELECT id, name, email, password, role, department, academic_year, created_at FROM users WHERE LOWER(email) = LOWER(?)";
+        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, created_at FROM users WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -45,6 +45,7 @@ public class UserDAO {
                         user.setRole(rs.getString("role"));
                         user.setDepartment(rs.getString("department"));
                         user.setYear(rs.getString("academic_year"));
+                        user.setClubName(rs.getString("club_name"));
                         try {
                             user.setCreatedAt(rs.getTimestamp("created_at"));
                         } catch (Exception ignored) {}
@@ -93,7 +94,7 @@ public class UserDAO {
      * Registers a new student or admin.
      */
     public boolean register(User user) {
-        String sql = "INSERT INTO users (name, email, password, role, department, academic_year) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -104,6 +105,7 @@ public class UserDAO {
             ps.setString(4, user.getRole() != null ? user.getRole() : "STUDENT");
             ps.setString(5, user.getDepartment());
             ps.setString(6, user.getYear());
+            ps.setString(7, user.getClubName());
 
             int affected = ps.executeUpdate();
             if (affected > 0) {
@@ -125,7 +127,7 @@ public class UserDAO {
      * Retrieves user details by ID.
      */
     public User getUserById(int userId) {
-        String sql = "SELECT id, name, email, role, department, academic_year, created_at FROM users WHERE id = ?";
+        String sql = "SELECT id, name, email, role, department, academic_year, club_name, created_at FROM users WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);
@@ -138,6 +140,7 @@ public class UserDAO {
                     u.setRole(rs.getString("role"));
                     u.setDepartment(rs.getString("department"));
                     u.setYear(rs.getString("academic_year"));
+                    u.setClubName(rs.getString("club_name"));
                     try {
                         u.setCreatedAt(rs.getTimestamp("created_at"));
                     } catch (Exception ignored) {}
@@ -148,6 +151,21 @@ public class UserDAO {
             System.err.println("[UserDAO.getUserById] " + e.getMessage());
         }
         return null;
+    }
+
+    public boolean updateProfile(int userId, String name, String department, String year) {
+        String sql = "UPDATE users SET name = ?, department = ?, academic_year = ? WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, department);
+            ps.setString(3, year);
+            ps.setInt(4, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.updateProfile] " + e.getMessage());
+            return false;
+        }
     }
 
     public static String hashPassword(String password) {

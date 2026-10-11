@@ -26,7 +26,8 @@ import java.util.Map;
         "/admin/create-event",
         "/admin/edit-event",
         "/admin/delete-event",
-        "/admin/registrations"
+        "/admin/registrations",
+        "/admin/export-registrations"
 })
 @javax.servlet.annotation.MultipartConfig(
         fileSizeThreshold = 1024 * 1024 * 2, // 2MB
@@ -45,7 +46,7 @@ public class AdminEventServlet extends HttpServlet {
             return false;
         }
         User user = (User) session.getAttribute("currentUser");
-        if (!user.isAdmin()) {
+        if (!user.canManageEvents()) {
             resp.sendRedirect(req.getContextPath() + "/dashboard?error=unauthorized");
             return false;
         }
@@ -57,11 +58,24 @@ public class AdminEventServlet extends HttpServlet {
         if (!checkAdminAuth(req, resp)) return;
 
         String path = req.getServletPath();
+        HttpSession session = req.getSession(false);
+        User currentUser = (User) session.getAttribute("currentUser");
 
         if ("/admin/dashboard".equals(path)) {
-            Map<String, Integer> stats = eventDAO.getDashboardStats();
-            List<Event> allEvents = eventDAO.getAllEventsForAdmin();
-            List<Registration> recentRegistrations = registrationDAO.getAllRecentRegistrations(8);
+            Map<String, Integer> stats;
+            List<Event> allEvents;
+            List<Registration> recentRegistrations;
+
+            if (currentUser.isAdmin()) {
+                stats = eventDAO.getDashboardStats();
+                allEvents = eventDAO.getAllEventsForAdmin();
+                recentRegistrations = registrationDAO.getAllRecentRegistrations(12);
+            } else {
+                String club = currentUser.getClubName();
+                stats = eventDAO.getDashboardStatsForClub(club);
+                allEvents = eventDAO.getEventsByClub(club);
+                recentRegistrations = registrationDAO.getRecentRegistrationsByClub(club, 12);
+            }
 
             req.setAttribute("stats", stats);
             req.setAttribute("events", allEvents);
@@ -84,6 +98,11 @@ public class AdminEventServlet extends HttpServlet {
                     resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=event_not_found");
                     return;
                 }
+                // Enforce club president authorization boundary
+                if (!currentUser.canManageClub(event.getOrganizerName())) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
+                    return;
+                }
                 req.setAttribute("event", event);
                 req.getRequestDispatcher("/admin/edit-event.jsp").forward(req, resp);
             } catch (NumberFormatException e) {
@@ -96,15 +115,76 @@ public class AdminEventServlet extends HttpServlet {
                 try {
                     int eventId = Integer.parseInt(eventIdStr.trim());
                     Event event = eventDAO.getEventById(eventId, null);
-                    List<Registration> attendees = registrationDAO.getRegistrationsByEvent(eventId);
-                    req.setAttribute("event", event);
-                    req.setAttribute("attendees", attendees);
+                    if (event != null) {
+                        if (!currentUser.canManageClub(event.getOrganizerName())) {
+                            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
+                            return;
+                        }
+                        List<Registration> attendees = registrationDAO.getRegistrationsByEvent(eventId);
+                        req.setAttribute("event", event);
+                        req.setAttribute("attendees", attendees);
+                    }
                 } catch (NumberFormatException ignored) {}
             } else {
-                List<Registration> attendees = registrationDAO.getAllRecentRegistrations(50);
+                List<Registration> attendees;
+                if (currentUser.isAdmin()) {
+                    attendees = registrationDAO.getAllRecentRegistrations(50);
+                } else {
+                    attendees = registrationDAO.getRecentRegistrationsByClub(currentUser.getClubName(), 50);
+                }
                 req.setAttribute("attendees", attendees);
             }
             req.getRequestDispatcher("/admin/registrations.jsp").forward(req, resp);
+
+        } else if ("/admin/export-registrations".equals(path)) {
+            String eventIdStr = req.getParameter("eventId");
+            List<Registration> exportList;
+            String fileName = "registrations";
+
+            if (eventIdStr != null && !eventIdStr.trim().isEmpty()) {
+                try {
+                    int eventId = Integer.parseInt(eventIdStr.trim());
+                    Event ev = eventDAO.getEventById(eventId, null);
+                    if (ev == null || !currentUser.canManageClub(ev.getOrganizerName())) {
+                        resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Unauthorized export request");
+                        return;
+                    }
+                    exportList = registrationDAO.getRegistrationsByEvent(eventId);
+                    fileName = "event_" + eventId + "_attendees";
+                } catch (NumberFormatException e) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
+                    return;
+                }
+            } else {
+                if (currentUser.isAdmin()) {
+                    exportList = registrationDAO.getAllRecentRegistrations(500);
+                    fileName = "all_campus_registrations";
+                } else {
+                    exportList = registrationDAO.getRecentRegistrationsByClub(currentUser.getClubName(), 500);
+                    String safeClub = currentUser.getClubName() != null ? currentUser.getClubName().replaceAll("[^a-zA-Z0-9_-]", "_") : "club";
+                    fileName = safeClub + "_registrations";
+                }
+            }
+
+            resp.setContentType("text/csv; charset=UTF-8");
+            resp.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + ".csv\"");
+
+            java.io.PrintWriter writer = resp.getWriter();
+            writer.println("Registration ID,Student Name,Student Email,Department,Academic Year,Event Title,Registered At,Status");
+
+            for (Registration r : exportList) {
+                writer.println(
+                        r.getId() + ","
+                        + util.SecurityUtil.escapeCsv(r.getUserName()) + ","
+                        + util.SecurityUtil.escapeCsv(r.getUserEmail()) + ","
+                        + util.SecurityUtil.escapeCsv(r.getUserDepartment()) + ","
+                        + util.SecurityUtil.escapeCsv(r.getUserYear()) + ","
+                        + util.SecurityUtil.escapeCsv(r.getEventTitle()) + ","
+                        + util.SecurityUtil.escapeCsv(r.getFormattedRegisteredAt()) + ","
+                        + util.SecurityUtil.escapeCsv(r.getStatus())
+                );
+            }
+            writer.flush();
         }
     }
 
@@ -127,6 +207,15 @@ public class AdminEventServlet extends HttpServlet {
             if (idStr != null) {
                 try {
                     int eventId = Integer.parseInt(idStr.trim());
+                    Event ev = eventDAO.getEventById(eventId, null);
+                    if (ev == null) {
+                        resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=notfound");
+                        return;
+                    }
+                    if (!currentUser.canManageClub(ev.getOrganizerName())) {
+                        resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
+                        return;
+                    }
                     eventDAO.deleteEvent(eventId);
                 } catch (NumberFormatException ignored) {}
             }
@@ -154,6 +243,13 @@ public class AdminEventServlet extends HttpServlet {
         String status = req.getParameter("status");
         String benefits = req.getParameter("benefits");
         String attendance = req.getParameter("attendance");
+        String registrationMode = req.getParameter("registrationMode");
+        String externalFormUrl = req.getParameter("externalFormUrl");
+
+        // Enforce club president organizer ownership (cannot spoof other clubs)
+        if (currentUser.isClubPresident()) {
+            organizerName = currentUser.getClubName();
+        }
 
         // Handle uploaded flyer/poster file if provided
         try {
@@ -199,7 +295,7 @@ public class AdminEventServlet extends HttpServlet {
         // Smart auto-generation of short summary from WhatsApp circular description if left blank
         if (shortDesc == null || shortDesc.trim().isEmpty()) {
             if (description != null && !description.trim().isEmpty()) {
-                String clean = description.replaceAll("[\\r\\n]+", " ").trim();
+                String clean = description.replace("\\r\\n", " ").replace("\\n", " ").replaceAll("[\\r\\n]+", " ").trim();
                 shortDesc = clean.length() > 200 ? clean.substring(0, 197) + "..." : clean;
             } else {
                 shortDesc = title;
@@ -209,7 +305,7 @@ public class AdminEventServlet extends HttpServlet {
         Event event = new Event();
         event.setTitle(sanitize(title).replace("—", "-"));
         event.setShortDescription(sanitize(shortDesc).replace("—", "-"));
-        event.setDescription(description != null ? sanitize(description).replace("—", "-") : "");
+        event.setDescription(description != null ? sanitize(description).replace("\\r\\n", "\n").replace("\\n", "\n").replace("—", "-") : "");
         event.setCategory(category != null && !category.trim().isEmpty() ? sanitize(category) : "Technical");
         event.setDepartment(department != null && !department.trim().isEmpty() ? sanitize(department) : "All Departments");
         event.setEligibleYear(eligibleYear != null && !eligibleYear.trim().isEmpty() ? sanitize(eligibleYear) : "All Years");
@@ -248,6 +344,28 @@ public class AdminEventServlet extends HttpServlet {
         event.setBenefits(benefits != null ? sanitize(benefits) : "");
         event.setAttendance(attendance != null && !attendance.trim().isEmpty() ? sanitize(attendance) : "Official Duty Leave (Attendance) Provided");
 
+        // Validate Registration Mode and Google Form URL
+        if ("EXTERNAL_FORM".equalsIgnoreCase(registrationMode)) {
+            if (externalFormUrl == null || externalFormUrl.trim().isEmpty()) {
+                req.setAttribute("errorMessage", "Google Form URL is required when selecting External Google Form registration mode.");
+                req.setAttribute("event", event);
+                req.getRequestDispatcher("/admin/create-event".equals(path) ? "/admin/create-event.jsp" : "/admin/edit-event.jsp").forward(req, resp);
+                return;
+            }
+            String trimmedUrl = externalFormUrl.trim();
+            if (!util.SecurityUtil.isValidGoogleFormUrl(trimmedUrl)) {
+                req.setAttribute("errorMessage", "Invalid Google Form URL. Must be an official HTTPS link starting with https://forms.gle/ or https://docs.google.com/forms/.");
+                req.setAttribute("event", event);
+                req.getRequestDispatcher("/admin/create-event".equals(path) ? "/admin/create-event.jsp" : "/admin/edit-event.jsp").forward(req, resp);
+                return;
+            }
+            event.setRegistrationMode(Event.MODE_EXTERNAL_FORM);
+            event.setExternalFormUrl(trimmedUrl);
+        } else {
+            event.setRegistrationMode(Event.MODE_INTERNAL);
+            event.setExternalFormUrl(null);
+        }
+
         if ("/admin/create-event".equals(path)) {
             event.setCreatedBy(currentUser.getId());
             boolean ok = eventDAO.createEvent(event);
@@ -260,7 +378,17 @@ public class AdminEventServlet extends HttpServlet {
         } else if ("/admin/edit-event".equals(path)) {
             String idStr = req.getParameter("id");
             try {
-                event.setId(Integer.parseInt(idStr.trim()));
+                int eventId = Integer.parseInt(idStr.trim());
+                Event existing = eventDAO.getEventById(eventId, null);
+                if (existing == null) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=notfound");
+                    return;
+                }
+                if (!currentUser.canManageClub(existing.getOrganizerName())) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
+                    return;
+                }
+                event.setId(eventId);
                 boolean ok = eventDAO.updateEvent(event);
                 if (ok) {
                     resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=updated");

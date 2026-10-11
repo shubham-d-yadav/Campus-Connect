@@ -25,10 +25,30 @@
     <div class="dashboard-header-row">
         <div>
             <h1 class="page-title">
-                <%= (authUser != null) ? "Welcome back, " + util.SecurityUtil.escapeHtml(authUser.getName().split(" ")[0]) : "Discover Campus Events" %>
+                <% if (authUser != null) { %>
+                    <% if (authUser.isAdmin()) { %>
+                        Welcome, Respected Administrator <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                    <% } else if (authUser.isClubPresident()) { %>
+                        Welcome, President <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                    <% } else { %>
+                        Welcome back, <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                    <% } %>
+                <% } else { %>
+                    Discover Campus Events
+                <% } %>
             </h1>
             <p class="page-subtitle">
-                Browse workshops, hackathons, and student activities across LTCE.
+                <% if (authUser != null) { %>
+                    <% if (authUser.isAdmin()) { %>
+                        Browsing student event discovery portal with apex institutional authority &bull; LTCE Administration
+                    <% } else if (authUser.isClubPresident()) { %>
+                        Official Leadership Session &bull; <%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %>
+                    <% } else { %>
+                        Verified Student Access &bull; <%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Student") %> (<%= util.SecurityUtil.escapeHtml(authUser.getAcademicYear() != null ? authUser.getAcademicYear() : "LTCE") %>)
+                    <% } %>
+                <% } else { %>
+                    Browse workshops, hackathons, and student activities across LTCE.
+                <% } %>
             </p>
         </div>
 
@@ -177,6 +197,15 @@
                 <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" class="event-card-media" style="display:block;">
                     <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(e.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
                     <span class="event-type-badge"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span>
+                    <% if (e.isExternalForm()) { %>
+                        <span style="position:absolute; bottom:10px; left:10px; background:rgba(15,23,42,0.85); color:#60a5fa; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(96,165,250,0.3); z-index:2;">
+                            📋 Google Form
+                        </span>
+                    <% } else { %>
+                        <span style="position:absolute; bottom:10px; left:10px; background:rgba(15,23,42,0.85); color:#4ade80; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(74,222,128,0.3); z-index:2;">
+                            ⚡ 1-Click Pass
+                        </span>
+                    <% } %>
                     <% if (e.isPastEvent()) { %>
                         <span class="card-concluded-badge">Past Event</span>
                     <% } %>

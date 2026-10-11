@@ -299,4 +299,92 @@ public class RegistrationDAO {
         }
         return list;
     }
+
+    /**
+     * Retrieves recent registrations for events belonging to a specific student club.
+     */
+    public List<Registration> getRecentRegistrationsByClub(String clubName, int limit) {
+        List<Registration> list = new ArrayList<>();
+        if (clubName == null) return list;
+        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
+                + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
+                + "e.title AS event_title, e.category AS event_category "
+                + "FROM registrations r "
+                + "INNER JOIN users u ON r.user_id = u.id "
+                + "INNER JOIN events e ON r.event_id = e.id "
+                + "WHERE r.status != 'CANCELLED' AND LOWER(e.organizer_name) LIKE ? "
+                + "ORDER BY r.registered_at DESC, r.id DESC "
+                + "LIMIT ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "%" + clubName.trim().toLowerCase() + "%");
+            ps.setInt(2, limit > 0 ? limit : 20);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Registration reg = new Registration();
+                    reg.setId(rs.getInt("id"));
+                    reg.setUserId(rs.getInt("user_id"));
+                    reg.setEventId(rs.getInt("event_id"));
+                    try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
+                    reg.setStatus(rs.getString("status"));
+
+                    reg.setUserName(rs.getString("user_name"));
+                    reg.setUserEmail(rs.getString("user_email"));
+                    reg.setUserDepartment(rs.getString("user_department"));
+                    reg.setUserYear(rs.getString("user_year"));
+                    reg.setEventTitle(rs.getString("event_title"));
+                    reg.setEventCategory(rs.getString("event_category"));
+
+                    list.add(reg);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[RegistrationDAO.getRecentRegistrationsByClub] " + e.getMessage());
+        }
+        return list;
+    }
+
+    /**
+     * Retrieves all registrations for an event, verifying that the event belongs to the organizer's club (IDOR protection).
+     */
+    public List<Registration> getRegistrationsByEventAndClub(int eventId, String clubName) {
+        List<Registration> list = new ArrayList<>();
+        if (clubName == null) return list;
+        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
+                + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
+                + "e.title AS event_title "
+                + "FROM registrations r "
+                + "INNER JOIN users u ON r.user_id = u.id "
+                + "INNER JOIN events e ON r.event_id = e.id "
+                + "WHERE r.event_id = ? AND LOWER(e.organizer_name) LIKE ? AND r.status != 'CANCELLED' "
+                + "ORDER BY r.registered_at ASC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, eventId);
+            ps.setString(2, "%" + clubName.trim().toLowerCase() + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Registration reg = new Registration();
+                    reg.setId(rs.getInt("id"));
+                    reg.setUserId(rs.getInt("user_id"));
+                    reg.setEventId(rs.getInt("event_id"));
+                    try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
+                    reg.setStatus(rs.getString("status"));
+
+                    reg.setUserName(rs.getString("user_name"));
+                    reg.setUserEmail(rs.getString("user_email"));
+                    reg.setUserDepartment(rs.getString("user_department"));
+                    reg.setUserYear(rs.getString("user_year"));
+                    reg.setEventTitle(rs.getString("event_title"));
+
+                    list.add(reg);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[RegistrationDAO.getRegistrationsByEventAndClub] " + e.getMessage());
+        }
+        return list;
+    }
 }
