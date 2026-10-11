@@ -33,7 +33,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- Primary Stylesheet with dynamic version to ensure instant browser refresh -->
-    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=6.8">
+    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=7.0">
     
     <script>
         var contextPath = "<%= cp %>";
