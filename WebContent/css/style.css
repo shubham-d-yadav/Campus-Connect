@@ -655,70 +655,245 @@ button {
     transform: translateX(2px);
 }
 
-/* Demo Club Selector Dropdown in Login */
-.demo-club-menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 290px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.18), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-    z-index: 50;
-    padding: 6px;
-    animation: fadeInDown 0.15s ease-out;
+/* ==========================================================================
+   Professional Demo Account Switcher & Chapter Drawer in Login
+   ========================================================================== */
+.demo-accounts-panel {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed #cbd5e1;
+    position: relative;
 }
 
-.demo-club-header {
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: #64748b;
-    padding: 6px 8px 4px;
-    border-bottom: 1px solid #f1f5f9;
-    letter-spacing: 0.05em;
-}
-
-.demo-club-item {
+.demo-panel-header {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    width: 100%;
-    text-align: left;
-    background: none;
-    border: none;
+    margin-bottom: 0.75rem;
+}
+
+.demo-panel-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+}
+
+.demo-panel-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    color: #475569;
+    letter-spacing: 0.02em;
+}
+
+.demo-role-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1fr;
+    gap: 8px;
+}
+
+@media (max-width: 380px) {
+    .demo-role-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.demo-role-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     padding: 8px 10px;
-    border-radius: 6px;
+    font-size: 0.775rem;
+    font-weight: 600;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    outline: none;
 }
 
-.demo-club-item:hover {
+.demo-role-btn:hover {
     background: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
+    transform: translateY(-1px);
 }
 
-.demo-club-icon {
-    font-size: 1.15rem;
+.demo-role-btn.active {
+    background: #eff6ff;
+    border-color: #3b82f6;
+    color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.demo-role-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 
-.demo-club-info {
-    flex: 1;
+/* Chapter Drawer / Expandable Chapter Selector (In-Flow to Prevent Clipping) */
+.demo-chapter-drawer {
+    margin-top: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    animation: fadeInDown 0.18s ease-out;
 }
 
-.demo-club-name {
+.demo-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 8px;
+}
+
+.demo-drawer-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #475569;
+}
+
+.demo-drawer-counter {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.demo-chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.demo-chapter-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.demo-chapter-card:hover {
+    border-color: #3b82f6;
+    background: #f8fafc;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.demo-chapter-card.selected {
+    border-color: #2563eb;
+    background: #eff6ff;
+    box-shadow: 0 0 0 1px #2563eb;
+}
+
+.demo-chapter-icon-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.demo-chapter-icon-badge.gdg {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+}
+
+.demo-chapter-icon-badge.aimsa {
+    background: #f5f3ff;
+    color: #7c3aed;
+    border: 1px solid #ddd6fe;
+}
+
+.demo-chapter-icon-badge.cesa {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+}
+
+.demo-chapter-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.demo-chapter-name {
     font-size: 0.8rem;
     font-weight: 700;
     color: #0f172a;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
-.demo-club-pres {
+.demo-chapter-sub {
     font-size: 0.68rem;
     color: #64748b;
-    line-height: 1.2;
+    line-height: 1.25;
+}
+
+.demo-chapter-arrow {
+    color: #94a3b8;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+
+.demo-chapter-card:hover .demo-chapter-arrow {
+    color: #2563eb;
+    transform: translateX(2px);
+}
+
+/* Feedback Status Banner */
+.demo-feedback-banner {
+    margin-top: 10px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: all 0.2s ease;
+    min-height: 32px;
+}
+
+.demo-feedback-banner.default {
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+}
+
+.demo-feedback-banner.success {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
 }
 
 /* Mobile Hamburger Button */
@@ -4602,33 +4777,54 @@ input.search-input,
 /* ==========================================================================
    Auth Page Responsive Container (Login & Register)
    ========================================================================== */
+.auth-page-wrapper {
+    min-height: calc(100vh - 360px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.25rem;
+    width: 100%;
+}
+
 .auth-page-container {
-    max-width: 460px;
+    max-width: 420px !important;
     margin: 2.5rem auto;
     padding: 0 1rem;
     width: 100%;
 }
 
-.auth-page-container.register {
-    max-width: 520px;
+.auth-page-container.register,
+.auth-page-wrapper.register .auth-page-card {
+    max-width: 520px !important;
 }
 
 .auth-page-card {
-    padding: 2.25rem;
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-lg);
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2.25rem 2rem;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.06);
     background: #ffffff;
-    border: 1px solid var(--border-color);
+    border: 1px solid #e2e8f0;
+    overflow: visible !important;
+}
+
+.auth-page-container.register .auth-page-card {
+    max-width: 520px;
 }
 
 @media (max-width: 480px) {
+    .auth-page-wrapper {
+        padding: 1.5rem 0.85rem;
+    }
     .auth-page-container {
         margin: 1.25rem auto;
         padding: 0 0.85rem;
     }
     .auth-page-card {
         padding: 1.5rem 1.25rem;
-        border-radius: var(--radius-lg);
+        border-radius: 12px;
     }
 }
 
