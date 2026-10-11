@@ -314,12 +314,13 @@ public class SecurityUtil {
 
     public static boolean isSameOrigin(HttpServletRequest req) {
         String origin = req.getHeader("Origin");
-        if (origin != null && !origin.trim().isEmpty()) {
+        if (origin != null && !origin.trim().isEmpty() && !"null".equalsIgnoreCase(origin.trim())) {
             try {
                 URI originUri = URI.create(origin.trim());
                 String originHost = originUri.getHost();
-                String serverHost = req.getServerName();
-                return originHost != null && originHost.equalsIgnoreCase(serverHost);
+                if (originHost != null) {
+                    return isMatchingHost(originHost, req);
+                }
             } catch (Exception e) {
                 return false;
             }
@@ -330,16 +331,46 @@ public class SecurityUtil {
             try {
                 URI refererUri = URI.create(referer.trim());
                 String refererHost = refererUri.getHost();
-                String serverHost = req.getServerName();
-                return refererHost != null && refererHost.equalsIgnoreCase(serverHost);
+                if (refererHost != null) {
+                    return isMatchingHost(refererHost, req);
+                }
             } catch (Exception e) {
                 return false;
             }
         }
 
-        // If Origin & Referer headers are completely absent, we do NOT blindly trust it.
-        // True CSRF protection relies on the Synchronizer CSRF token.
+        // If Origin & Referer headers are absent or Origin is "null" (privacy mode / local repost),
+        // allow the request to proceed to Synchronizer CSRF Token verification.
         return true;
+    }
+
+    private static boolean isMatchingHost(String clientHost, HttpServletRequest req) {
+        if (clientHost == null) return false;
+        String serverHost = req.getServerName();
+        String hostHeader = req.getHeader("Host");
+        String hostHeaderName = null;
+        if (hostHeader != null) {
+            int colonIdx = hostHeader.indexOf(':');
+            hostHeaderName = (colonIdx != -1) ? hostHeader.substring(0, colonIdx) : hostHeader;
+        }
+
+        // 1. Direct case-insensitive match with serverName or Host header
+        if (clientHost.equalsIgnoreCase(serverHost)) return true;
+        if (hostHeaderName != null && clientHost.equalsIgnoreCase(hostHeaderName.trim())) return true;
+
+        // 2. Loopback equivalence (localhost == 127.0.0.1 == [::1] == 0:0:0:0:0:0:0:1)
+        if (isLoopback(clientHost) && (isLoopback(serverHost) || (hostHeaderName != null && isLoopback(hostHeaderName)))) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private static boolean isLoopback(String host) {
+        if (host == null) return false;
+        String h = host.trim().toLowerCase();
+        return h.equals("localhost") || h.equals("127.0.0.1") || h.equals("::1") ||
+               h.equals("[::1]") || h.equals("0:0:0:0:0:0:0:1") || h.equals("localhost.localdomain");
     }
 
     // -------------------------------------------------------------------------
