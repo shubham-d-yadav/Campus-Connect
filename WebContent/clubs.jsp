@@ -43,7 +43,7 @@
                 <img src="<%= cp %>/images/clubs/cesa.png" alt="CESA" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #16a34a; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
                 <div>
                     <span class="role-tag" style="background:#f0fdf4; color:#166534; font-size:0.65rem;">Computer Engg Dept</span>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">CESA LTCE</h3>
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">CESA</h3>
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
@@ -87,7 +87,7 @@
                 <img src="<%= cp %>/images/clubs/dssa.png" alt="DSSA" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #f59e0b; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
                 <div>
                     <span class="role-tag" style="background:#fef3c7; color:#92400e; font-size:0.65rem;">CSE (Data Science) Dept</span>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">DSSA LTCE</h3>
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">DSSA</h3>
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
