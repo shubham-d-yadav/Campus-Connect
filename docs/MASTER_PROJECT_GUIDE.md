@@ -73,10 +73,18 @@ flowchart TD
 .\run.ps1
 ```
 * Access Application: `http://localhost:8080/CampusConnect/`
-* Default Admin Account: `admin@campusconnect.com` / `admin123`
-* Default Student Account: `student@campusconnect.com` / `student123`
-* Default AIMSA Lead: `aimsa.president@campusconnect.com` / `aimsa123`
-* Default GDG Lead: `gdg.president@campusconnect.com` / `gdg123`
+* Chief Admin: `admin@campusconnect.com` / `admin123`
+* Student Demo: `student@campusconnect.com` / `student123`
+* GDG Lead: `gdg.president@campusconnect.com` / `gdg123`
+* AIMSA Lead: `aimsa.president@campusconnect.com` / `aimsa123`
+* CESA Lead: `cesa.president@campusconnect.com` / `cesa123`
+* DSSA Lead: `dssa.president@campusconnect.com` / `dssa123`
+* GFG Lead: `gfg.president@campusconnect.com` / `gfg123`
+* E-CELL Lead: `ecell.president@campusconnect.com` / `ecell123`
+* Technical Vidya: `techvidya.president@campusconnect.com` / `techvidya123`
+* The English Club: `english.president@campusconnect.com` / `english123`
+* IIC Lead: `iic.president@campusconnect.com` / `iic123`
+* T&P Lead: `tnp.lead@campusconnect.com` / `tnp123`
 
 ### Run Automated Security Audit Verification
 ```powershell

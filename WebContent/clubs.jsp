@@ -147,7 +147,29 @@
             </div>
         </div>
 
-        <!-- 6. E-CELL LTCE -->
+        <!-- 6. CSI LTCE Chapter -->
+        <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #db2777; display:flex; flex-direction:column;">
+            <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
+                <img src="<%= cp %>/images/clubs/csi.svg" alt="CSI" style="width: 54px; height: 54px; border-radius: 50%; object-fit: contain; padding: 4px; border: 2px solid #db2777; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                <div>
+                    <span class="role-tag" style="background:#fdf2f8; color:#9d174d; font-size:0.65rem;">Open For All Branches</span>
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">CSI LTCE</h3>
+                </div>
+            </div>
+            <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
+                Computer Society of India institutional chapter fostering computer science research, seminars, and technical symposia.
+            </p>
+            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 1rem;">
+                <span class="club-micro-tag">Technical Symposia</span>
+                <span class="club-micro-tag">National Conventions</span>
+                <span class="club-micro-tag">Code Sprints</span>
+            </div>
+            <div style="margin-top: auto;">
+                <a href="<%= cp %>/dashboard?search=CSI" class="btn btn-outline btn-sm" style="width:100%; text-align:center;">View CSI Events &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 7. E-CELL LTCE -->
         <div class="card club-card" data-category="startup" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #0284c7; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
                 <img src="<%= cp %>/images/clubs/ecell.png" alt="E-Cell" style="width: 54px; height: 54px; border-radius: 50%; object-fit: contain; border: 2px solid #0284c7; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">

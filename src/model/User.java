@@ -76,7 +76,10 @@ public class User {
         if (isClubPresident() && this.clubName != null && club != null) {
             String c1 = this.clubName.trim().toLowerCase();
             String c2 = club.trim().toLowerCase();
-            return c1.equals(c2) || c2.contains(c1) || c1.contains(c2);
+            if (c1.equals(c2) || c2.contains(c1) || c1.contains(c2)) return true;
+            String n1 = c1.replaceAll("[^a-z0-9]", "");
+            String n2 = c2.replaceAll("[^a-z0-9]", "");
+            return n1.equals(n2) || n2.contains(n1) || n1.contains(n2);
         }
         return false;
     }
@@ -89,7 +92,8 @@ public class User {
         if (isAdmin()) return "Super Admin";
         if (isClubPresident()) {
             if (clubName != null && !clubName.trim().isEmpty()) {
-                return clubName.split(" ")[0] + " Pres.";
+                String clean = clubName.replace(" on Campus LTCE", "").replace(" Chapter", "").replace(" Cell", "").trim();
+                return clean + " Pres.";
             }
             return "Club Pres.";
         }

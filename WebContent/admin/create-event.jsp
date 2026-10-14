@@ -57,15 +57,17 @@
                             <input type="hidden" name="organizerName" value="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>">
                         <% } else { %>
                             <select id="organizerName" name="organizerName" class="form-select" required>
-                                <option value="Cultural Club of AIML Dept">Cultural Club of AIML Dept</option>
-                                <option value="AIMSA x Dropcode">AIMSA (CSE AI &amp; ML)</option>
                                 <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
+                                <option value="AIMSA">AIMSA (CSE AI &amp; ML)</option>
                                 <option value="CESA">CESA (Computer Engineering)</option>
-                                <option value="IIC x AIMSA">IIC (Institution Innovation Council)</option>
-                                <option value="T&amp;P Cell Under IQAC">Training &amp; Placement Cell (TPO)</option>
-                                <option value="DSSA (Data Science)">DSSA (Data Science Student Association)</option>
-                                <option value="E-Cell LTCE">E-Cell LTCE (Entrepreneurship Cell)</option>
-                                <option value="Technical Vidya Club">Technical Vidya Club</option>
+                                <option value="DSSA">DSSA (CSE Data Science)</option>
+                                <option value="GFG Chapter">GFG Student Chapter</option>
+                                <option value="E-CELL">E-CELL LTCE (Entrepreneurship Cell)</option>
+                                <option value="Technical Vidya">Technical Vidya (Robotics &amp; Hardware)</option>
+                                <option value="The English Club">The English Club (Literary &amp; Debate)</option>
+                                <option value="IIC">IIC LTCE (Institution Innovation Council)</option>
+                                <option value="T&amp;P Cell">Training &amp; Placement Cell (TPO)</option>
+                                <option value="Cultural Club of AIML Dept">Cultural Club of AIML Dept</option>
                                 <option value="College Organizing Committee">College Organizing Committee</option>
                             </select>
                         <% } %>
