@@ -294,7 +294,7 @@ public class DBConnection {
 
             // Seed / Update standard demo accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters
             stmt.executeUpdate("MERGE INTO users (id, name, email, password, role, department, academic_year, club_name, slot_type) KEY(id) VALUES "
-                    + "(1, 'Dr. Subhash Shinde (Principal & Chief Admin)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Computer Engineering', 'Principal / Institutional Lead', NULL, 'SUPER_ADMIN'), "
+                    + "(1, 'Faculty Coordinator 1 (Super Admin)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 1', NULL, 'SUPER_ADMIN'), "
                     + "(2, 'Rahul Sharma (Student)', 'student@campusconnect.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL), "
                     + "(3, 'Harsh Singh (GDG Lead)', 'gdg.president@campusconnect.com', '" + SecurityUtil.hashPassword("gdg123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'LEAD'), "
                     + "(4, 'Saniya Pawar (AIMSA Lead)', 'aimsa.president@campusconnect.com', '" + SecurityUtil.hashPassword("aimsa123") + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD'), "
@@ -311,8 +311,9 @@ public class DBConnection {
                     + "(15, 'Shivam Ray (CESA Co-Lead)', 'cesa.colead@campusconnect.com', '" + SecurityUtil.hashPassword("cesa123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD'), "
                     + "(16, 'Sujal Chand (CSI Co-Lead)', 'csi.colead@campusconnect.com', '" + SecurityUtil.hashPassword("csi123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI', 'CO_LEAD'), "
                     + "(17, 'Anushka Jadhav (TechVidya Co-Lead)', 'techvidya.colead@campusconnect.com', '" + SecurityUtil.hashPassword("techvidya123") + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD'), "
-                    + "(18, 'Dr. Chaitrali Chaudhari (HOD CSE-AIML)', 'hod.aiml@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'CSE (AI & ML)', 'HOD / Faculty Coordinator', NULL, 'FACULTY_SUPER_ADMIN'), "
-                    + "(19, 'Prof. Arti Ochani (Faculty Coordinator)', 'faculty.coord@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Computer Engineering', 'Student Activity Incharge', NULL, 'FACULTY_SUPER_ADMIN');");
+                    + "(18, 'Faculty Coordinator 2 (Super Admin)', 'faculty2@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 2', NULL, 'FACULTY_SUPER_ADMIN');");
+
+            try { stmt.executeUpdate("DELETE FROM users WHERE id = 19;"); } catch (Exception ignored) {}
 
             // Seed Authentic, Official College Events (Sequentially Arranged by Date, Hyphens only, No AI em-dashes)
             stmt.executeUpdate("MERGE INTO events (id, title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) KEY(id) VALUES "

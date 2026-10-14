@@ -73,9 +73,8 @@ flowchart TD
 .\run.ps1
 ```
 * Access Application: `http://localhost:8080/CampusConnect/`
-* Chief Admin: `admin@campusconnect.com` / `admin123` (Principal Dr. Subhash Shinde)
-* Faculty Super Admin: `hod.aiml@campusconnect.com` / `admin123` (Dr. Chaitrali Chaudhari)
-* Faculty Coordinator: `faculty.coord@campusconnect.com` / `admin123` (Prof. Arti Ochani)
+* Faculty Coordinator 1: `admin@campusconnect.com` / `admin123` (Super Admin 1)
+* Faculty Coordinator 2: `faculty2@campusconnect.com` / `admin123` (Super Admin 2)
 * Student Demo: `student@campusconnect.com` / `student123`
 * Password Recovery: `/forgot-password` (Cryptographic 6-digit OTP with 15-min TTL & Viva Simulation Mode)
 * President Onboarding: `/president/claim-profile` (First-time profile claiming & password personalization)
