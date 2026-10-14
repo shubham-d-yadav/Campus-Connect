@@ -191,6 +191,20 @@ public class SecurityUtil {
         );
     }
 
+    public static boolean verifyCsrfToken(HttpSession session, String requestToken) {
+        if (session == null || requestToken == null || requestToken.trim().isEmpty()) {
+            return false;
+        }
+        String sessionToken = (String) session.getAttribute(CSRF_SESSION_ATTR);
+        if (sessionToken == null || sessionToken.trim().isEmpty()) {
+            return false;
+        }
+        return MessageDigest.isEqual(
+                sessionToken.getBytes(StandardCharsets.UTF_8),
+                requestToken.trim().getBytes(StandardCharsets.UTF_8)
+        );
+    }
+
     // -------------------------------------------------------------------------
     // 3. XSS Escaping & Input Sanitization
     // -------------------------------------------------------------------------

@@ -43,6 +43,15 @@ public class AdminAuthFilter implements Filter {
             return;
         }
 
+        // Enforce mandatory first-time profile claim for Club Presidents
+        if (user.isClubPresident() && !user.isProfileClaimed()) {
+            String uri = req.getRequestURI();
+            if (!uri.contains("/claim-profile") && !uri.contains("/logout")) {
+                resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
+                return;
+            }
+        }
+
         chain.doFilter(request, response);
     }
 

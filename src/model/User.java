@@ -14,6 +14,10 @@ public class User {
     private String department;
     private String year;
     private String clubName; // Assigned club if role is 'PRESIDENT' (e.g. 'GDG on Campus LTCE')
+    private String phone;
+    private String prn;
+    private boolean isProfileClaimed = false;
+    private String slotType = "LEAD"; // 'LEAD' or 'CO_LEAD'
     private Timestamp createdAt;
 
     public User() {}
@@ -55,6 +59,18 @@ public class User {
 
     public String getClubName() { return clubName; }
     public void setClubName(String clubName) { this.clubName = clubName; }
+
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+
+    public String getPrn() { return prn; }
+    public void setPrn(String prn) { this.prn = prn; }
+
+    public boolean isProfileClaimed() { return isProfileClaimed; }
+    public void setProfileClaimed(boolean profileClaimed) { isProfileClaimed = profileClaimed; }
+
+    public String getSlotType() { return slotType != null ? slotType : "LEAD"; }
+    public void setSlotType(String slotType) { this.slotType = slotType; }
 
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }

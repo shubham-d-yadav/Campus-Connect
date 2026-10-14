@@ -1,8 +1,12 @@
 package controller;
 
+import dao.AuditDAO;
 import dao.EventDAO;
+import dao.HandoverDAO;
 import dao.RegistrationDAO;
+import model.AuditLog;
 import model.Event;
+import model.LeadershipHandover;
 import model.Registration;
 import model.User;
 
@@ -38,6 +42,8 @@ public class AdminEventServlet extends HttpServlet {
 
     private final EventDAO eventDAO = new EventDAO();
     private final RegistrationDAO registrationDAO = new RegistrationDAO();
+    private final HandoverDAO handoverDAO = new HandoverDAO();
+    private final AuditDAO auditDAO = new AuditDAO();
 
     private boolean checkAdminAuth(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession(false);
@@ -70,11 +76,15 @@ public class AdminEventServlet extends HttpServlet {
                 stats = eventDAO.getDashboardStats();
                 allEvents = eventDAO.getAllEventsForAdmin();
                 recentRegistrations = registrationDAO.getAllRecentRegistrations(12);
+                req.setAttribute("pendingHandovers", handoverDAO.getPendingHandovers());
+                req.setAttribute("allHandovers", handoverDAO.getAllHandovers(20));
+                req.setAttribute("recentAuditLogs", auditDAO.getRecentLogs(20));
             } else {
                 String club = currentUser.getClubName();
                 stats = eventDAO.getDashboardStatsForClub(club);
                 allEvents = eventDAO.getEventsByClub(club);
                 recentRegistrations = registrationDAO.getRecentRegistrationsByClub(club, 12);
+                req.setAttribute("clubHandovers", handoverDAO.getHandoversByClub(club));
             }
 
             req.setAttribute("stats", stats);

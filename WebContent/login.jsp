@@ -27,6 +27,9 @@
         <% if ("logged_out".equals(msg)) { %>
             <div class="alert alert-info">You have been logged out successfully.</div>
         <% } %>
+        <% if ("pwd_reset_success".equals(msg)) { %>
+            <div class="alert alert-success">&#10003; <strong>Success:</strong> Your password was successfully reset! Please sign in with your new password.</div>
+        <% } %>
 
         <form action="<%= request.getContextPath() %>/login" method="POST">
             <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
@@ -40,7 +43,10 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="loginPassword">Password</label>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.35rem;">
+                    <label class="form-label" for="loginPassword" style="margin-bottom:0;">Password</label>
+                    <a href="<%= request.getContextPath() %>/forgot-password" style="font-size:0.8rem; font-weight:600; color:var(--ltce-blue);">Forgot password?</a>
+                </div>
                 <input type="password" id="loginPassword" name="password" class="form-control" placeholder="Enter your password" required>
             </div>
 

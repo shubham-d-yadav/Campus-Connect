@@ -1,0 +1,95 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page import="model.User" %>
+<%
+    User currentUser = (User) session.getAttribute("currentUser");
+    if (currentUser == null || !currentUser.isClubPresident()) {
+        response.sendRedirect(request.getContextPath() + "/login");
+        return;
+    }
+    request.setAttribute("pageTitle", "Complete President Profile");
+    String error = (String) request.getAttribute("errorMessage");
+%>
+<jsp:include page="../includes/header.jsp" />
+
+<div class="auth-page-wrapper" style="max-width: 580px; margin: 2rem auto; padding: 0 1rem;">
+    <div class="card auth-page-card" style="padding: 2.25rem 2rem;">
+        
+        <div style="text-align: center; margin-bottom: 1.75rem;">
+            <div style="width: 62px; height: 62px; border-radius: 50%; background: #eff6ff; color: var(--ltce-blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; border: 2px solid #bfdbfe; box-shadow: 0 4px 12px rgba(37,99,235,0.15);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                </svg>
+            </div>
+            <span class="role-tag president" style="font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase;">
+                <%= currentUser.getClubName() %> &bull; <%= currentUser.getSlotType() %>
+            </span>
+            <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--ltce-blue-dark); letter-spacing: -0.02em; margin-top: 8px;">
+                Claim Your President Profile
+            </h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
+                Welcome to CampusConnect LTCE! Before managing events, please verify your official student credentials and establish your confidential password.
+            </p>
+        </div>
+
+        <% if (error != null) { %>
+            <div class="alert alert-danger" style="font-size:0.875rem;"><%= util.SecurityUtil.escapeHtml(error) %></div>
+        <% } %>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-bottom: 1.5rem; font-size: 0.825rem; color: #475569; display:flex; align-items:flex-start; gap:8px;">
+            <span style="font-size:1.1rem; line-height:1;">🛡️</span>
+            <div>
+                <strong>Institutional Governance Note:</strong> Your name and email will be linked to events published for <strong><%= currentUser.getClubName() %></strong>.
+            </div>
+        </div>
+
+        <form action="<%= request.getContextPath() %>/president/claim-profile" method="POST">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+
+            <div class="form-group">
+                <label class="form-label" for="presName">Full Legal Name</label>
+                <input type="text" id="presName" name="name" class="form-control" placeholder="e.g. Ansh Varma" required value="<%= currentUser.getName() != null ? util.SecurityUtil.escapeHtml(currentUser.getName()) : "" %>">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="presEmail">Official / College Email Address</label>
+                <input type="email" id="presEmail" name="email" class="form-control" placeholder="e.g. ansh.varma@ltce.in or personal/club email" required value="<%= currentUser.getEmail() != null ? util.SecurityUtil.escapeHtml(currentUser.getEmail()) : "" %>">
+                <small style="color:var(--text-muted); font-size:0.75rem; display:block; margin-top:3px;">
+                    This will become your new primary login username on CampusConnect.
+                </small>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label" for="presPhone">Contact Mobile No.</label>
+                    <input type="tel" id="presPhone" name="phone" class="form-control" placeholder="10-digit number" pattern="[0-9]{10}" required value="<%= currentUser.getPhone() != null ? util.SecurityUtil.escapeHtml(currentUser.getPhone()) : "" %>">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="presPrn">College PRN / Roll No.</label>
+                    <input type="text" id="presPrn" name="prn" class="form-control" placeholder="e.g. 2022016400..." required value="<%= currentUser.getPrn() != null ? util.SecurityUtil.escapeHtml(currentUser.getPrn()) : "" %>">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label" for="presPassword">New Confidential Password</label>
+                    <input type="password" id="presPassword" name="newPassword" class="form-control" placeholder="Min 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="presConfirmPassword">Confirm Password</label>
+                    <input type="password" id="presConfirmPassword" name="confirmPassword" class="form-control" placeholder="Re-enter password" required minlength="6">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1.25rem; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700;">
+                <span>Activate &amp; Secure President Portal</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<jsp:include page="../includes/footer.jsp" />

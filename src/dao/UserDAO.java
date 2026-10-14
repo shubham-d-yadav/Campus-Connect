@@ -2,27 +2,26 @@ package dao;
 
 import model.User;
 import util.DBConnection;
+import util.SecurityUtil;
 
-import java.security.MessageDigest;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * UserDAO handles authentication and profile persistence.
+ * UserDAO handles authentication, role scoping, profile claiming,
+ * and secure credential lifecycle operations.
  */
 public class UserDAO {
 
     /**
-     * Authenticates a user by email and password.
-     * Supports both SHA-256 hashed passwords and fallback plain-text demo passwords.
+     * Authenticates a user by email and password with PBKDF2 verification.
      */
     public User authenticate(String email, String password) {
         if (email == null || password == null) return null;
 
-        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, created_at FROM users WHERE LOWER(email) = LOWER(?)";
+        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
+                   + "FROM users WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -30,41 +29,27 @@ public class UserDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String storedHash = rs.getString("password");
-                    boolean valid = util.SecurityUtil.verifyPassword(password, storedHash);
+                    boolean valid = SecurityUtil.verifyPassword(password, storedHash);
 
                     if (valid) {
-                        // If password was stored in plain text or legacy SHA-256, upgrade to PBKDF2 immediately
-                        if (util.SecurityUtil.needsPasswordUpgrade(storedHash)) {
-                            upgradePassword(rs.getInt("id"), util.SecurityUtil.hashPassword(password));
+                        if (SecurityUtil.needsPasswordUpgrade(storedHash)) {
+                            upgradePassword(rs.getInt("id"), SecurityUtil.hashPassword(password));
                         }
-
-                        User user = new User();
-                        user.setId(rs.getInt("id"));
-                        user.setName(rs.getString("name"));
-                        user.setEmail(rs.getString("email"));
-                        user.setRole(rs.getString("role"));
-                        user.setDepartment(rs.getString("department"));
-                        user.setYear(rs.getString("academic_year"));
-                        user.setClubName(rs.getString("club_name"));
-                        try {
-                            user.setCreatedAt(rs.getTimestamp("created_at"));
-                        } catch (Exception ignored) {}
-                        return user;
+                        return mapUserFromResultSet(rs);
                     }
                 }
             }
         } catch (SQLException e) {
             System.err.println("[UserDAO.authenticate] " + e.getMessage());
-            e.printStackTrace();
         }
         return null;
     }
 
-    private void upgradePassword(int userId, String sha256Hash) {
+    private void upgradePassword(int userId, String newHash) {
         String sql = "UPDATE users SET password = ? WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, sha256Hash);
+            ps.setString(1, newHash);
             ps.setInt(2, userId);
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -72,9 +57,6 @@ public class UserDAO {
         }
     }
 
-    /**
-     * Checks if an email is already registered.
-     */
     public boolean emailExists(String email) {
         if (email == null) return false;
         String sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)";
@@ -90,22 +72,39 @@ public class UserDAO {
         return false;
     }
 
-    /**
-     * Registers a new student or admin.
-     */
+    public boolean emailExistsExcludingUser(String email, int userId) {
+        if (email == null) return false;
+        String sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?) AND id <> ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            ps.setInt(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.emailExistsExcludingUser] " + e.getMessage());
+        }
+        return false;
+    }
+
     public boolean register(User user) {
-        String sql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail().trim().toLowerCase());
-            // Store password hash (or fallback plaintext)
             ps.setString(3, user.getPassword());
             ps.setString(4, user.getRole() != null ? user.getRole() : "STUDENT");
             ps.setString(5, user.getDepartment());
             ps.setString(6, user.getYear());
             ps.setString(7, user.getClubName());
+            ps.setString(8, user.getPhone());
+            ps.setString(9, user.getPrn());
+            ps.setBoolean(10, user.isProfileClaimed());
+            ps.setString(11, user.getSlotType());
 
             int affected = ps.executeUpdate();
             if (affected > 0) {
@@ -118,39 +117,129 @@ public class UserDAO {
             }
         } catch (SQLException e) {
             System.err.println("[UserDAO.register] " + e.getMessage());
-            e.printStackTrace();
         }
         return false;
     }
 
-    /**
-     * Retrieves user details by ID.
-     */
     public User getUserById(int userId) {
-        String sql = "SELECT id, name, email, role, department, academic_year, club_name, created_at FROM users WHERE id = ?";
+        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
+                   + "FROM users WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    User u = new User();
-                    u.setId(rs.getInt("id"));
-                    u.setName(rs.getString("name"));
-                    u.setEmail(rs.getString("email"));
-                    u.setRole(rs.getString("role"));
-                    u.setDepartment(rs.getString("department"));
-                    u.setYear(rs.getString("academic_year"));
-                    u.setClubName(rs.getString("club_name"));
-                    try {
-                        u.setCreatedAt(rs.getTimestamp("created_at"));
-                    } catch (Exception ignored) {}
-                    return u;
+                    return mapUserFromResultSet(rs);
                 }
             }
         } catch (SQLException e) {
             System.err.println("[UserDAO.getUserById] " + e.getMessage());
         }
         return null;
+    }
+
+    public User getUserByEmail(String email) {
+        if (email == null) return null;
+        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
+                   + "FROM users WHERE LOWER(email) = LOWER(?)";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapUserFromResultSet(rs);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.getUserByEmail] " + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * Completes first-time president profile setup: updates real name, contact, PRN, and sets private password.
+     */
+    public boolean claimPresidentProfile(int userId, String name, String email, String phone, String prn, String hashedPassword) {
+        String sql = "UPDATE users SET name = ?, email = ?, phone = ?, prn = ?, password = ?, is_profile_claimed = TRUE WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, email.trim().toLowerCase());
+            ps.setString(3, phone);
+            ps.setString(4, prn);
+            ps.setString(5, hashedPassword);
+            ps.setInt(6, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.claimPresidentProfile] " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean updatePassword(int userId, String hashedPassword) {
+        String sql = "UPDATE users SET password = ? WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, hashedPassword);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.updatePassword] " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean demoteToStudent(int userId) {
+        String sql = "UPDATE users SET role = 'STUDENT', club_name = NULL, slot_type = NULL WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.demoteToStudent] " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Appoints or promotes a student to Club President / Co-Lead.
+     */
+    public boolean assignPresidentRole(String name, String email, String phone, String prn, String dept, String year, String clubName, String slotType, String hashedPassword) {
+        // If user already exists by email, promote them
+        User existing = getUserByEmail(email);
+        if (existing != null) {
+            String sql = "UPDATE users SET name = ?, phone = ?, prn = ?, department = ?, academic_year = ?, role = 'PRESIDENT', club_name = ?, slot_type = ?, is_profile_claimed = TRUE WHERE id = ?";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, name);
+                ps.setString(2, phone);
+                ps.setString(3, prn);
+                ps.setString(4, dept);
+                ps.setString(5, year);
+                ps.setString(6, clubName);
+                ps.setString(7, slotType);
+                ps.setInt(8, existing.getId());
+                return ps.executeUpdate() > 0;
+            } catch (SQLException e) {
+                System.err.println("[UserDAO.assignPresidentRole (update)] " + e.getMessage());
+                return false;
+            }
+        } else {
+            // Create fresh account
+            User newUser = new User();
+            newUser.setName(name);
+            newUser.setEmail(email);
+            newUser.setPhone(phone);
+            newUser.setPrn(prn);
+            newUser.setDepartment(dept);
+            newUser.setYear(year);
+            newUser.setRole("PRESIDENT");
+            newUser.setClubName(clubName);
+            newUser.setSlotType(slotType);
+            newUser.setPassword(hashedPassword);
+            newUser.setProfileClaimed(false); // New successor can still customize on first login
+            return register(newUser);
+        }
     }
 
     public boolean updateProfile(int userId, String name, String department, String year) {
@@ -168,8 +257,134 @@ public class UserDAO {
         }
     }
 
+    /**
+     * Saves a 6-digit OTP code with strict expiration timestamp.
+     */
+    public boolean savePasswordResetOtp(int userId, String otpCode, int expiryMinutes) {
+        // Invalidate older unused OTPs for this user first
+        String invalidateSql = "UPDATE password_resets SET is_used = TRUE WHERE user_id = ? AND is_used = FALSE";
+        String insertSql = "INSERT INTO password_resets (user_id, otp_code, expires_at, is_used) VALUES (?, ?, ?, FALSE)";
+        try (Connection conn = DBConnection.getConnection()) {
+            try (PreparedStatement psInv = conn.prepareStatement(invalidateSql)) {
+                psInv.setInt(1, userId);
+                psInv.executeUpdate();
+            }
+            try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+                Timestamp expiresAt = new Timestamp(System.currentTimeMillis() + (long) expiryMinutes * 60 * 1000);
+                ps.setInt(1, userId);
+                ps.setString(2, otpCode);
+                ps.setTimestamp(3, expiresAt);
+                return ps.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.savePasswordResetOtp] " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Verifies OTP code for user email; returns userId if valid and unexpired, null otherwise.
+     */
+    public Integer verifyResetOtp(String email, String otpCode) {
+        if (email == null || otpCode == null) return null;
+        String sql = "SELECT pr.id as reset_id, pr.user_id, pr.expires_at, pr.attempts "
+                   + "FROM password_resets pr JOIN users u ON pr.user_id = u.id "
+                   + "WHERE LOWER(u.email) = LOWER(?) AND pr.is_used = FALSE ORDER BY pr.id DESC LIMIT 1";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    int resetId = rs.getInt("reset_id");
+                    int userId = rs.getInt("user_id");
+                    Timestamp expiresAt = rs.getTimestamp("expires_at");
+                    int attempts = rs.getInt("attempts");
+
+                    // Check expiration
+                    if (expiresAt.before(new Timestamp(System.currentTimeMillis()))) {
+                        return null; // Expired
+                    }
+
+                    // Max 5 attempts protection
+                    if (attempts >= 5) {
+                        return null; // Brute force blocked
+                    }
+
+                    // Verify OTP match
+                    String checkSql = "SELECT 1 FROM password_resets WHERE id = ? AND otp_code = ?";
+                    try (PreparedStatement psCheck = conn.prepareStatement(checkSql)) {
+                        psCheck.setInt(1, resetId);
+                        psCheck.setString(2, otpCode.trim());
+                        try (ResultSet rsCheck = psCheck.executeQuery()) {
+                            if (rsCheck.next()) {
+                                return userId;
+                            } else {
+                                // Increment failed attempt counter
+                                String incSql = "UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?";
+                                try (PreparedStatement psInc = conn.prepareStatement(incSql)) {
+                                    psInc.setInt(1, resetId);
+                                    psInc.executeUpdate();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.verifyResetOtp] " + e.getMessage());
+        }
+        return null;
+    }
+
+    public void markResetOtpUsed(int userId) {
+        String sql = "UPDATE password_resets SET is_used = TRUE WHERE user_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.markResetOtpUsed] " + e.getMessage());
+        }
+    }
+
+    public List<User> getPresidentsByClub(String clubName) {
+        List<User> list = new ArrayList<>();
+        String sql = "SELECT * FROM users WHERE role = 'PRESIDENT' AND LOWER(club_name) LIKE ? ORDER BY slot_type ASC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, "%" + clubName.trim().toLowerCase() + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapUserFromResultSet(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.getPresidentsByClub] " + e.getMessage());
+        }
+        return list;
+    }
+
+    private User mapUserFromResultSet(ResultSet rs) throws SQLException {
+        User user = new User();
+        user.setId(rs.getInt("id"));
+        user.setName(rs.getString("name"));
+        user.setEmail(rs.getString("email"));
+        user.setPassword(rs.getString("password"));
+        user.setRole(rs.getString("role"));
+        user.setDepartment(rs.getString("department"));
+        user.setYear(rs.getString("academic_year"));
+        user.setClubName(rs.getString("club_name"));
+        try { user.setPhone(rs.getString("phone")); } catch (Exception ignored) {}
+        try { user.setPrn(rs.getString("prn")); } catch (Exception ignored) {}
+        try { user.setProfileClaimed(rs.getBoolean("is_profile_claimed")); } catch (Exception ignored) {}
+        try { user.setSlotType(rs.getString("slot_type")); } catch (Exception ignored) {}
+        try { user.setCreatedAt(rs.getTimestamp("created_at")); } catch (Exception ignored) {}
+        return user;
+    }
+
     public static String hashPassword(String password) {
         if (password == null || password.isEmpty()) return "";
-        return util.SecurityUtil.hashPassword(password);
+        return SecurityUtil.hashPassword(password);
     }
 }
