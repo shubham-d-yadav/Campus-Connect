@@ -5566,126 +5566,125 @@ input.search-input,
 }
 
 /* ==========================================================================
-   Club Social & Web Handles Badges (Refined Modern Brand Badges)
+   Club Social & Web Handles Badges (Subtle, Clean & Professional)
    ========================================================================== */
 .club-social-strip {
     display: flex;
-    gap: 7px;
+    gap: 6px;
     flex-wrap: wrap;
     align-items: center;
     margin-top: auto;
-    margin-bottom: 0.8rem;
-    padding-top: 0.55rem;
-    border-top: 1px dashed #e2e8f0;
+    margin-bottom: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed #f1f5f9;
 }
 
 .club-social-icon-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    transition: all 0.18s ease-in-out;
     cursor: pointer;
     flex-shrink: 0;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .club-social-icon-btn svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
-    transition: transform 0.2s ease;
+    transition: transform 0.18s ease;
 }
 
 .club-social-icon-btn:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1.5px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.06);
 }
 .club-social-icon-btn:hover svg {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 .club-social-icon-btn:active {
     transform: translateY(0);
 }
 
-/* 1. Official Web Portal */
+/* 1. Official Web Portal - Subtle Blue */
 .club-social-icon-btn.website {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-    color: #ffffff;
+    color: #3b82f6;
 }
 .club-social-icon-btn.website:hover {
-    background: #1d4ed8;
-    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.28);
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
 }
 
-/* 2. Instagram - Authentic Balanced Gradient */
+/* 2. Instagram - Soft Berry */
 .club-social-icon-btn.instagram {
-    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-    color: #ffffff;
+    color: #be185d;
 }
 .club-social-icon-btn.instagram:hover {
-    box-shadow: 0 4px 10px rgba(220, 39, 67, 0.3);
-    filter: brightness(1.05);
+    background: #fdf2f8;
+    border-color: #fbcfe8;
+    color: #9d174d;
 }
 
-/* 3. LinkedIn - Official Blue */
+/* 3. LinkedIn - Soft Ocean Blue */
 .club-social-icon-btn.linkedin {
-    background: #0a66c2;
-    color: #ffffff;
+    color: #0284c7;
 }
 .club-social-icon-btn.linkedin:hover {
-    background: #084e96;
-    box-shadow: 0 4px 10px rgba(10, 102, 194, 0.3);
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    color: #0369a1;
 }
 
-/* 4. Twitter / 𝕏 - Sleek Obsidian Carbon (Clean & Crisp, White 𝕏 on Hover) */
+/* 4. Twitter / 𝕏 - Soft Charcoal */
 .club-social-icon-btn.twitter {
-    background: #0f172a;
-    color: #ffffff;
-    border-color: #0f172a;
+    color: #334155;
 }
 .club-social-icon-btn.twitter:hover {
-    background: #000000;
-    color: #ffffff;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.3);
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #000000;
 }
 
-/* 5. GitHub */
+/* 5. GitHub - Slate */
 .club-social-icon-btn.github {
-    background: #24292e;
-    color: #ffffff;
+    color: #334155;
 }
 .club-social-icon-btn.github:hover {
-    background: #1b1f23;
-    box-shadow: 0 4px 10px rgba(36, 41, 46, 0.25);
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
 }
 
-/* 6. Discord */
+/* 6. Discord - Indigo */
 .club-social-icon-btn.discord {
-    background: #5865f2;
-    color: #ffffff;
+    color: #6366f1;
 }
 .club-social-icon-btn.discord:hover {
-    background: #4752c4;
-    box-shadow: 0 4px 10px rgba(88, 101, 242, 0.3);
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4338ca;
 }
 
 /* 7. Edit Button (for Presidents / Admins) */
 .club-social-icon-btn.edit {
-    background: #ffffff;
-    color: var(--primary);
-    border: 1px dashed var(--primary);
+    color: #94a3b8;
+    border: 1px dashed #cbd5e1;
     margin-left: auto;
     box-shadow: none;
 }
 .club-social-icon-btn.edit:hover {
-    background: var(--primary);
-    color: #ffffff;
+    background: #f1f5f9;
+    border-color: var(--primary);
     border-style: solid;
-    box-shadow: 0 3px 8px rgba(30, 64, 175, 0.2);
+    color: var(--primary);
 }
 
 /* 8. Add Official Handles Button (Empty state) */
@@ -5693,24 +5692,24 @@ input.search-input,
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 10px;
+    padding: 4px 8px;
     border-radius: 6px;
     font-size: 0.72rem;
-    font-weight: 600;
-    background: #f0fdf4;
-    color: #166534;
-    border: 1px dashed #22c55e;
+    font-weight: 500;
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
     width: 100%;
     justify-content: center;
     margin-top: auto;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.75rem;
 }
 .club-add-links-btn:hover {
-    background: #166534;
-    color: #ffffff;
-    border-style: solid;
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #94a3b8;
 }
 
 /* 9. Pending State */
@@ -5719,7 +5718,7 @@ input.search-input,
     color: #94a3b8;
     font-style: italic;
     margin-top: auto;
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.75rem;
     padding-top: 0.45rem;
     border-top: 1px dashed #f1f5f9;
 }
