@@ -90,7 +90,7 @@
                         Tech Talks
                     </button>
                     <button type="button" class="topic-chip" onclick="quickHeroFilter('Competition')">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path></svg>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path></svg>
                         Competitions
                     </button>
                 </div>
@@ -228,9 +228,9 @@
                             <img src="<%= cp %>/images/clubs/gdg.png?v=3.0" alt="GDG">
                             <span>GDG</span>
                         </a>
-                        <a href="<%= cp %>/dashboard?search=GFG" class="hero-quick-chip">
-                            <img src="<%= cp %>/images/clubs/gfg.png?v=3.0" alt="GFG">
-                            <span>GFG</span>
+                        <a href="<%= cp %>/dashboard?search=Technical+Vidya" class="hero-quick-chip">
+                            <img src="<%= cp %>/images/clubs/technical_vidya.png?v=4.0" alt="Tech Vidya">
+                            <span>Tech Vidya</span>
                         </a>
                         <a href="<%= cp %>/dashboard?search=CSI" class="hero-quick-chip">
                             <img src="<%= cp %>/images/clubs/csi.png?v=4.0" alt="CSI">
@@ -309,13 +309,13 @@
                 </div>
             </a>
 
-            <!-- 5. GFG -->
-            <a href="<%= cp %>/dashboard?search=GFG" class="club-reel-card">
-                <img src="<%= cp %>/images/clubs/gfg.png?v=3.0" alt="GFG" class="club-reel-img">
+            <!-- 5. Technical Vidya -->
+            <a href="<%= cp %>/dashboard?search=Technical+Vidya" class="club-reel-card">
+                <img src="<%= cp %>/images/clubs/technical_vidya.png?v=4.0" alt="Technical Vidya" class="club-reel-img">
                 <div class="club-reel-info">
-                    <span class="club-reel-name">GFG Chapter</span>
+                    <span class="club-reel-name">Technical Vidya</span>
                     <span class="club-reel-tag open">Open For All</span>
-                    <span class="club-reel-desc">DSA &amp; Placement Prep</span>
+                    <span class="club-reel-desc">Startup Incubator &amp; Talks</span>
                 </div>
             </a>
 
@@ -349,13 +349,13 @@
                 </div>
             </a>
 
-            <!-- 7. Technical Vidya -->
-            <a href="<%= cp %>/dashboard?search=Technical+Vidya" class="club-reel-card">
-                <img src="<%= cp %>/images/clubs/technical_vidya.png" alt="Technical Vidya" class="club-reel-img">
+            <!-- 9. GFG -->
+            <a href="<%= cp %>/dashboard?search=GFG" class="club-reel-card">
+                <img src="<%= cp %>/images/clubs/gfg.png?v=4.0" alt="GFG" class="club-reel-img">
                 <div class="club-reel-info">
-                    <span class="club-reel-name">Technical Vidya</span>
+                    <span class="club-reel-name">GFG Chapter</span>
                     <span class="club-reel-tag open">Open For All</span>
-                    <span class="club-reel-desc">Startup Incubator &amp; Talks</span>
+                    <span class="club-reel-desc">DSA &amp; Placement Prep</span>
                 </div>
             </a>
 
@@ -616,11 +616,11 @@
         { name: "AIMSA - AI & Machine Learning", query: "AIMSA" },
         { name: "DSSA - Data Science Association", query: "Data Science" },
         { name: "GDG On Campus LTCE", query: "GDG" },
-        { name: "GFG Student Chapter", query: "GFG" },
+        { name: "Technical Vidya Club", query: "Technical Vidya" },
         { name: "CSI - Computer Society of India", query: "CSI" },
         { name: "AWS SBG - Cloud & DevOps", query: "AWS" },
         { name: "E-CELL Entrepreneurship Club", query: "E-CELL" },
-        { name: "Technical Vidya Club", query: "Technical Vidya" },
+        { name: "GFG Student Chapter", query: "GFG" },
         { name: "English Literary Club", query: "English Club" }
     ];
 

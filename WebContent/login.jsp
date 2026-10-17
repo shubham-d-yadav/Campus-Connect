@@ -213,17 +213,17 @@
                         </svg>
                     </button>
 
-                    <!-- Chapter 6: GFG Student Chapter -->
-                    <button type="button" id="chapterCard-gfg" class="demo-chapter-card" onclick="selectClub('gfg', 'GFG Student Chapter', 'Nitish Jha', 'gfg.president@campusconnect.com', 'gfg123')">
-                        <div class="demo-chapter-icon-badge gfg">
+                    <!-- Chapter 6: Technical Vidya -->
+                    <button type="button" id="chapterCard-techvidya" class="demo-chapter-card" onclick="selectClub('techvidya', 'Technical Vidya', 'Nikhilesh Pal &amp; Anushka Jadhav', 'techvidya.president@campusconnect.com', 'techvidya123')">
+                        <div class="demo-chapter-icon-badge techvidya">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="16 18 22 12 16 6"></polyline>
-                                <polyline points="8 6 2 12 8 18"></polyline>
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                             </svg>
                         </div>
                         <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">GFG Student Chapter</div>
-                            <div class="demo-chapter-sub">Nitish Jha (Lead) &bull; Algorithmic Coding</div>
+                            <div class="demo-chapter-name">Technical Vidya</div>
+                            <div class="demo-chapter-sub">Nikhilesh Pal (Lead) &bull; Anushka Jadhav (Co-Lead)</div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
@@ -249,17 +249,17 @@
                         </svg>
                     </button>
 
-                    <!-- Chapter 8: Technical Vidya -->
-                    <button type="button" id="chapterCard-techvidya" class="demo-chapter-card" onclick="selectClub('techvidya', 'Technical Vidya', 'Nikhilesh Pal &amp; Anushka Jadhav', 'techvidya.president@campusconnect.com', 'techvidya123')">
-                        <div class="demo-chapter-icon-badge techvidya">
+                    <!-- Chapter 8: GFG Student Chapter -->
+                    <button type="button" id="chapterCard-gfg" class="demo-chapter-card" onclick="selectClub('gfg', 'GFG Student Chapter', 'Nitish Jha', 'gfg.president@campusconnect.com', 'gfg123')">
+                        <div class="demo-chapter-icon-badge gfg">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="3"></circle>
-                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                                <polyline points="16 18 22 12 16 6"></polyline>
+                                <polyline points="8 6 2 12 8 18"></polyline>
                             </svg>
                         </div>
                         <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">Technical Vidya</div>
-                            <div class="demo-chapter-sub">Nikhilesh Pal (Lead) &bull; Anushka Jadhav (Co-Lead)</div>
+                            <div class="demo-chapter-name">GFG Student Chapter</div>
+                            <div class="demo-chapter-sub">Nitish Jha (Lead) &bull; Algorithmic Coding</div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
