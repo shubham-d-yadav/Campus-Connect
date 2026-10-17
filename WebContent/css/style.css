@@ -5566,11 +5566,11 @@ input.search-input,
 }
 
 /* ==========================================================================
-   Club Social & Web Handles Badges & Administration
+   Club Social & Web Handles Badges (Icon-Only Professional Format)
    ========================================================================== */
 .club-social-strip {
     display: flex;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: wrap;
     align-items: center;
     margin-bottom: 0.85rem;
@@ -5578,115 +5578,110 @@ input.search-input,
     border-top: 1px dashed #e2e8f0;
 }
 
-.club-social-btn {
+.club-social-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 0.72rem;
-    font-weight: 600;
+    justify-content: center;
     text-decoration: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     border: 1px solid transparent;
-    line-height: 1.2;
-}
-
-.club-social-btn svg {
-    width: 12px;
-    height: 12px;
+    transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+    background: #ffffff;
     flex-shrink: 0;
-    fill: currentColor;
 }
 
-.club-social-btn.website {
+.club-social-icon-btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.club-social-icon-btn:hover {
+    transform: translateY(-2px) scale(1.08);
+}
+
+.club-social-icon-btn.website {
     background: #eff6ff;
     color: #1d4ed8;
     border-color: #bfdbfe;
 }
-.club-social-btn.website:hover {
+.club-social-icon-btn.website:hover {
     background: #1d4ed8;
     color: #ffffff;
     border-color: #1d4ed8;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.35);
 }
 
-.club-social-btn.instagram {
+.club-social-icon-btn.instagram {
     background: #fdf2f8;
     color: #be185d;
-    border-color: #fbcfe8;
+    border-color: #fce7f3;
 }
-.club-social-btn.instagram:hover {
-    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+.club-social-icon-btn.instagram:hover {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
     color: #ffffff;
     border-color: transparent;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(225, 48, 108, 0.3);
+    box-shadow: 0 4px 12px rgba(214, 36, 159, 0.4);
 }
 
-.club-social-btn.linkedin {
+.club-social-icon-btn.linkedin {
     background: #f0f9ff;
-    color: #0369a1;
+    color: #0284c7;
     border-color: #bae6fd;
 }
-.club-social-btn.linkedin:hover {
+.club-social-icon-btn.linkedin:hover {
     background: #0a66c2;
     color: #ffffff;
     border-color: #0a66c2;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(10, 102, 194, 0.25);
+    box-shadow: 0 4px 10px rgba(10, 102, 194, 0.35);
 }
 
-.club-social-btn.twitter {
+.club-social-icon-btn.twitter {
     background: #f8fafc;
     color: #0f172a;
-    border-color: #cbd5e1;
+    border-color: #e2e8f0;
 }
-.club-social-btn.twitter:hover {
+.club-social-icon-btn.twitter:hover {
     background: #000000;
     color: #ffffff;
     border-color: #000000;
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
-.club-social-btn.github {
+.club-social-icon-btn.github {
     background: #f1f5f9;
-    color: #334155;
-    border-color: #cbd5e1;
+    color: #1e293b;
+    border-color: #e2e8f0;
 }
-.club-social-btn.github:hover {
+.club-social-icon-btn.github:hover {
     background: #24292e;
     color: #ffffff;
     border-color: #24292e;
-    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(36, 41, 46, 0.3);
 }
 
-.club-edit-links-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 2px 7px;
-    border-radius: 4px;
-    font-size: 0.68rem;
-    font-weight: 700;
+.club-social-icon-btn.edit {
     background: #ffffff;
     color: var(--primary);
-    border: 1px solid var(--primary);
-    cursor: pointer;
-    transition: all 0.2s ease;
+    border: 1px dashed var(--primary);
     margin-left: auto;
 }
-.club-edit-links-btn:hover {
+.club-social-icon-btn.edit:hover {
     background: var(--primary);
     color: #ffffff;
+    border-style: solid;
+    box-shadow: 0 3px 8px rgba(30, 64, 175, 0.25);
 }
 
 .club-add-links-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     padding: 5px 10px;
     border-radius: 6px;
     font-size: 0.73rem;

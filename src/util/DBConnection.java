@@ -355,11 +355,14 @@ public class DBConnection {
                         + "(5, 'The English Club', 'The English Club', NULL, 'https://www.instagram.com/tec.ltcoe', 'https://www.linkedin.com/company/the-english-club-ltce/', NULL, NULL, NULL, 1), "
                         + "(6, 'GDG on Campus LTCE', 'GDG on Campus LTCE', NULL, 'https://www.instagram.com/gdg_ltce', 'https://www.linkedin.com/company/gdg-ltcoe/', 'https://x.com/GDG_LTCoE', NULL, NULL, 1), "
                         + "(7, 'GFG Chapter', 'GFG Student Chapter', NULL, 'https://www.instagram.com/geeksforgeeks_ltcoe', 'https://www.linkedin.com/company/geeksforgeeks-student-chapter-ltce/', NULL, NULL, NULL, 1), "
-                        + "(8, 'CESA', 'CESA (Computer Engineering)', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(8, 'CESA', 'CESA (Computer Engineering)', NULL, 'https://www.instagram.com/cesa_ltce', 'https://www.linkedin.com/company/cesa-ltce/', NULL, NULL, NULL, 1), "
                         + "(9, 'AWS SBG LTCE', 'AWS SBG LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
                         + "(10, 'E-CELL', 'E-CELL LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
                         + "(11, 'IIC', 'IIC LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
                         + "(12, 'T&P Cell', 'Training & Placement Cell', NULL, NULL, NULL, NULL, NULL, NULL, 1);");
+
+                // Ensure CESA links are synchronized in existing databases
+                stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa' AND (instagram_url IS NULL OR instagram_url = '' OR instagram_url NOT LIKE '%cesa_ltce%');");
             } catch (Exception e) {
                 System.err.println("[CampusConnect] Error seeding club_profiles: " + e.getMessage());
             }
