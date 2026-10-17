@@ -279,6 +279,21 @@ public class DBConnection {
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                     + ");");
 
+            // Club Profiles Table (Official Web Portals & Social Handles)
+            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS club_profiles ("
+                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
+                    + "club_name VARCHAR(100) NOT NULL UNIQUE,"
+                    + "display_name VARCHAR(120),"
+                    + "website_url VARCHAR(300),"
+                    + "instagram_url VARCHAR(300),"
+                    + "linkedin_url VARCHAR(300),"
+                    + "twitter_url VARCHAR(300),"
+                    + "github_url VARCHAR(300),"
+                    + "discord_url VARCHAR(300),"
+                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
+                    + "updated_by INT"
+                    + ");");
+
             // Production Scalability: Performance Composite Indexes
             createIndexSafe(stmt, "events", "idx_events_status_date", "status, event_date");
             createIndexSafe(stmt, "events", "idx_events_status_cat", "status, category");
@@ -291,29 +306,40 @@ public class DBConnection {
             createIndexSafe(stmt, "password_resets", "idx_pwd_user_otp", "user_id, otp_code, expires_at");
             createIndexSafe(stmt, "leadership_handovers", "idx_handover_status", "status, club_name");
             createIndexSafe(stmt, "audit_logs", "idx_audit_user_time", "user_id, created_at");
+            createIndexSafe(stmt, "club_profiles", "idx_club_profiles_name", "club_name");
+
+            // Standard Master Dummy Password for all Club Presidents
+            final String DEFAULT_PRESIDENT_PWD = SecurityUtil.hashPassword("ltce@2026");
 
             // Seed / Update standard demo accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters
-            stmt.executeUpdate("MERGE INTO users (id, name, email, password, role, department, academic_year, club_name, slot_type) KEY(id) VALUES "
-                    + "(1, 'Faculty Coordinator 1 (Super Admin)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 1', NULL, 'SUPER_ADMIN'), "
-                    + "(2, 'Rahul Sharma (Student)', 'student@campusconnect.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL), "
-                    + "(3, 'Harsh Singh (GDG Lead)', 'gdg.president@campusconnect.com', '" + SecurityUtil.hashPassword("gdg123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'LEAD'), "
-                    + "(4, 'Saniya Pawar (AIMSA Lead)', 'aimsa.president@campusconnect.com', '" + SecurityUtil.hashPassword("aimsa123") + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD'), "
-                    + "(5, 'Ansh Varma (CESA Lead)', 'cesa.president@campusconnect.com', '" + SecurityUtil.hashPassword("cesa123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'LEAD'), "
-                    + "(6, 'Ankur Singh (DSSA Lead)', 'dssa.president@campusconnect.com', '" + SecurityUtil.hashPassword("dssa123") + "', 'PRESIDENT', 'CSE (Data Science)', 'TE - 3rd Year', 'DSSA', 'LEAD'), "
-                    + "(7, 'Lucky Wagh (CSI Lead)', 'csi.president@campusconnect.com', '" + SecurityUtil.hashPassword("csi123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI', 'LEAD'), "
-                    + "(8, 'Nitish Jha (GFG Lead)', 'gfg.president@campusconnect.com', '" + SecurityUtil.hashPassword("gfg123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GFG Chapter', 'LEAD'), "
-                    + "(9, 'Awasthi (E-Cell Lead)', 'ecell.president@campusconnect.com', '" + SecurityUtil.hashPassword("ecell123") + "', 'PRESIDENT', 'Mechanical Engineering', 'BE - Final Year', 'E-CELL', 'LEAD'), "
-                    + "(10, 'Nikhilesh Pal (TechVidya Lead)', 'techvidya.president@campusconnect.com', '" + SecurityUtil.hashPassword("techvidya123") + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'LEAD'), "
-                    + "(11, 'Literary Council (English Club Lead)', 'english.president@campusconnect.com', '" + SecurityUtil.hashPassword("english123") + "', 'PRESIDENT', 'Information Technology', 'SE - 2nd Year', 'The English Club', 'LEAD'), "
-                    + "(12, 'Innovation Council (IIC Lead)', 'iic.president@campusconnect.com', '" + SecurityUtil.hashPassword("iic123") + "', 'PRESIDENT', 'Computer Engineering', 'BE - Final Year', 'IIC', 'LEAD'), "
-                    + "(13, 'Ananya Agarwal (GDG Co-Lead)', 'gdg.colead@campusconnect.com', '" + SecurityUtil.hashPassword("gdg123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'CO_LEAD'), "
-                    + "(14, 'Ved Ringne (AIMSA Co-Lead)', 'aimsa.colead@campusconnect.com', '" + SecurityUtil.hashPassword("aimsa123") + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'CO_LEAD'), "
-                    + "(15, 'Shivam Ray (CESA Co-Lead)', 'cesa.colead@campusconnect.com', '" + SecurityUtil.hashPassword("cesa123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD'), "
-                    + "(16, 'Sujal Chand (CSI Co-Lead)', 'csi.colead@campusconnect.com', '" + SecurityUtil.hashPassword("csi123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI', 'CO_LEAD'), "
-                    + "(17, 'Anushka Jadhav (TechVidya Co-Lead)', 'techvidya.colead@campusconnect.com', '" + SecurityUtil.hashPassword("techvidya123") + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD'), "
-                    + "(18, 'Faculty Coordinator 2 (Super Admin)', 'faculty2@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 2', NULL, 'FACULTY_SUPER_ADMIN');");
+            stmt.executeUpdate("MERGE INTO users (id, name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) KEY(id) VALUES "
+                    + "(1, 'Faculty Coordinator 1 (Super Admin)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 1', NULL, 'SUPER_ADMIN', TRUE), "
+                    + "(2, 'Rahul Sharma (Student)', 'student@campusconnect.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL, TRUE), "
+                    + "(3, 'Faculty Coordinator 2 (Super Admin)', 'faculty2@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 2', NULL, 'FACULTY_SUPER_ADMIN', TRUE), "
+                    + "(4, 'Ansh Varma', 'cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'LEAD', FALSE), "
+                    + "(5, 'Shivam Ray', 'cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD', FALSE), "
+                    + "(6, 'Saniya Pawar', 'aimsa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD', FALSE), "
+                    + "(7, 'Ved Ringne', 'aimsa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'CO_LEAD', FALSE), "
+                    + "(8, 'Ankur Singh', 'dssa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (Data Science)', 'TE - 3rd Year', 'DSSA', 'LEAD', FALSE), "
+                    + "(9, 'Lucky Wagh', 'csi.aiml.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'LEAD', FALSE), "
+                    + "(10, 'Sujal Chand', 'csi.aiml.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'CO_LEAD', FALSE), "
+                    + "(11, 'Harsh Singh', 'csi.cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'LEAD', FALSE), "
+                    + "(12, 'Aadarsh Pal', 'csi.cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'CO_LEAD', FALSE), "
+                    + "(13, 'Harsh Singh', 'gdg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'LEAD', FALSE), "
+                    + "(14, 'Ananya Agarwal', 'gdg.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'CO_LEAD', FALSE), "
+                    + "(15, 'Nitish Jha', 'gfg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GFG Chapter', 'LEAD', FALSE), "
+                    + "(16, 'Awasthi', 'ecell.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Mechanical Engineering', 'BE - Final Year', 'E-CELL', 'LEAD', FALSE), "
+                    + "(17, 'Nikhilesh Pal', 'techvidya.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'LEAD', FALSE), "
+                    + "(18, 'Anushka Jadhav', 'techvidya.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD', FALSE), "
+                    + "(19, 'Rutuja Chopdekar', 'english.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Information Technology', 'SE - 2nd Year', 'The English Club', 'LEAD', FALSE), "
+                    + "(20, 'Mitali Joshi', 'iic.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'BE - Final Year', 'IIC', 'LEAD', FALSE), "
+                    + "(21, 'Meet Vishwakarma', 'aws.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'AWS SBG LTCE', 'LEAD', FALSE), "
+                    + "(22, 'Hemant More', 'tnp.lead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'T&P Cell', 'LEAD', FALSE);");
 
-            try { stmt.executeUpdate("DELETE FROM users WHERE id = 19;"); } catch (Exception ignored) {}
+            // Ensure unclaimed president passwords use the universal dummy password
+            try {
+                stmt.executeUpdate("UPDATE users SET password = '" + DEFAULT_PRESIDENT_PWD + "' WHERE role = 'PRESIDENT' AND (is_profile_claimed IS NULL OR is_profile_claimed = FALSE);");
+            } catch (Exception ignored) {}
 
             // Seed Authentic, Official College Events (Sequentially Arranged by Date, Hyphens only, No AI em-dashes)
             stmt.executeUpdate("MERGE INTO events (id, title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) KEY(id) VALUES "
@@ -372,6 +398,27 @@ public class DBConnection {
             stmt.executeUpdate("MERGE INTO registrations (id, user_id, event_id, status) KEY(id) VALUES (1, 2, 1, 'CONFIRMED'), (2, 2, 3, 'CONFIRMED'), (3, 2, 4, 'CONFIRMED');");
             // Seed sample saved events
             stmt.executeUpdate("MERGE INTO saved_events (id, user_id, event_id) KEY(id) VALUES (1, 2, 2);");
+
+            // Seed Authentic Club Social Profiles and Official Links
+            try {
+                stmt.executeUpdate("MERGE INTO club_profiles (id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_by) KEY(club_name) VALUES "
+                        + "(1, 'CSI', 'CSI LTCE Chapter', 'https://csi-aiml-ltce.ai.studio/', 'https://www.instagram.com/csiaiml.ltce', 'https://www.linkedin.com/company/csi-ltce/', NULL, NULL, NULL, 1), "
+                        + "(2, 'AIMSA', 'AIMSA (CSE AI & ML)', NULL, 'https://www.instagram.com/aimsa_ltce', 'https://www.linkedin.com/company/ltce-aimsa/', NULL, NULL, NULL, 1), "
+                        + "(3, 'DSSA', 'DSSA (CSE Data Science)', NULL, 'https://www.instagram.com/dssa.ltce', 'https://www.linkedin.com/company/data-science-student-s-association-dssa-ltce/', NULL, NULL, NULL, 1), "
+                        + "(4, 'Technical Vidya', 'Technical Vidya', NULL, 'https://www.instagram.com/technicalvidya_ltce/', 'https://www.linkedin.com/company/technicalvidya/', NULL, NULL, NULL, 1), "
+                        + "(5, 'The English Club', 'The English Club', NULL, 'https://www.instagram.com/tec.ltcoe', 'https://www.linkedin.com/company/the-english-club-ltce/', NULL, NULL, NULL, 1), "
+                        + "(6, 'GDG on Campus LTCE', 'GDG on Campus LTCE', NULL, 'https://www.instagram.com/gdg_ltce', 'https://www.linkedin.com/company/gdg-ltcoe/', 'https://x.com/GDG_LTCoE', NULL, NULL, 1), "
+                        + "(7, 'GFG Chapter', 'GFG Student Chapter', NULL, 'https://www.instagram.com/geeksforgeeks_ltcoe', 'https://www.linkedin.com/company/geeksforgeeks-student-chapter-ltce/', NULL, NULL, NULL, 1), "
+                        + "(8, 'CESA', 'CESA (Computer Engineering)', NULL, 'https://www.instagram.com/cesa_ltce', 'https://www.linkedin.com/company/cesa-ltce/', NULL, NULL, NULL, 1), "
+                        + "(9, 'AWS SBG LTCE', 'AWS SBG LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(10, 'E-CELL', 'E-CELL LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(11, 'IIC', 'IIC LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(12, 'T&P Cell', 'Training & Placement Cell', NULL, NULL, NULL, NULL, NULL, NULL, 1);");
+
+                stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa';");
+            } catch (Exception e) {
+                System.err.println("[CampusConnect] Error seeding club_profiles: " + e.getMessage());
+            }
 
             System.out.println("[CampusConnect] Seed data successfully verified.");
         } catch (SQLException e) {

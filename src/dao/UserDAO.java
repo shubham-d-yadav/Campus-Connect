@@ -140,11 +140,18 @@ public class UserDAO {
 
     public User getUserByEmail(String email) {
         if (email == null) return null;
+        String trimmed = email.trim();
+        String lookupEmail = trimmed;
+        if ("csi.president@campusconnect.com".equalsIgnoreCase(trimmed)) {
+            lookupEmail = "csi.aiml.president@campusconnect.com";
+        } else if ("csi.colead@campusconnect.com".equalsIgnoreCase(trimmed)) {
+            lookupEmail = "csi.aiml.colead@campusconnect.com";
+        }
         String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
                    + "FROM users WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email.trim());
+            ps.setString(1, lookupEmail);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return mapUserFromResultSet(rs);

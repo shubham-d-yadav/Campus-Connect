@@ -19,6 +19,8 @@ public class ClubQuotaManager {
         CLUB_QUOTAS.put("cesa", 2);
         CLUB_QUOTAS.put("aimsa", 2);
         CLUB_QUOTAS.put("gdg", 2);
+        CLUB_QUOTAS.put("csiaiml", 2);
+        CLUB_QUOTAS.put("csicesa", 2);
         CLUB_QUOTAS.put("csi", 2);
         CLUB_QUOTAS.put("technicalvidya", 2);
         CLUB_QUOTAS.put("techvidya", 2);
@@ -30,6 +32,7 @@ public class ClubQuotaManager {
         CLUB_QUOTAS.put("theenglishclub", 1);
         CLUB_QUOTAS.put("english", 1);
         CLUB_QUOTAS.put("iic", 1);
+        CLUB_QUOTAS.put("aws", 1);
         CLUB_QUOTAS.put("tnp", 1);
     }
 
@@ -52,6 +55,13 @@ public class ClubQuotaManager {
         return getMaxSlots(clubName) >= 2;
     }
 
+    public static boolean matchesClub(String c1, String c2) {
+        if (c1 == null || c2 == null) return false;
+        String n1 = normalizeCode(c1);
+        String n2 = normalizeCode(c2);
+        return n1.equals(n2) || (n1.length() >= 3 && n2.contains(n1)) || (n2.length() >= 3 && n1.contains(n2));
+    }
+
     /**
      * Checks if a new president can be appointed for the specified club and slot.
      */
@@ -63,15 +73,16 @@ public class ClubQuotaManager {
             return false; // Single-lead clubs do not permit co-leads
         }
 
-        String sql = "SELECT COUNT(*) FROM users WHERE role = 'PRESIDENT' AND slot_type = ? AND LOWER(club_name) LIKE ?";
+        String sql = "SELECT club_name FROM users WHERE role = 'PRESIDENT' AND slot_type = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, requestedSlot);
-            ps.setString(2, "%" + normalizeCode(clubName).substring(0, Math.min(4, normalizeCode(clubName).length())) + "%");
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    int count = rs.getInt(1);
-                    return count == 0; // Slot is vacant
+                while (rs.next()) {
+                    String existingClub = rs.getString("club_name");
+                    if (matchesClub(existingClub, clubName)) {
+                        return false; // Slot already occupied
+                    }
                 }
             }
         } catch (Exception e) {
@@ -85,18 +96,20 @@ public class ClubQuotaManager {
      */
     public static int getActiveCount(String clubName) {
         if (clubName == null) return 0;
-        String sql = "SELECT COUNT(*) FROM users WHERE role = 'PRESIDENT' AND LOWER(club_name) LIKE ?";
+        int count = 0;
+        String sql = "SELECT club_name FROM users WHERE role = 'PRESIDENT'";
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, "%" + normalizeCode(clubName).substring(0, Math.min(4, normalizeCode(clubName).length())) + "%");
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                String existingClub = rs.getString("club_name");
+                if (matchesClub(existingClub, clubName)) {
+                    count++;
                 }
             }
         } catch (Exception e) {
             System.err.println("[ClubQuotaManager.getActiveCount] " + e.getMessage());
         }
-        return 0;
+        return count;
     }
 }

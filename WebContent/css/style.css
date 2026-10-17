@@ -971,9 +971,15 @@ button {
 }
 
 .demo-chapter-icon-badge.csi {
-    background: #fdf2f8;
-    color: #db2777;
-    border: 1px solid #fbcfe8;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+.demo-chapter-icon-badge.aws {
+    background: #f0f9ff;
+    color: #0284c7;
+    border: 1px solid #bae6fd;
 }
 
 .demo-chapter-body {
@@ -5557,4 +5563,162 @@ input.search-input,
     .container {
         max-width: 1360px;
     }
+}
+
+/* ==========================================================================
+   Club Social & Web Handles Badges (Subtle, Clean & Professional)
+   ========================================================================== */
+.club-social-strip {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: auto;
+    margin-bottom: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed #f1f5f9;
+}
+
+.club-social-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    transition: all 0.18s ease-in-out;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.club-social-icon-btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+}
+
+.club-social-icon-btn:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.06);
+}
+.club-social-icon-btn:hover svg {
+    transform: scale(1.08);
+}
+.club-social-icon-btn:active {
+    transform: translateY(0);
+}
+
+/* 1. Official Web Portal - Subtle Blue */
+.club-social-icon-btn.website {
+    color: #3b82f6;
+}
+.club-social-icon-btn.website:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+/* 2. Instagram - Soft Berry */
+.club-social-icon-btn.instagram {
+    color: #be185d;
+}
+.club-social-icon-btn.instagram:hover {
+    background: #fdf2f8;
+    border-color: #fbcfe8;
+    color: #9d174d;
+}
+
+/* 3. LinkedIn - Soft Ocean Blue */
+.club-social-icon-btn.linkedin {
+    color: #0284c7;
+}
+.club-social-icon-btn.linkedin:hover {
+    background: #f0f9ff;
+    border-color: #bae6fd;
+    color: #0369a1;
+}
+
+/* 4. Twitter / 𝕏 - Soft Charcoal */
+.club-social-icon-btn.twitter {
+    color: #334155;
+}
+.club-social-icon-btn.twitter:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #000000;
+}
+
+/* 5. GitHub - Slate */
+.club-social-icon-btn.github {
+    color: #334155;
+}
+.club-social-icon-btn.github:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
+
+/* 6. Discord - Indigo */
+.club-social-icon-btn.discord {
+    color: #6366f1;
+}
+.club-social-icon-btn.discord:hover {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #4338ca;
+}
+
+/* 7. Edit Button (for Presidents / Admins) */
+.club-social-icon-btn.edit {
+    color: #94a3b8;
+    border: 1px dashed #cbd5e1;
+    margin-left: auto;
+    box-shadow: none;
+}
+.club-social-icon-btn.edit:hover {
+    background: #f1f5f9;
+    border-color: var(--primary);
+    border-style: solid;
+    color: var(--primary);
+}
+
+/* 8. Add Official Handles Button (Empty state) */
+.club-add-links-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    width: 100%;
+    justify-content: center;
+    margin-top: auto;
+    margin-bottom: 0.75rem;
+}
+.club-add-links-btn:hover {
+    background: #f1f5f9;
+    color: #1e293b;
+    border-color: #94a3b8;
+}
+
+/* 9. Pending State */
+.club-social-pending {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-style: italic;
+    margin-top: auto;
+    margin-bottom: 0.75rem;
+    padding-top: 0.45rem;
+    border-top: 1px dashed #f1f5f9;
 }
