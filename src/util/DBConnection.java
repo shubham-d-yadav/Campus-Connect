@@ -178,7 +178,7 @@ public class DBConnection {
                     + "password VARCHAR(255) NOT NULL,"
                     + "role VARCHAR(20) NOT NULL DEFAULT 'STUDENT',"
                     + "department VARCHAR(80),"
-                    + "academic_year VARCHAR(20),"
+                    + "academic_year VARCHAR(50),"
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                     + ");");
 
@@ -219,6 +219,8 @@ public class DBConnection {
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS prn VARCHAR(30);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_profile_claimed BOOLEAN DEFAULT FALSE;"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS slot_type VARCHAR(20) DEFAULT 'LEAD';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("ALTER TABLE users ALTER COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("ALTER TABLE users MODIFY COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
 
             // Registrations table
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS registrations ("
@@ -311,30 +313,34 @@ public class DBConnection {
             // Standard Master Dummy Password for all Club Presidents
             final String DEFAULT_PRESIDENT_PWD = SecurityUtil.hashPassword("ltce@2026");
 
-            // Seed / Update standard demo accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters
-            stmt.executeUpdate("MERGE INTO users (id, name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) KEY(id) VALUES "
-                    + "(1, 'Faculty Coordinator 1 (Super Admin)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 1', NULL, 'SUPER_ADMIN', TRUE), "
-                    + "(2, 'Rahul Sharma (Student)', 'student@campusconnect.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL, TRUE), "
-                    + "(3, 'Faculty Coordinator 2 (Super Admin)', 'faculty2@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Coordinator 2', NULL, 'FACULTY_SUPER_ADMIN', TRUE), "
-                    + "(4, 'Ansh Varma', 'cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'LEAD', FALSE), "
-                    + "(5, 'Shivam Ray', 'cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD', FALSE), "
-                    + "(6, 'Saniya Pawar', 'aimsa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD', FALSE), "
-                    + "(7, 'Ved Ringne', 'aimsa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'CO_LEAD', FALSE), "
-                    + "(8, 'Ankur Singh', 'dssa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (Data Science)', 'TE - 3rd Year', 'DSSA', 'LEAD', FALSE), "
-                    + "(9, 'Lucky Wagh', 'csi.aiml.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'LEAD', FALSE), "
-                    + "(10, 'Sujal Chand', 'csi.aiml.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'CO_LEAD', FALSE), "
-                    + "(11, 'Harsh Singh', 'csi.cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'LEAD', FALSE), "
-                    + "(12, 'Aadarsh Pal', 'csi.cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'CO_LEAD', FALSE), "
-                    + "(13, 'Harsh Singh', 'gdg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'LEAD', FALSE), "
-                    + "(14, 'Ananya Agarwal', 'gdg.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'CO_LEAD', FALSE), "
-                    + "(15, 'Nitish Jha', 'gfg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GFG Chapter', 'LEAD', FALSE), "
-                    + "(16, 'Awasthi', 'ecell.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Mechanical Engineering', 'BE - Final Year', 'E-CELL', 'LEAD', FALSE), "
-                    + "(17, 'Nikhilesh Pal', 'techvidya.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'LEAD', FALSE), "
-                    + "(18, 'Anushka Jadhav', 'techvidya.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD', FALSE), "
-                    + "(19, 'Rutuja Chopdekar', 'english.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Information Technology', 'SE - 2nd Year', 'The English Club', 'LEAD', FALSE), "
-                    + "(20, 'Mitali Joshi', 'iic.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'BE - Final Year', 'IIC', 'LEAD', FALSE), "
-                    + "(21, 'Meet Vishwakarma', 'aws.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'AWS SBG LTCE', 'LEAD', FALSE), "
-                    + "(22, 'Hemant More', 'tnp.lead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'T&P Cell', 'LEAD', FALSE);");
+            // Seamless CSI migration for existing database records
+            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.president@campusconnect.com' WHERE email = 'csi.president@campusconnect.com'"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.colead@campusconnect.com' WHERE email = 'csi.colead@campusconnect.com'"); } catch (Exception ignored) {}
+
+            // Seed / Update standard demo accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters keyed by UNIQUE email
+            stmt.executeUpdate("MERGE INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) KEY(email) VALUES "
+                    + "('Faculty Coordinator 1 (Super Admin)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'SUPER_ADMIN', TRUE), "
+                    + "('Rahul Sharma (Student)', 'student@campusconnect.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL, TRUE), "
+                    + "('Faculty Coordinator 2 (Super Admin)', 'faculty2@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'FACULTY_SUPER_ADMIN', TRUE), "
+                    + "('Ansh Varma', 'cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'LEAD', FALSE), "
+                    + "('Shivam Ray', 'cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD', FALSE), "
+                    + "('Saniya Pawar', 'aimsa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD', FALSE), "
+                    + "('Ved Ringne', 'aimsa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'CO_LEAD', FALSE), "
+                    + "('Ankur Singh', 'dssa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (Data Science)', 'TE - 3rd Year', 'DSSA', 'LEAD', FALSE), "
+                    + "('Lucky Wagh', 'csi.aiml.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'LEAD', FALSE), "
+                    + "('Sujal Chand', 'csi.aiml.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'CO_LEAD', FALSE), "
+                    + "('Harsh Singh', 'csi.cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'LEAD', FALSE), "
+                    + "('Aadarsh Pal', 'csi.cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'CO_LEAD', FALSE), "
+                    + "('Harsh Singh', 'gdg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'LEAD', FALSE), "
+                    + "('Ananya Agarwal', 'gdg.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'CO_LEAD', FALSE), "
+                    + "('Nitish Jha', 'gfg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GFG Chapter', 'LEAD', FALSE), "
+                    + "('Awasthi', 'ecell.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Mechanical Engineering', 'BE - Final Year', 'E-CELL', 'LEAD', FALSE), "
+                    + "('Nikhilesh Pal', 'techvidya.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'LEAD', FALSE), "
+                    + "('Anushka Jadhav', 'techvidya.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD', FALSE), "
+                    + "('Rutuja Chopdekar', 'english.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Information Technology', 'SE - 2nd Year', 'The English Club', 'LEAD', FALSE), "
+                    + "('Mitali Joshi', 'iic.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'BE - Final Year', 'IIC', 'LEAD', FALSE), "
+                    + "('Meet Vishwakarma', 'aws.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'AWS SBG LTCE', 'LEAD', FALSE), "
+                    + "('Hemant More', 'tnp.lead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'T&P Cell', 'LEAD', FALSE);");
 
             // Ensure unclaimed president passwords use the universal dummy password
             try {
@@ -395,9 +401,13 @@ public class DBConnection {
             } catch (Exception ignored) {}
 
             // Seed sample registrations
-            stmt.executeUpdate("MERGE INTO registrations (id, user_id, event_id, status) KEY(id) VALUES (1, 2, 1, 'CONFIRMED'), (2, 2, 3, 'CONFIRMED'), (3, 2, 4, 'CONFIRMED');");
+            try {
+                stmt.executeUpdate("MERGE INTO registrations (user_id, event_id, status) KEY(user_id, event_id) VALUES (2, 1, 'CONFIRMED'), (2, 3, 'CONFIRMED'), (2, 4, 'CONFIRMED');");
+            } catch (Exception ignored) {}
             // Seed sample saved events
-            stmt.executeUpdate("MERGE INTO saved_events (id, user_id, event_id) KEY(id) VALUES (1, 2, 2);");
+            try {
+                stmt.executeUpdate("MERGE INTO saved_events (user_id, event_id) KEY(user_id, event_id) VALUES (2, 2);");
+            } catch (Exception ignored) {}
 
             // Seed Authentic Club Social Profiles and Official Links
             try {
