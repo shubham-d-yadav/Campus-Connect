@@ -47,6 +47,9 @@
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="<%= request.getContextPath() %>/admin/club-links" class="btn btn-outline" style="border-color:#38bdf8; background:#f0f9ff; color:#0369a1; font-weight:700;">
+                🌐 Club Social Handles
+            </a>
             <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline" style="border-color:#cbd5e1; background:#fff; font-weight:600;">
                 📥 Export CSV
             </a>
@@ -107,6 +110,28 @@
                 <div class="metric-number"><%= (stats != null && stats.get("activeEvents") != null) ? stats.get("activeEvents") : 0 %></div>
             </div>
         </div>
+    </div>
+
+    <!-- Club Social Handles Management Quick Card -->
+    <div class="card" style="margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border-left: 4px solid var(--primary); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:1.25rem;">🌐</span>
+                <h4 style="margin:0; font-size:1.05rem; font-weight:700; color:var(--ltce-navy);">
+                    Official Club Web &amp; Social Handles
+                </h4>
+            </div>
+            <p style="margin:4px 0 0; font-size:0.85rem; color:#64748b;">
+                <% if (adminUser.isAdmin()) { %>
+                    Manage verified websites, Instagram profiles, LinkedIn, and Twitter/X channels across all 12 LTCE campus clubs.
+                <% } else { %>
+                    Manage verified portal link, Instagram, LinkedIn, and social media handles for <strong><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></strong>.
+                <% } %>
+            </p>
+        </div>
+        <a href="<%= request.getContextPath() %>/admin/club-links<%= adminUser.isClubPresident() ? ("?club=" + java.net.URLEncoder.encode(adminUser.getClubName(), "UTF-8")) : "" %>" class="btn btn-outline btn-sm" style="background:#fff; font-weight:700; border-color:var(--primary); color:var(--primary);">
+            ✎ Edit Official Handles &rarr;
+        </a>
     </div>
 
     <!-- Event Management Table -->

@@ -235,6 +235,21 @@ public class DBConnection {
                     + "CONSTRAINT uq_saved_user_event UNIQUE (user_id, event_id)"
                     + ");");
 
+            // Club Profiles table (Official web portals & social media handles)
+            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS club_profiles ("
+                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
+                    + "club_name VARCHAR(100) NOT NULL UNIQUE,"
+                    + "display_name VARCHAR(150),"
+                    + "website_url VARCHAR(300),"
+                    + "instagram_url VARCHAR(300),"
+                    + "linkedin_url VARCHAR(300),"
+                    + "twitter_url VARCHAR(300),"
+                    + "github_url VARCHAR(300),"
+                    + "discord_url VARCHAR(300),"
+                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
+                    + "updated_by INT DEFAULT 1"
+                    + ");");
+
             // Production Scalability: Performance Composite Indexes
             createIndexSafe(stmt, "events", "idx_events_status_date", "status, event_date");
             createIndexSafe(stmt, "events", "idx_events_status_cat", "status, category");
@@ -244,6 +259,7 @@ public class DBConnection {
             createIndexSafe(stmt, "registrations", "idx_reg_event_status", "event_id, status");
             createIndexSafe(stmt, "registrations", "idx_reg_user_status", "user_id, status");
             createIndexSafe(stmt, "saved_events", "idx_saved_user_date", "user_id, saved_at");
+            createIndexSafe(stmt, "club_profiles", "idx_club_profiles_name", "club_name");
 
             // Seed / Update standard demo accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters
             stmt.executeUpdate("MERGE INTO users (id, name, email, password, role, department, academic_year, club_name) KEY(id) VALUES "
@@ -320,9 +336,33 @@ public class DBConnection {
             } catch (Exception ignored) {}
 
             // Seed sample registrations
-            stmt.executeUpdate("MERGE INTO registrations (id, user_id, event_id, status) KEY(id) VALUES (1, 2, 1, 'CONFIRMED'), (2, 2, 3, 'CONFIRMED'), (3, 2, 4, 'CONFIRMED');");
+            try {
+                stmt.executeUpdate("MERGE INTO registrations (id, user_id, event_id, status) KEY(id) VALUES (1, 2, 1, 'CONFIRMED'), (2, 2, 3, 'CONFIRMED'), (3, 2, 4, 'CONFIRMED');");
+            } catch (Exception ignored) {}
+
             // Seed sample saved events
-            stmt.executeUpdate("MERGE INTO saved_events (id, user_id, event_id) KEY(id) VALUES (1, 2, 2);");
+            try {
+                stmt.executeUpdate("MERGE INTO saved_events (id, user_id, event_id) KEY(id) VALUES (1, 2, 2);");
+            } catch (Exception ignored) {}
+
+            // Seed Authentic Club Social Profiles and Official Links
+            try {
+                stmt.executeUpdate("MERGE INTO club_profiles (id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_by) KEY(club_name) VALUES "
+                        + "(1, 'CSI', 'CSI LTCE Chapter', 'https://csi-aiml-ltce.ai.studio/', 'https://www.instagram.com/csiaiml.ltce', 'https://www.linkedin.com/company/csi-ltce/', NULL, NULL, NULL, 1), "
+                        + "(2, 'AIMSA', 'AIMSA (CSE AI & ML)', NULL, 'https://www.instagram.com/aimsa_ltce', 'https://www.linkedin.com/company/ltce-aimsa/', NULL, NULL, NULL, 1), "
+                        + "(3, 'DSSA', 'DSSA (CSE Data Science)', NULL, 'https://www.instagram.com/dssa.ltce', 'https://www.linkedin.com/company/data-science-student-s-association-dssa-ltce/', NULL, NULL, NULL, 1), "
+                        + "(4, 'Technical Vidya', 'Technical Vidya', NULL, 'https://www.instagram.com/technicalvidya_ltce/', 'https://www.linkedin.com/company/technicalvidya/', NULL, NULL, NULL, 1), "
+                        + "(5, 'The English Club', 'The English Club', NULL, 'https://www.instagram.com/tec.ltcoe', 'https://www.linkedin.com/company/the-english-club-ltce/', NULL, NULL, NULL, 1), "
+                        + "(6, 'GDG on Campus LTCE', 'GDG on Campus LTCE', NULL, 'https://www.instagram.com/gdg_ltce', 'https://www.linkedin.com/company/gdg-ltcoe/', 'https://x.com/GDG_LTCoE', NULL, NULL, 1), "
+                        + "(7, 'GFG Chapter', 'GFG Student Chapter', NULL, 'https://www.instagram.com/geeksforgeeks_ltcoe', 'https://www.linkedin.com/company/geeksforgeeks-student-chapter-ltce/', NULL, NULL, NULL, 1), "
+                        + "(8, 'CESA', 'CESA (Computer Engineering)', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(9, 'AWS SBG LTCE', 'AWS SBG LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(10, 'E-CELL', 'E-CELL LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(11, 'IIC', 'IIC LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
+                        + "(12, 'T&P Cell', 'Training & Placement Cell', NULL, NULL, NULL, NULL, NULL, NULL, 1);");
+            } catch (Exception e) {
+                System.err.println("[CampusConnect] Error seeding club_profiles: " + e.getMessage());
+            }
 
             System.out.println("[CampusConnect] Seed data successfully verified.");
         } catch (SQLException e) {
