@@ -150,7 +150,7 @@
         <!-- 6. CSI LTCE Chapter -->
         <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #1e40af; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
-                <img src="<%= cp %>/images/clubs/csi.png?v=3.0" alt="CSI" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #1e40af; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                <img src="<%= cp %>/images/clubs/csi.png?v=4.0" alt="CSI" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #1e40af; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
                 <div>
                     <span class="role-tag" style="background:#eff6ff; color:#1e40af; font-size:0.65rem;">Open For All Branches</span>
                     <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">CSI LTCE</h3>
@@ -172,7 +172,7 @@
         <!-- 7. AWS SBG LTCE (AWS Student Builder Group) -->
         <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #0284c7; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
-                <img src="<%= cp %>/images/clubs/aws_sbg.png?v=3.0" alt="AWS SBG LTCE" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #0284c7; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                <img src="<%= cp %>/images/clubs/aws_sbg.png?v=4.0" alt="AWS SBG LTCE" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #0284c7; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
                 <div>
                     <span class="role-tag" style="background:#f0f9ff; color:#0369a1; font-size:0.65rem;">AWS Cloud Club</span>
                     <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">AWS SBG LTCE</h3>

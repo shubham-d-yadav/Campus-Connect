@@ -233,11 +233,11 @@
                             <span>GFG</span>
                         </a>
                         <a href="<%= cp %>/dashboard?search=CSI" class="hero-quick-chip">
-                            <img src="<%= cp %>/images/clubs/csi.png?v=3.0" alt="CSI">
+                            <img src="<%= cp %>/images/clubs/csi.png?v=4.0" alt="CSI">
                             <span>CSI</span>
                         </a>
                         <a href="<%= cp %>/dashboard?search=AWS" class="hero-quick-chip">
-                            <img src="<%= cp %>/images/clubs/aws_sbg.png?v=3.0" alt="AWS SBG">
+                            <img src="<%= cp %>/images/clubs/aws_sbg.png?v=4.0" alt="AWS SBG">
                             <span>AWS SBG</span>
                         </a>
                         <a href="<%= cp %>/dashboard?search=E-CELL" class="hero-quick-chip">
@@ -321,7 +321,7 @@
 
             <!-- 6. CSI -->
             <a href="<%= cp %>/dashboard?search=CSI" class="club-reel-card">
-                <img src="<%= cp %>/images/clubs/csi.png?v=3.0" alt="CSI" class="club-reel-img">
+                <img src="<%= cp %>/images/clubs/csi.png?v=4.0" alt="CSI" class="club-reel-img">
                 <div class="club-reel-info">
                     <span class="club-reel-name">CSI LTCE</span>
                     <span class="club-reel-tag open">Open For All</span>
@@ -331,7 +331,7 @@
 
             <!-- 7. AWS SBG -->
             <a href="<%= cp %>/dashboard?search=AWS" class="club-reel-card">
-                <img src="<%= cp %>/images/clubs/aws_sbg.png?v=3.0" alt="AWS SBG" class="club-reel-img">
+                <img src="<%= cp %>/images/clubs/aws_sbg.png?v=4.0" alt="AWS SBG" class="club-reel-img">
                 <div class="club-reel-info">
                     <span class="club-reel-name">AWS SBG LTCE</span>
                     <span class="club-reel-tag open">AWS Cloud Club</span>

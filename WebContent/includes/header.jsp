@@ -20,6 +20,12 @@
     <meta name="apple-mobile-web-app-title" content="CampusConnect">
     <meta name="format-detection" content="telephone=no">
     <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- Prevent stale caching on page refresh -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+
     <title><%= (request.getAttribute("pageTitle") != null) ? request.getAttribute("pageTitle") + " | " : "" %>CampusConnect &bull; Lokmanya Tilak College of Engineering</title>
     
     <!-- Favicon using Official CampusConnect Emblem -->
@@ -32,8 +38,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
-    <!-- Primary Stylesheet with dynamic version to ensure instant browser refresh -->
-    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=7.0">
+    <!-- Primary Stylesheet with bumped version to ensure instant browser refresh -->
+    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=8.0">
     
     <script>
         var contextPath = "<%= cp %>";

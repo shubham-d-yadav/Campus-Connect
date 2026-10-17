@@ -21,12 +21,17 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host "[OK] Compilation successful." -ForegroundColor Green
 
-Write-Host "[2/3] Deploying to Tomcat Webapps..." -ForegroundColor Yellow
+Write-Host "[2/3] Deploying to Tomcat Webapps & Purging Work Cache..." -ForegroundColor Yellow
 if (-not (Test-Path "tomcat\webapps\CampusConnect")) {
     New-Item -ItemType Directory -Force -Path "tomcat\webapps\CampusConnect" | Out-Null
 }
 
 Copy-Item -Path "WebContent\*" -Destination "tomcat\webapps\CampusConnect\" -Recurse -Force
+
+# Purge Tomcat Jasper work cache so all JSPs are recompiled fresh on page reload
+if (Test-Path "tomcat\work\Catalina\localhost\CampusConnect") {
+    Remove-Item -Path "tomcat\work\Catalina\localhost\CampusConnect" -Recurse -Force | Out-Null
+}
 
 Write-Host "[3/3] Setting up Root redirect..." -ForegroundColor Yellow
 if (-not (Test-Path "tomcat\webapps\ROOT")) {

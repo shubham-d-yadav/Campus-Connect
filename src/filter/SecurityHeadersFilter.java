@@ -50,9 +50,9 @@ public class SecurityHeadersFilter implements Filter {
             // Content Security Policy (CSP): Restricts origins for scripts, styles, fonts, frames, and forms
             res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-ancestors 'self'; form-action 'self';");
 
-            // Shared computer / Lab browser defense: Prevent disk caching of authenticated & sensitive routes
+            // Prevent stale browser caching on dynamic HTML/JSP routes so page refresh immediately pulls fresh content
             String uri = req.getRequestURI();
-            if (uri != null && (uri.contains("/admin") || uri.contains("/login") || uri.contains("/register") || uri.contains("/my-registrations") || uri.contains("/saved-events"))) {
+            if (uri != null && !uri.contains("/images/") && !uri.contains("/fonts/") && !uri.endsWith(".png") && !uri.endsWith(".jpg") && !uri.endsWith(".svg")) {
                 res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
                 res.setHeader("Pragma", "no-cache");
                 res.setDateHeader("Expires", 0);
