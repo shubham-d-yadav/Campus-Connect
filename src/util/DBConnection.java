@@ -263,7 +263,8 @@ public class DBConnection {
                     + "(14, 'Ved Ringne (AIMSA Co-Lead)', 'aimsa.colead@campusconnect.com', '" + SecurityUtil.hashPassword("aimsa123") + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA'), "
                     + "(15, 'Shivam Ray (CESA Co-Lead)', 'cesa.colead@campusconnect.com', '" + SecurityUtil.hashPassword("cesa123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA'), "
                     + "(16, 'Sujal Chand (CSI Co-Lead)', 'csi.colead@campusconnect.com', '" + SecurityUtil.hashPassword("csi123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI'), "
-                    + "(17, 'Anushka Jadhav (TechVidya Co-Lead)', 'techvidya.colead@campusconnect.com', '" + SecurityUtil.hashPassword("techvidya123") + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya');");
+                    + "(17, 'Anushka Jadhav (TechVidya Co-Lead)', 'techvidya.colead@campusconnect.com', '" + SecurityUtil.hashPassword("techvidya123") + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya'), "
+                    + "(18, 'AWS Student Community (AWS SBG Lead)', 'aws.president@campusconnect.com', '" + SecurityUtil.hashPassword("aws123") + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'AWS SBG LTCE');");
 
             // Seed Authentic, Official College Events (Sequentially Arranged by Date, Hyphens only, No AI em-dashes)
             stmt.executeUpdate("MERGE INTO events (id, title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) KEY(id) VALUES "

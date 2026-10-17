@@ -109,7 +109,7 @@
             <div id="demoChapterDrawer" class="demo-chapter-drawer" style="display: none;">
                 <div class="demo-drawer-header">
                     <span class="demo-drawer-title">Select Club Chapter to Test</span>
-                    <span class="demo-drawer-counter">11 Chapters</span>
+                    <span class="demo-drawer-counter">12 Chapters</span>
                 </div>
 
                 <div class="demo-chapter-list">
@@ -310,6 +310,22 @@
                         <div class="demo-chapter-body">
                             <div class="demo-chapter-name">T&amp;P Cell (Placement Wing)</div>
                             <div class="demo-chapter-sub">Hemant More (Lead) &bull; Career &amp; Placements</div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+
+                    <!-- Chapter 12: AWS SBG LTCE -->
+                    <button type="button" id="chapterCard-aws" class="demo-chapter-card" onclick="selectClub('aws', 'AWS SBG LTCE', 'AWS Student Community Lead', 'aws.president@campusconnect.com', 'aws123')">
+                        <div class="demo-chapter-icon-badge aws">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                            </svg>
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">AWS SBG LTCE</div>
+                            <div class="demo-chapter-sub">Student Community Lead &bull; Cloud &amp; DevOps</div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>

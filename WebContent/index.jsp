@@ -232,6 +232,14 @@
                             <img src="<%= cp %>/images/clubs/gfg.png?v=3.0" alt="GFG">
                             <span>GFG</span>
                         </a>
+                        <a href="<%= cp %>/dashboard?search=CSI" class="hero-quick-chip">
+                            <img src="<%= cp %>/images/clubs/csi.png?v=3.0" alt="CSI">
+                            <span>CSI</span>
+                        </a>
+                        <a href="<%= cp %>/dashboard?search=AWS" class="hero-quick-chip">
+                            <img src="<%= cp %>/images/clubs/aws_sbg.png?v=3.0" alt="AWS SBG">
+                            <span>AWS SBG</span>
+                        </a>
                         <a href="<%= cp %>/dashboard?search=E-CELL" class="hero-quick-chip">
                             <img src="<%= cp %>/images/clubs/ecell.png" alt="E-CELL">
                             <span>E-CELL</span>
@@ -311,7 +319,27 @@
                 </div>
             </a>
 
-            <!-- 6. E-CELL -->
+            <!-- 6. CSI -->
+            <a href="<%= cp %>/dashboard?search=CSI" class="club-reel-card">
+                <img src="<%= cp %>/images/clubs/csi.png?v=3.0" alt="CSI" class="club-reel-img">
+                <div class="club-reel-info">
+                    <span class="club-reel-name">CSI LTCE</span>
+                    <span class="club-reel-tag open">Open For All</span>
+                    <span class="club-reel-desc">Research &amp; Symposia</span>
+                </div>
+            </a>
+
+            <!-- 7. AWS SBG -->
+            <a href="<%= cp %>/dashboard?search=AWS" class="club-reel-card">
+                <img src="<%= cp %>/images/clubs/aws_sbg.png?v=3.0" alt="AWS SBG" class="club-reel-img">
+                <div class="club-reel-info">
+                    <span class="club-reel-name">AWS SBG LTCE</span>
+                    <span class="club-reel-tag open">AWS Cloud Club</span>
+                    <span class="club-reel-desc">Cloud &amp; DevOps</span>
+                </div>
+            </a>
+
+            <!-- 8. E-CELL -->
             <a href="<%= cp %>/dashboard?search=E-CELL" class="club-reel-card">
                 <img src="<%= cp %>/images/clubs/ecell.png" alt="E-CELL" class="club-reel-img">
                 <div class="club-reel-info">
@@ -589,6 +617,8 @@
         { name: "DSSA - Data Science Association", query: "Data Science" },
         { name: "GDG On Campus LTCE", query: "GDG" },
         { name: "GFG Student Chapter", query: "GFG" },
+        { name: "CSI - Computer Society of India", query: "CSI" },
+        { name: "AWS SBG - Cloud & DevOps", query: "AWS" },
         { name: "E-CELL Entrepreneurship Club", query: "E-CELL" },
         { name: "Technical Vidya Club", query: "Technical Vidya" },
         { name: "English Literary Club", query: "English Club" }

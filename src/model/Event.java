@@ -276,7 +276,8 @@ public class Event {
         if (org.contains("GFG") || org.contains("GEEKS")) return "gfg.png";
         if (org.contains("IIC") || org.contains("INNOVATION")) return "iic.png";
         if (org.contains("DSS") || org.contains("DATA SCIENCE")) return "dssa.png";
-        if (org.contains("CSI")) return "csi.svg";
+        if (org.contains("AWS") || org.contains("SBG")) return "aws_sbg.png";
+        if (org.contains("CSI")) return "csi.png";
         if (org.contains("IEEE")) return "ieee.svg";
         if (org.contains("ROTARACT")) return "rotaract.svg";
         if (org.contains("PLACEMENT") || org.contains("T&P") || org.contains("TPO")) return "tnp.png";

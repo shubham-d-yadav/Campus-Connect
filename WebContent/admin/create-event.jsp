@@ -62,6 +62,8 @@
                                 <option value="CESA">CESA (Computer Engineering)</option>
                                 <option value="DSSA">DSSA (CSE Data Science)</option>
                                 <option value="GFG Chapter">GFG Student Chapter</option>
+                                <option value="CSI">CSI (Computer Society of India)</option>
+                                <option value="AWS SBG LTCE">AWS SBG LTCE (AWS Student Builder Group)</option>
                                 <option value="E-CELL">E-CELL LTCE (Entrepreneurship Cell)</option>
                                 <option value="Technical Vidya">Technical Vidya (Robotics &amp; Hardware)</option>
                                 <option value="The English Club">The English Club (Literary &amp; Debate)</option>
