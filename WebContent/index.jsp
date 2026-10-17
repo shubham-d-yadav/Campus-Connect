@@ -229,7 +229,7 @@
                             <span>GDG</span>
                         </a>
                         <a href="<%= cp %>/dashboard?search=Technical+Vidya" class="hero-quick-chip">
-                            <img src="<%= cp %>/images/clubs/technical_vidya.png?v=4.0" alt="Tech Vidya">
+                            <img src="<%= cp %>/images/clubs/technical_vidya.png?v=5.0" alt="Tech Vidya">
                             <span>Tech Vidya</span>
                         </a>
                         <a href="<%= cp %>/dashboard?search=CSI" class="hero-quick-chip">
@@ -311,7 +311,7 @@
 
             <!-- 5. Technical Vidya -->
             <a href="<%= cp %>/dashboard?search=Technical+Vidya" class="club-reel-card">
-                <img src="<%= cp %>/images/clubs/technical_vidya.png?v=4.0" alt="Technical Vidya" class="club-reel-img">
+                <img src="<%= cp %>/images/clubs/technical_vidya.png?v=5.0" alt="Technical Vidya" class="club-reel-img">
                 <div class="club-reel-info">
                     <span class="club-reel-name">Technical Vidya</span>
                     <span class="club-reel-tag open">Open For All</span>

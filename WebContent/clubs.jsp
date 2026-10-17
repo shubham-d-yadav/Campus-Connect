@@ -128,7 +128,7 @@
         <!-- 5. Technical Vidya -->
         <div class="card club-card" data-category="startup" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #475569; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
-                <img src="<%= cp %>/images/clubs/technical_vidya.png?v=4.0" alt="Technical Vidya" style="width: 54px; height: 54px; border-radius: 50%; object-fit: contain; border: 2px solid #475569; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                <img src="<%= cp %>/images/clubs/technical_vidya.png?v=5.0" alt="Technical Vidya" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #475569; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
                 <div>
                     <span class="role-tag" style="background:#f1f5f9; color:#334155; font-size:0.65rem;">Open For All Branches</span>
                     <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">Technical Vidya</h3>
