@@ -15,10 +15,10 @@ public class ClubQuotaManager {
     private static final Map<String, Integer> CLUB_QUOTAS = new HashMap<>();
 
     static {
-        // Dual-lead chapters (Lead + Co-Lead = 2)
+        // Multi-lead chapters (CESA=2, AIMSA=2, GDG=3 Organizers, etc.)
         CLUB_QUOTAS.put("cesa", 2);
         CLUB_QUOTAS.put("aimsa", 2);
-        CLUB_QUOTAS.put("gdg", 2);
+        CLUB_QUOTAS.put("gdg", 3);
         CLUB_QUOTAS.put("csiaiml", 2);
         CLUB_QUOTAS.put("csicesa", 2);
         CLUB_QUOTAS.put("csi", 2);

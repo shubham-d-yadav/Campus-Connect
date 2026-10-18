@@ -253,6 +253,10 @@ public class Event {
         }
     }
 
+    public String getFormattedEventDate() {
+        return getFormattedDate();
+    }
+
     public String getFormattedDeadline() {
         if (registrationDeadline == null) return "TBA";
         try {
@@ -276,7 +280,7 @@ public class Event {
         if (org.contains("GFG") || org.contains("GEEKS")) return "gfg.png";
         if (org.contains("IIC") || org.contains("INNOVATION")) return "iic.png";
         if (org.contains("DSS") || org.contains("DATA SCIENCE")) return "dssa.png";
-        if (org.contains("CSI")) return "csi.svg";
+        if (org.contains("CSI")) return "csi.png";
         if (org.contains("IEEE")) return "ieee.svg";
         if (org.contains("ROTARACT")) return "rotaract.svg";
         if (org.contains("PLACEMENT") || org.contains("T&P") || org.contains("TPO")) return "tnp.png";

@@ -43,6 +43,21 @@
             </div>
         </div>
 
+        <!-- Developer & Evaluation Mode Quick-Access Banner -->
+        <div style="background: #eff6ff; border: 1px dashed #93c5fd; border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-bottom: 1.5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.8rem; color:#1e40af;">
+                <strong>Evaluation / Testing Mode:</strong> Check out the live President Dashboard directly without filling this form.
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="autoFillDemoCredentials()" style="font-size:0.75rem; padding:4px 10px;">
+                    ⚡ Auto-Fill Sample Data
+                </button>
+                <a href="<%= request.getContextPath() %>/president/claim-profile?preview=true" class="btn btn-primary btn-sm" style="font-size:0.75rem; padding:4px 12px; text-decoration:none;">
+                    Preview Dashboard Directly &rarr;
+                </a>
+            </div>
+        </div>
+
         <form action="<%= request.getContextPath() %>/president/claim-profile" method="POST">
             <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
 
@@ -91,5 +106,18 @@
 
     </div>
 </div>
+
+<script>
+function autoFillDemoCredentials() {
+    var phoneInput = document.getElementById('presPhone');
+    var prnInput = document.getElementById('presPrn');
+    var pwdInput = document.getElementById('presPassword');
+    var confirmInput = document.getElementById('presConfirmPassword');
+    if (phoneInput && !phoneInput.value) phoneInput.value = "9876543210";
+    if (prnInput && !prnInput.value) prnInput.value = "20230164009999";
+    if (pwdInput) pwdInput.value = "ltce@2026";
+    if (confirmInput) confirmInput.value = "ltce@2026";
+}
+</script>
 
 <jsp:include page="../includes/footer.jsp" />

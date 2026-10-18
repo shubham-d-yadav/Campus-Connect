@@ -38,6 +38,12 @@ public class PresidentProfileServlet extends HttpServlet {
             return;
         }
 
+        if ("true".equalsIgnoreCase(req.getParameter("preview"))) {
+            session.setAttribute("demoPreviewMode", true);
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?demo_preview=true");
+            return;
+        }
+
         SecurityUtil.getOrCreateCsrfToken(session);
         req.getRequestDispatcher("/president/claim-profile.jsp").forward(req, resp);
     }

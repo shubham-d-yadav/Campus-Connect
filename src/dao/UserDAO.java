@@ -14,18 +14,36 @@ import java.util.List;
  */
 public class UserDAO {
 
+    public static String resolveEmailAlias(String email) {
+        if (email == null) return "";
+        String trimmed = email.trim();
+        if ("csi.president@campusconnect.com".equalsIgnoreCase(trimmed)) {
+            return "csi.aiml.president@campusconnect.com";
+        } else if ("csi.colead@campusconnect.com".equalsIgnoreCase(trimmed)) {
+            return "csi.aiml.colead@campusconnect.com";
+        } else if ("gdg.ananya@campusconnect.com".equalsIgnoreCase(trimmed)) {
+            return "gdg.colead@campusconnect.com";
+        } else if ("gdg.adarsh@campusconnect.com".equalsIgnoreCase(trimmed) || "gdg.aadarsh@campusconnect.com".equalsIgnoreCase(trimmed)) {
+            return "gdg.organizer3@campusconnect.com";
+        } else if ("gdg.harsh@campusconnect.com".equalsIgnoreCase(trimmed)) {
+            return "gdg.president@campusconnect.com";
+        }
+        return trimmed;
+    }
+
     /**
      * Authenticates a user by email and password with PBKDF2 verification.
      */
     public User authenticate(String email, String password) {
         if (email == null || password == null) return null;
 
+        String lookupEmail = resolveEmailAlias(email);
         String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
                    + "FROM users WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, email.trim());
+            ps.setString(1, lookupEmail);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String storedHash = rs.getString("password");
@@ -140,13 +158,7 @@ public class UserDAO {
 
     public User getUserByEmail(String email) {
         if (email == null) return null;
-        String trimmed = email.trim();
-        String lookupEmail = trimmed;
-        if ("csi.president@campusconnect.com".equalsIgnoreCase(trimmed)) {
-            lookupEmail = "csi.aiml.president@campusconnect.com";
-        } else if ("csi.colead@campusconnect.com".equalsIgnoreCase(trimmed)) {
-            lookupEmail = "csi.aiml.colead@campusconnect.com";
-        }
+        String lookupEmail = resolveEmailAlias(email);
         String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
                    + "FROM users WHERE LOWER(email) = LOWER(?)";
         try (Connection conn = DBConnection.getConnection();
