@@ -146,9 +146,14 @@
 
             <!-- SECTION 3: WHATSAPP BROADCAST CIRCULAR DESCRIPTION -->
             <div style="margin-bottom: 1.75rem;">
-                <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-                    <span>💬</span> WhatsApp Broadcast Circular / Full Details *
-                </h3>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.5rem;">
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin: 0; display: flex; align-items: center; gap: 8px;">
+                        <span>💬</span> WhatsApp Broadcast Circular / Full Details *
+                    </h3>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="insertStandardTemplate()" style="font-size:0.775rem; font-weight:700; color:var(--primary); border-color:#cbd5e1; background:#f8fafc; padding:3px 10px;">
+                        ✨ Insert Standard LTCE Format
+                    </button>
+                </div>
                 <textarea id="fullDescription" name="description" class="form-control" rows="8" required><%= util.SecurityUtil.escapeHtml(event.getDescription()) %></textarea>
             </div>
 
@@ -306,6 +311,34 @@ function handlePosterSelect(input) {
         };
         reader.readAsDataURL(input.files[0]);
     }
+}
+
+function insertStandardTemplate() {
+    var title = (document.getElementById('eventTitle').value || '').trim() || 'CAMPUS EVENT TITLE';
+    var date = (document.getElementById('eventDate').value || '').trim() || 'DD/MM/YYYY';
+    var time = (document.getElementById('startTime').value || '').trim() || '2:00 PM - 5:00 PM';
+    var venue = (document.getElementById('eventVenue').value || '').trim() || 'QUADRANGLE / Seminar Hall, LTCE';
+    var orgSelect = document.getElementById('organizerName');
+    var org = orgSelect ? (orgSelect.value || 'Student Council') : 'Student Council';
+
+    var template = '✨ ' + title.toUpperCase() + ' ✨\n\n' +
+        'Get ready! ' + org + ' cordially invites all students to participate in an exciting and informative session! 🚀🔥\n\n' +
+        '📅 Date: ' + date + '\n' +
+        '⏰ Time: ' + time + '\n' +
+        '📍 Venue: ' + venue + '\n\n' +
+        '🎯 Activities & Key Highlights:\n' +
+        '• Hands-on technical sessions & practical demonstrations\n' +
+        '• Industry insights and domain mentorship\n' +
+        '• Interactive Q&A and networking opportunities\n\n' +
+        '👥 Faculty Leadership & Mentors:\n' +
+        '• Faculty Incharge / Departmental Mentor\n' +
+        '• Student Coordinators & Council Team\n\n' +
+        '🏆 Perks & Recognition:\n' +
+        '• Official College Attendance (Duty Leave) provided\n' +
+        '• Participation Certificates & goodies for attendees\n\n' +
+        'See you all at the event! Let\'s make this session memorable! ✨';
+
+    document.getElementById('fullDescription').value = template;
 }
 </script>
 

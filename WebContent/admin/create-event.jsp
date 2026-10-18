@@ -148,18 +148,20 @@
 
             <!-- SECTION 3: WHATSAPP BROADCAST CIRCULAR DESCRIPTION -->
             <div style="margin-bottom: 1.75rem;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:0.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.5rem;">
                     <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin: 0; display: flex; align-items: center; gap: 8px;">
                         <span>💬</span> WhatsApp Broadcast Circular / Full Details *
                     </h3>
-                    <span style="font-size:0.775rem; color:var(--ltce-blue-light); font-weight:600;">Direct Copy-Paste</span>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="insertStandardTemplate()" style="font-size:0.775rem; font-weight:700; color:var(--primary); border-color:#cbd5e1; background:#f8fafc; padding:3px 10px;">
+                        ✨ Insert Standard LTCE Format
+                    </button>
                 </div>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
                     Paste the entire WhatsApp message sent across college &amp; batch groups. Any links (Google Forms, Devfolio, Unstop) will automatically turn into clickable student buttons!
                 </p>
 
-                <textarea id="fullDescription" name="description" class="form-control" rows="8" 
-                          placeholder="Paste WhatsApp message here...&#10;&#10;Example:&#10;✨ NAVRATRI CARNIVAL 2026 ✨&#10;The Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️&#10;&#10;📅 Date: 13th October 2026&#10;⏰ Time: 3:00 PM onwards&#10;📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus&#10;&#10;Official Registration Form: https://forms.gle/..." required></textarea>
+                <textarea id="fullDescription" name="description" class="form-control" rows="9" 
+                          placeholder="Paste WhatsApp message here or click 'Insert Standard LTCE Format' above...&#10;&#10;Example:&#10;✨ NAVRATRI CARNIVAL 2026 ✨&#10;The Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️&#10;&#10;📅 Date: 29th October 2026&#10;⏰ Time: 3:00 PM onwards&#10;📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus&#10;&#10;Official Registration Form: https://forms.gle/..." required></textarea>
             </div>
 
             <!-- SECTION 4: STUDENT VALUE & ATTENDANCE POLICY -->
@@ -318,6 +320,34 @@ function handlePosterSelect(input) {
         };
         reader.readAsDataURL(input.files[0]);
     }
+}
+
+function insertStandardTemplate() {
+    var title = (document.getElementById('eventTitle').value || '').trim() || 'CAMPUS EVENT TITLE';
+    var date = (document.getElementById('eventDate').value || '').trim() || 'DD/MM/YYYY';
+    var time = (document.getElementById('startTime').value || '').trim() || '2:00 PM - 5:00 PM';
+    var venue = (document.getElementById('eventVenue').value || '').trim() || 'QUADRANGLE / Seminar Hall, LTCE';
+    var orgSelect = document.getElementById('organizerName');
+    var org = orgSelect ? (orgSelect.value || 'Student Council') : 'Student Council';
+
+    var template = '✨ ' + title.toUpperCase() + ' ✨\n\n' +
+        'Get ready! ' + org + ' cordially invites all students to participate in an exciting and informative session! 🚀🔥\n\n' +
+        '📅 Date: ' + date + '\n' +
+        '⏰ Time: ' + time + '\n' +
+        '📍 Venue: ' + venue + '\n\n' +
+        '🎯 Activities & Key Highlights:\n' +
+        '• Hands-on technical sessions & practical demonstrations\n' +
+        '• Industry insights and domain mentorship\n' +
+        '• Interactive Q&A and networking opportunities\n\n' +
+        '👥 Faculty Leadership & Mentors:\n' +
+        '• Faculty Incharge / Departmental Mentor\n' +
+        '• Student Coordinators & Council Team\n\n' +
+        '🏆 Perks & Recognition:\n' +
+        '• Official College Attendance (Duty Leave) provided\n' +
+        '• Participation Certificates & goodies for attendees\n\n' +
+        'See you all at the event! Let\'s make this session memorable! ✨';
+
+    document.getElementById('fullDescription').value = template;
 }
 </script>
 

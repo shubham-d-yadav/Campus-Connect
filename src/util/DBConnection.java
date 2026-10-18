@@ -401,13 +401,10 @@ public class DBConnection {
                 stmt.executeUpdate("UPDATE events SET external_form_url = 'https://forms.gle/iiM9pCySvKBxKePV7' WHERE id = 6");
             } catch (Exception ignored) {}
 
-            // Seed sample registrations
+            // Clean up any legacy dummy sample registrations and saved events
             try {
-                stmt.executeUpdate("MERGE INTO registrations (user_id, event_id, status) KEY(user_id, event_id) VALUES (2, 1, 'CONFIRMED'), (2, 3, 'CONFIRMED'), (2, 4, 'CONFIRMED');");
-            } catch (Exception ignored) {}
-            // Seed sample saved events
-            try {
-                stmt.executeUpdate("MERGE INTO saved_events (user_id, event_id) KEY(user_id, event_id) VALUES (2, 2);");
+                stmt.executeUpdate("DELETE FROM registrations WHERE user_id = 2;");
+                stmt.executeUpdate("DELETE FROM saved_events WHERE user_id = 2;");
             } catch (Exception ignored) {}
 
             // Seed Authentic Club Social Profiles and Official Links

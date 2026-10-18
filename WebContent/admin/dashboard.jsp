@@ -74,8 +74,8 @@
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-            <% if (adminUser.isClubPresident() || adminUser.isAdmin()) { %>
-                <button type="button" class="btn btn-outline" onclick="openClubLinksModal('<%= adminUser.isAdmin() ? "GDG on Campus LTCE" : util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>', '<%= adminUser.isAdmin() ? "GDG on Campus LTCE" : util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>')" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; border-color:<%= themeColor %>; color:<%= themeColor %>; background:#fff;" title="Edit Official Handles & Links">
+            <% if (adminUser.isClubPresident()) { %>
+                <button type="button" class="btn btn-outline" onclick="openClubLinksModal('<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>', '<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>')" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; border-color:<%= themeColor %>; color:<%= themeColor %>; background:#fff;" title="Edit Official Handles & Links">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                     <span>Edit Club Handles</span>
                 </button>
@@ -731,6 +731,9 @@
                             </td>
                             <td style="text-align:right;">
                                 <div style="display:inline-flex; gap:6px;">
+                                    <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" target="_blank" class="btn btn-outline btn-xs" style="padding: 4px 8px; border-color:#86efac; color:#15803d; background:#f0fdf4; font-weight:700;" title="View & Broadcast via WhatsApp">
+                                        📢 WhatsApp
+                                    </a>
                                     <a href="<%= request.getContextPath() %>/admin/edit-event?id=<%= e.getId() %>" class="btn btn-outline btn-xs" style="padding: 4px 8px;" title="Edit">
                                         &#9998; Edit
                                     </a>
@@ -904,111 +907,6 @@
         </div>
     <% } %>
 
-    <!-- ========================================================================================= -->
-    <!-- SECONDARY DOWN-SIDE SECTION: OFFICIAL CLUB HANDLES & PUBLIC DIRECTORY PRESENCE -->
-    <!-- ========================================================================================= -->
-    <% if (adminUser.isClubPresident() || adminUser.isAdmin()) { 
-        String targetClubName = adminUser.isAdmin() ? "GDG on Campus LTCE" : adminUser.getClubName();
-        ClubProfile displayProfile = clubProfile;
-    %>
-        <div class="card" style="position:relative; overflow:hidden; margin-top: 2.5rem; margin-bottom: 2rem; border-radius:12px; padding: 1.25rem 1.5rem; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.03); border: 1px solid #e2e8f0;">
-            <!-- Brand Theme Gradient Stripe -->
-            <div style="position: absolute; top:0; left:0; right:0; height: 4px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= targetClubName %>" style="width:38px; height:38px; border-radius:50%; object-fit:contain; border:2px solid <%= themeColor %>; background:#fff; padding:2px; box-shadow:0 2px 6px rgba(0,0,0,0.08); flex-shrink:0;">
-                    <div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--ltce-navy); margin:0;">
-                                Official Handles &amp; Public Directory Links
-                            </h3>
-                            <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; background:#f1f5f9; color:#64748b; padding:2px 8px; border-radius:4px;">Secondary Settings</span>
-                        </div>
-                        <p style="font-size:0.8rem; color:#64748b; margin:2px 0 0;">
-                            Live links visible to all students on the campus directory (<a href="<%= request.getContextPath() %>/clubs" target="_blank" style="color:<%= themeColor %>; font-weight:600; text-decoration:none;">clubs.jsp &rarr;</a>) and registration pages.
-                        </p>
-                    </div>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="openClubLinksModal('<%= util.SecurityUtil.escapeHtml(targetClubName) %>', '<%= util.SecurityUtil.escapeHtml(targetClubName) %>')" style="font-weight:700; border-color:<%= themeColor %>; color:<%= themeColor %>; background:#fff; display:inline-flex; align-items:center; gap:6px;">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                    <span>Edit Handles &amp; Links</span>
-                </button>
-            </div>
-
-            <!-- Live Social Links Badges Strip -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
-                <!-- Website -->
-                <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; display:flex; align-items:center; gap:10px;">
-                    <div style="width:32px; height:32px; border-radius:6px; background:#e0f2fe; color:#0369a1; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    </div>
-                    <div style="overflow:hidden; flex:1;">
-                        <div style="font-size:0.68rem; font-weight:700; color:#64748b; text-transform:uppercase;">Official Website</div>
-                        <% if (displayProfile != null && displayProfile.hasWebsite()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(displayProfile.getWebsiteUrl()) %>" target="_blank" rel="noopener" style="font-size:0.8rem; font-weight:600; color:#0369a1; text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<%= util.SecurityUtil.escapeHtml(displayProfile.getWebsiteUrl()) %>">
-                                <%= util.SecurityUtil.escapeHtml(displayProfile.getWebsiteUrl().replace("https://", "").replace("http://", "")) %> &rarr;
-                            </a>
-                        <% } else { %>
-                            <span style="font-size:0.775rem; color:#cbd5e1;">&mdash;</span>
-                        <% } %>
-                    </div>
-                </div>
-
-                <!-- LinkedIn -->
-                <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; display:flex; align-items:center; gap:10px;">
-                    <div style="width:32px; height:32px; border-radius:6px; background:#eff6ff; color:#0a66c2; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>
-                    </div>
-                    <div style="overflow:hidden; flex:1;">
-                        <div style="font-size:0.68rem; font-weight:700; color:#64748b; text-transform:uppercase;">LinkedIn Org</div>
-                        <% if (displayProfile != null && displayProfile.hasLinkedin()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(displayProfile.getLinkedinUrl()) %>" target="_blank" rel="noopener" style="font-size:0.8rem; font-weight:600; color:#0a66c2; text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<%= util.SecurityUtil.escapeHtml(displayProfile.getLinkedinUrl()) %>">
-                                <%= util.SecurityUtil.escapeHtml(displayProfile.getLinkedinUrl().replace("https://www.linkedin.com/company/", "").replace("https://linkedin.com/company/", "").replace("/", "")) %> &rarr;
-                            </a>
-                        <% } else { %>
-                            <span style="font-size:0.775rem; color:#cbd5e1;">&mdash;</span>
-                        <% } %>
-                    </div>
-                </div>
-
-                <!-- Instagram -->
-                <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; display:flex; align-items:center; gap:10px;">
-                    <div style="width:32px; height:32px; border-radius:6px; background:#fdf2f8; color:#db2777; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2.5" y="2.5" width="19" height="19" rx="5" ry="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
-                    </div>
-                    <div style="overflow:hidden; flex:1;">
-                        <div style="font-size:0.68rem; font-weight:700; color:#64748b; text-transform:uppercase;">Instagram</div>
-                        <% if (displayProfile != null && displayProfile.hasInstagram()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(displayProfile.getInstagramUrl()) %>" target="_blank" rel="noopener" style="font-size:0.8rem; font-weight:600; color:#db2777; text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<%= util.SecurityUtil.escapeHtml(displayProfile.getInstagramUrl()) %>">
-                                @<%= util.SecurityUtil.escapeHtml(displayProfile.getInstagramUrl().replace("https://www.instagram.com/", "").replace("https://instagram.com/", "").replace("/", "")) %> &rarr;
-                            </a>
-                        <% } else { %>
-                            <span style="font-size:0.775rem; color:#cbd5e1;">&mdash;</span>
-                        <% } %>
-                    </div>
-                </div>
-
-                <!-- Twitter / X -->
-                <div style="padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; display:flex; align-items:center; gap:10px;">
-                    <div style="width:32px; height:32px; border-radius:6px; background:#f1f5f9; color:#0f172a; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    </div>
-                    <div style="overflow:hidden; flex:1;">
-                        <div style="font-size:0.68rem; font-weight:700; color:#64748b; text-transform:uppercase;">𝕏 / Twitter</div>
-                        <% if (displayProfile != null && displayProfile.hasTwitter()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(displayProfile.getTwitterUrl()) %>" target="_blank" rel="noopener" style="font-size:0.8rem; font-weight:600; color:#0f172a; text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="<%= util.SecurityUtil.escapeHtml(displayProfile.getTwitterUrl()) %>">
-                                @<%= util.SecurityUtil.escapeHtml(displayProfile.getTwitterUrl().replace("https://x.com/", "").replace("https://twitter.com/", "").replace("/", "")) %> &rarr;
-                            </a>
-                        <% } else { %>
-                            <span style="font-size:0.775rem; color:#cbd5e1;">&mdash;</span>
-                        <% } %>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <% } %>
-
 </div>
 
 <!-- In-Dashboard Club Handles Management Modal -->
@@ -1027,8 +925,8 @@
         </div>
 
         <form id="modalClubForm" onsubmit="submitClubLinksForm(event)">
-            <input type="hidden" id="modalClubName" name="clubName" value="<%= adminUser.isAdmin() ? "GDG on Campus LTCE" : util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>">
-            <input type="hidden" id="modalDisplayName" name="displayName" value="<%= adminUser.isAdmin() ? "GDG on Campus LTCE" : util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>">
+            <input type="hidden" id="modalClubName" name="clubName" value="<%= adminUser.isClubPresident() ? util.SecurityUtil.escapeHtml(adminUser.getClubName()) : "" %>">
+            <input type="hidden" id="modalDisplayName" name="displayName" value="<%= adminUser.isClubPresident() ? util.SecurityUtil.escapeHtml(adminUser.getClubName()) : "" %>">
             <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
             <input type="hidden" name="redirectUrl" value="<%= request.getContextPath() %>/admin/dashboard">
 
@@ -1142,7 +1040,7 @@ function openClubLinksModal(clubKey, displayName) {
     document.getElementById('modalDiscordUrl').value = '';
 
     // Fetch existing details via AJAX to ensure latest DB values
-    fetch('<%= request.getContextPath() %>/admin/club-links?format=json&club=' + encodeURIComponent(clubKey || '<%= adminUser.isAdmin() ? "GDG on Campus LTCE" : adminUser.getClubName() %>'))
+    fetch('<%= request.getContextPath() %>/admin/club-links?format=json&club=' + encodeURIComponent(clubKey || '<%= adminUser.isClubPresident() ? adminUser.getClubName() : "" %>'))
         .then(res => res.json())
         .then(data => {
             if (data && data.clubName) {
