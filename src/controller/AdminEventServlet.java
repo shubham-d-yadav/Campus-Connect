@@ -72,6 +72,7 @@ public class AdminEventServlet extends HttpServlet {
             List<Event> allEvents;
             List<Registration> recentRegistrations;
 
+            dao.ClubDAO clubDAO = new dao.ClubDAO();
             if (currentUser.isAdmin()) {
                 stats = eventDAO.getDashboardStats();
                 allEvents = eventDAO.getAllEventsForAdmin();
@@ -79,12 +80,14 @@ public class AdminEventServlet extends HttpServlet {
                 req.setAttribute("pendingHandovers", handoverDAO.getPendingHandovers());
                 req.setAttribute("allHandovers", handoverDAO.getAllHandovers(20));
                 req.setAttribute("recentAuditLogs", auditDAO.getRecentLogs(20));
+                req.setAttribute("allClubProfiles", clubDAO.getAllClubProfiles());
             } else {
                 String club = currentUser.getClubName();
                 stats = eventDAO.getDashboardStatsForClub(club);
                 allEvents = eventDAO.getEventsByClub(club);
                 recentRegistrations = registrationDAO.getRecentRegistrationsByClub(club, 12);
                 req.setAttribute("clubHandovers", handoverDAO.getHandoversByClub(club));
+                req.setAttribute("clubProfile", clubDAO.getClubProfile(club));
             }
 
             req.setAttribute("stats", stats);

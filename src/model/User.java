@@ -133,4 +133,59 @@ public class User {
             return (name != null ? name : "Student");
         }
     }
+
+    public String getClubLogo() {
+        if (clubName == null) return "ltce_official_logo.png";
+        String org = clubName.toUpperCase();
+        if (org.contains("GDG")) return "gdg.png";
+        if (org.contains("AIMSA")) return "aimsa.png";
+        if (org.contains("CESA")) return "cesa.png";
+        if (org.contains("DSSA") || org.contains("DATA SCIENCE")) return "dssa.png";
+        if (org.contains("CSI")) return "csi.png";
+        if (org.contains("GFG") || org.contains("GEEKS")) return "gfg.png";
+        if (org.contains("TECHNICAL VIDYA") || org.contains("TECH VIDYA") || org.contains("VIDYA")) return "technical_vidya.png";
+        if (org.contains("AWS")) return "aws_sbg.png";
+        if (org.contains("E-CELL") || org.contains("ECELL")) return "ecell.png";
+        if (org.contains("ENGLISH")) return "english_club.png";
+        if (org.contains("IIC") || org.contains("INNOVATION")) return "iic.png";
+        if (org.contains("PLACEMENT") || org.contains("T&P") || org.contains("TPO")) return "tnp.png";
+        if (org.contains("CULTURAL")) return "cultural_club.png";
+        return "ltce_official_logo.png";
+    }
+
+    public String getClubThemeColor() {
+        if (clubName == null) return "#2563eb";
+        String org = clubName.toUpperCase();
+        if (org.contains("GDG")) return "#4285F4";
+        if (org.contains("CESA")) return "#16a34a";
+        if (org.contains("AIMSA")) return "#0284c7";
+        if (org.contains("DSSA") || org.contains("DATA SCIENCE")) return "#d97706";
+        if (org.contains("CSI")) return "#1e40af";
+        if (org.contains("GFG") || org.contains("GEEKS")) return "#2f8d46";
+        if (org.contains("TECHNICAL VIDYA") || org.contains("TECH VIDYA") || org.contains("VIDYA")) return "#475569";
+        if (org.contains("AWS")) return "#ea580c";
+        if (org.contains("E-CELL") || org.contains("ECELL")) return "#0d9488";
+        if (org.contains("ENGLISH")) return "#9333ea";
+        if (org.contains("IIC")) return "#ea580c";
+        if (org.contains("PLACEMENT") || org.contains("T&P")) return "#1e3a8a";
+        return "#2563eb";
+    }
+
+    public String getClubThemeLightBg() {
+        if (clubName == null) return "linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)";
+        String org = clubName.toUpperCase();
+        if (org.contains("GDG")) return "linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%)";
+        if (org.contains("CESA")) return "linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)";
+        if (org.contains("AIMSA")) return "linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%)";
+        if (org.contains("DSSA") || org.contains("DATA SCIENCE")) return "linear-gradient(135deg, #fffbeb 0%, #ffffff 100%)";
+        if (org.contains("CSI")) return "linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)";
+        if (org.contains("GFG") || org.contains("GEEKS")) return "linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)";
+        if (org.contains("TECHNICAL VIDYA") || org.contains("TECH VIDYA") || org.contains("VIDYA")) return "linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)";
+        if (org.contains("AWS")) return "linear-gradient(135deg, #fff7ed 0%, #ffffff 100%)";
+        if (org.contains("E-CELL") || org.contains("ECELL")) return "linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%)";
+        if (org.contains("ENGLISH")) return "linear-gradient(135deg, #faf5ff 0%, #ffffff 100%)";
+        if (org.contains("IIC")) return "linear-gradient(135deg, #fff7ed 0%, #ffffff 100%)";
+        if (org.contains("PLACEMENT") || org.contains("T&P")) return "linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)";
+        return "linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)";
+    }
 }
