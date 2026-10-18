@@ -31,37 +31,6 @@
             <div class="alert alert-success">&#10003; <strong>Success:</strong> Your password was successfully reset! Please sign in with your new password.</div>
         <% } %>
 
-        <form action="<%= request.getContextPath() %>/login" method="POST">
-            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-            <% if (redirect != null) { %>
-                <input type="hidden" name="redirect" value="<%= util.SecurityUtil.escapeHtml(redirect) %>">
-            <% } %>
-
-            <div class="form-group">
-                <label class="form-label" for="loginEmail">College Email</label>
-                <input type="email" id="loginEmail" name="email" class="form-control" placeholder="Enter your college email" required value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
-            </div>
-
-            <div class="form-group">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.35rem;">
-                    <label class="form-label" for="loginPassword" style="margin-bottom:0;">Password</label>
-                    <a href="<%= request.getContextPath() %>/forgot-password" style="font-size:0.8rem; font-weight:600; color:var(--ltce-blue);">Forgot password?</a>
-                </div>
-                <input type="password" id="loginPassword" name="password" class="form-control" placeholder="Enter your password" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.5rem; display:flex; align-items:center; justify-content:center; gap:8px;">
-                <span>Sign In to Account</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-            </button>
-        </form>
-
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
-            Don't have an account yet? <a href="<%= request.getContextPath() %>/register" style="font-weight: 600; color: var(--ltce-blue);">Sign up as a Student</a>
-        </div>
 
         <% if (ENABLE_DEMO_CREDENTIALS) { %>
         <!-- Quick 1-Click Institutional Demo Login Panel (Ideal for Evaluator / HOD Demo) -->
@@ -401,6 +370,44 @@
             </div>
         </div>
         <% } %>
+
+        <div style="display:flex; align-items:center; gap:10px; margin: 1.5rem 0 1rem; color: #94a3b8; font-size: 0.75rem; text-transform:uppercase; font-weight:700;">
+            <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+            <span>or sign in manually</span>
+            <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+        </div>
+
+        <form id="loginForm" action="<%= request.getContextPath() %>/login" method="POST">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+            <% if (redirect != null) { %>
+                <input type="hidden" name="redirect" value="<%= util.SecurityUtil.escapeHtml(redirect) %>">
+            <% } %>
+
+            <div class="form-group">
+                <label class="form-label" for="loginEmail">College Email</label>
+                <input type="email" id="loginEmail" name="email" class="form-control" placeholder="Enter your college email" required value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
+            </div>
+
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.35rem;">
+                    <label class="form-label" for="loginPassword" style="margin-bottom:0;">Password</label>
+                    <a href="<%= request.getContextPath() %>/forgot-password" style="font-size:0.8rem; font-weight:600; color:var(--ltce-blue);">Forgot password?</a>
+                </div>
+                <input type="password" id="loginPassword" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.5rem; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <span>Sign In to Account</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+            Don't have an account yet? <a href="<%= request.getContextPath() %>/register" style="font-weight: 600; color: var(--ltce-blue);">Sign up as a Student</a>
+        </div>
     </div>
 </div>
 
@@ -420,6 +427,9 @@ function toggleChapterDrawer(e) {
         if (arrow) arrow.style.transform = 'rotate(180deg)';
         if (btn) btn.classList.add('active');
         clearOtherBtnActive('btnDemoClubPres');
+        setTimeout(function() {
+            drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 30);
     } else {
         drawer.style.display = 'none';
         if (arrow) arrow.style.transform = 'rotate(0deg)';
@@ -475,8 +485,13 @@ function selectLeader(e, code, clubName, presName, email, pass, roleLabel) {
     var fb = document.getElementById('demoFeedback');
     if (fb) {
         fb.className = 'demo-feedback-banner success';
-        fb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
-                       '<span>Loaded <strong>' + clubName + '</strong> ' + (roleLabel || 'President') + ' (<strong>' + presName + '</strong>)</span>';
+        fb.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; flex-wrap:wrap;">' +
+                       '<span>Loaded <strong>' + clubName + '</strong> ' + (roleLabel || 'President') + ' (<strong>' + presName + '</strong>)</span>' +
+                       '<button type="button" onclick="document.getElementById(\'loginForm\').submit()" class="btn btn-primary btn-sm" style="padding:4px 12px; font-size:0.75rem; font-weight:700; border-radius:6px; cursor:pointer; background:#2563eb; color:#fff; border:none; display:inline-flex; align-items:center; gap:4px;">Sign In Now &rarr;</button>' +
+                       '</div>';
+        setTimeout(function() {
+            fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 30);
     }
 }
 
@@ -508,8 +523,10 @@ function fillDemo(role) {
         var fb = document.getElementById('demoFeedback');
         if (fb) {
             fb.className = 'demo-feedback-banner success';
-            fb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
-                           '<span>Loaded <strong>Student Account</strong> (Rahul Sharma &bull; Computer Engg)</span>';
+            fb.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; flex-wrap:wrap;">' +
+                           '<span>Loaded <strong>Student Account</strong> (Rahul Sharma &bull; Computer Engg)</span>' +
+                           '<button type="button" onclick="document.getElementById(\'loginForm\').submit()" class="btn btn-primary btn-sm" style="padding:4px 12px; font-size:0.75rem; font-weight:700; border-radius:6px; cursor:pointer; background:#2563eb; color:#fff; border:none; display:inline-flex; align-items:center; gap:4px;">Sign In Now &rarr;</button>' +
+                           '</div>';
         }
     } else if (role === 'admin') {
         clearOtherBtnActive('btnDemoAdmin');
@@ -521,8 +538,10 @@ function fillDemo(role) {
         var fb = document.getElementById('demoFeedback');
         if (fb) {
             fb.className = 'demo-feedback-banner success';
-            fb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
-                           '<span>Loaded <strong>Faculty Coordinator 1</strong> (Super Admin Demo Account)</span>';
+            fb.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; flex-wrap:wrap;">' +
+                           '<span>Loaded <strong>Faculty Coordinator 1</strong> (Super Admin Demo)</span>' +
+                           '<button type="button" onclick="document.getElementById(\'loginForm\').submit()" class="btn btn-primary btn-sm" style="padding:4px 12px; font-size:0.75rem; font-weight:700; border-radius:6px; cursor:pointer; background:#2563eb; color:#fff; border:none; display:inline-flex; align-items:center; gap:4px;">Sign In Now &rarr;</button>' +
+                           '</div>';
         }
     }
 }

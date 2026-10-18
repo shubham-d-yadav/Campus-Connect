@@ -188,4 +188,44 @@ public class User {
         if (org.contains("PLACEMENT") || org.contains("T&P")) return "linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)";
         return "linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)";
     }
+
+    public String getClubThemeGradientBar() {
+        if (clubName == null) return "linear-gradient(90deg, #1e3a8a, #2563eb)";
+        String org = clubName.toUpperCase();
+        if (org.contains("GDG")) {
+            // Google's 4 iconic brand colors: Blue, Red, Yellow, Green
+            return "linear-gradient(90deg, #4285F4 0% 25%, #EA4335 25% 50%, #FBBC05 50% 75%, #34A853 75% 100%)";
+        }
+        if (org.contains("CESA")) {
+            return "linear-gradient(90deg, #16a34a, #059669, #10b981)";
+        }
+        if (org.contains("AIMSA")) {
+            return "linear-gradient(90deg, #0284c7, #0ea5e9, #38bdf8)";
+        }
+        if (org.contains("DSSA") || org.contains("DATA SCIENCE")) {
+            return "linear-gradient(90deg, #d97706, #f59e0b, #fbbf24)";
+        }
+        if (org.contains("CSI")) {
+            return "linear-gradient(90deg, #1e40af, #2563eb, #3b82f6)";
+        }
+        if (org.contains("GFG") || org.contains("GEEKS")) {
+            return "linear-gradient(90deg, #2f8d46, #22c55e, #16a34a)";
+        }
+        if (org.contains("AWS")) {
+            return "linear-gradient(90deg, #ff9900, #ea580c, #f97316)";
+        }
+        if (org.contains("TECHNICAL VIDYA") || org.contains("TECH VIDYA") || org.contains("VIDYA")) {
+            return "linear-gradient(90deg, #1e293b, #334155, #64748b)";
+        }
+        if (org.contains("E-CELL") || org.contains("ECELL")) {
+            return "linear-gradient(90deg, #0d9488, #14b8a6, #2dd4bf)";
+        }
+        if (org.contains("ENGLISH")) {
+            return "linear-gradient(90deg, #7c3aed, #9333ea, #a855f7)";
+        }
+        if (org.contains("IIC")) {
+            return "linear-gradient(90deg, #ea580c, #f97316, #fb923c)";
+        }
+        return "linear-gradient(90deg, #1e3a8a, #2563eb)";
+    }
 }
