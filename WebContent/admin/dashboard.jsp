@@ -32,36 +32,35 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem; margin-bottom: 2rem;">
         <div>
             <div style="display:flex; align-items:center; gap:8px;">
-                <span class="role-tag <%= adminUser.isAdmin() ? "admin" : "president" %>">
-                    <%= adminUser.isAdmin() ? "🛡️ Super Admin Portal" : ("🏛️ " + adminUser.getClubName() + " President Portal") %>
+                <span class="role-tag <%= adminUser.isAdmin() ? "admin" : "president" %>" style="font-weight:700;">
+                    <%= adminUser.isAdmin() ? "🛡️ Faculty Super Admin Portal" : ("🏛️ " + util.SecurityUtil.escapeHtml(adminUser.getClubName()) + " Council Portal") %>
                 </span>
-                <span style="font-size:0.8rem; color:var(--text-muted);">&bull; <%= DBConnection.getDatabaseType() %></span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">&bull; Lokmanya Tilak College of Engineering</span>
             </div>
-            <h1 class="page-title" style="margin-top:4px;">
-                <% if (adminUser.isAdmin()) { %>
-                    Welcome, Respected Faculty Coordinator <%= util.SecurityUtil.escapeHtml(adminUser.getName()) %>
-                <% } else { %>
-                    Welcome, President <%= util.SecurityUtil.escapeHtml(adminUser.getName()) %>
-                <% } %>
+            <h1 class="page-title" style="margin-top:6px; font-size:1.85rem; font-weight:800; color:var(--ltce-navy);">
+                Welcome, <%= util.SecurityUtil.escapeHtml(adminUser.getName()) %>
             </h1>
-            <p class="page-subtitle">
+            <p class="page-subtitle" style="font-size:0.9rem; color:#64748b; margin-top:2px;">
                 <% if (adminUser.isAdmin()) { %>
-                    Apex institutional governance across all LTCE clubs (GDG, AIMSA, CESA), event publishing, attendee rosters, leadership succession approvals, and platform compliance.
+                    Central faculty governance across all LTCE clubs, event moderation, student attendee rosters, and leadership transitions.
                 <% } else { %>
-                    Official organizer portal for <strong><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></strong> (<%= adminUser.getSlotType() %>). Manage upcoming events, review student attendees, and coordinate tenure succession.
+                    Official council portal for <strong><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></strong> &bull; <%= "ORGANIZER".equalsIgnoreCase(adminUser.getSlotType()) ? "Organizer" : (adminUser.isCoLead() ? "Co-Lead" : "President") %> (<%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %>).
                 <% } %>
             </p>
         </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline" style="border-color:#cbd5e1; background:#fff; font-weight:600;">
-                📥 Export CSV
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Create New Event</span>
             </a>
-            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-secondary">
-                &#128101; View Attendees
+            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:6px; font-weight:600;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>View Attendees</span>
             </a>
-            <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary">
-                + Create New Event
+            <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:600;" title="Export Attendee List as CSV">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Export CSV</span>
             </a>
         </div>
     </div>
@@ -110,7 +109,14 @@
     <!-- 4 Overview Metric Cards -->
     <div class="admin-metrics-grid">
         <div class="metric-card">
-            <div class="metric-icon-box blue">&#128197;</div>
+            <div class="metric-icon-box blue">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+            </div>
             <div>
                 <div class="metric-label">Total Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("totalEvents") != null) ? stats.get("totalEvents") : 0 %></div>
@@ -118,7 +124,12 @@
         </div>
 
         <div class="metric-card">
-            <div class="metric-icon-box green">&#9200;</div>
+            <div class="metric-icon-box green">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
             <div>
                 <div class="metric-label">Upcoming Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("upcomingEvents") != null) ? stats.get("upcomingEvents") : 0 %></div>
@@ -126,7 +137,14 @@
         </div>
 
         <div class="metric-card">
-            <div class="metric-icon-box amber">&#128101;</div>
+            <div class="metric-icon-box amber">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
             <div>
                 <div class="metric-label">Total Registrations</div>
                 <div class="metric-number"><%= (stats != null && stats.get("totalRegistrations") != null) ? stats.get("totalRegistrations") : 0 %></div>
@@ -134,7 +152,12 @@
         </div>
 
         <div class="metric-card">
-            <div class="metric-icon-box red">&#127942;</div>
+            <div class="metric-icon-box red">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
             <div>
                 <div class="metric-label">Completed Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("pastEvents") != null) ? stats.get("pastEvents") : 0 %></div>
@@ -355,73 +378,6 @@
         </div>
     <% } %>
 
-    <!-- ========================================================================================= -->
-    <!-- CLUB PRESIDENT ONLY: Handover & Succession Nomination Card -->
-    <!-- ========================================================================================= -->
-    <% if (adminUser.isClubPresident()) { %>
-        <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--ltce-blue); padding: 1.5rem;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-                <div>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-navy); margin:0;">
-                        🏛️ Leadership Succession &amp; Handover Nomination
-                    </h3>
-                    <p style="font-size: 0.825rem; color: var(--text-muted); margin: 4px 0 0; max-width:650px;">
-                        Preparing to pass on the leadership baton for the next academic tenure? Nominate your eligible junior successor for official Super Admin (Faculty Coordinator) authorization.
-                    </p>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()" style="font-weight:700;">
-                    Nominate Next Successor &rarr;
-                </button>
-            </div>
-
-            <div id="presidentHandoverPanel" style="display:none; margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid var(--border-color);">
-                <form action="<%= request.getContextPath() %>/admin/handover" method="POST">
-                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                    <input type="hidden" name="action" value="initiate_handover">
-
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Successor Full Name</label>
-                            <input type="text" name="successor_name" class="form-control" placeholder="Candidate's Name" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Successor College Email</label>
-                            <input type="email" name="successor_email" class="form-control" placeholder="candidate@ltce.in" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">10-Digit Mobile Number</label>
-                            <input type="tel" name="successor_phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">College PRN / Roll No.</label>
-                            <input type="text" name="successor_prn" class="form-control" placeholder="e.g. 2023016400..." required style="font-size:0.85rem;">
-                        </div>
-                    </div>
-
-                    <div style="display:grid; grid-template-columns: 1fr 1fr 2fr; gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Department</label>
-                            <input type="text" name="department" class="form-control" value="<%= adminUser.getDepartment() %>" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Academic Year</label>
-                            <input type="text" name="academic_year" class="form-control" value="TE - 3rd Year" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Brief Handover Note for Faculty</label>
-                            <input type="text" name="notes" class="form-control" placeholder="e.g. Recommended for upcoming 2026-27 council" style="font-size:0.85rem;">
-                        </div>
-                    </div>
-
-                    <div style="display:flex; justify-content:flex-end; gap:8px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">Submit for Faculty Approval</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    <% } %>
-
     <!-- Managed Events Table -->
     <div class="card" style="margin-bottom: 2rem; overflow:hidden;">
         <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
@@ -550,6 +506,76 @@
             </table>
         </div>
     </div>
+
+    <!-- ========================================================================================= -->
+    <!-- CLUB PRESIDENT ONLY: Handover & Succession Nomination Card (End-of-Term Priority) -->
+    <!-- ========================================================================================= -->
+    <% if (adminUser.isClubPresident()) { %>
+        <div class="card" style="margin-top: 2rem; margin-bottom: 2rem; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 1.25rem 1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span style="font-size:0.72rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">End-of-Tenure Governance</span>
+                    </div>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin:2px 0 0;">
+                        🏛️ Leadership Succession &amp; Handover Nomination
+                    </h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 3px 0 0; max-width:650px;">
+                        Preparing to pass on the leadership baton for the next academic tenure? Nominate your eligible junior successor for official Super Admin (Faculty Coordinator) authorization.
+                    </p>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()" style="font-weight:600; font-size:0.8rem; background:#fff; border-color:#cbd5e1;">
+                    Nominate Next Successor &rarr;
+                </button>
+            </div>
+
+            <div id="presidentHandoverPanel" style="display:none; margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid #e2e8f0;">
+                <form action="<%= request.getContextPath() %>/admin/handover" method="POST">
+                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                    <input type="hidden" name="action" value="initiate_handover">
+
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+                        <div>
+                            <label class="form-label" style="font-size:0.775rem;">Successor Full Name</label>
+                            <input type="text" name="successor_name" class="form-control" placeholder="Candidate's Name" required style="font-size:0.85rem;">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size:0.775rem;">Successor College Email</label>
+                            <input type="email" name="successor_email" class="form-control" placeholder="candidate@ltce.in" required style="font-size:0.85rem;">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size:0.775rem;">10-Digit Mobile Number</label>
+                            <input type="tel" name="successor_phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" required style="font-size:0.85rem;">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size:0.775rem;">College PRN / Roll No.</label>
+                            <input type="text" name="successor_prn" class="form-control" placeholder="e.g. 2023016400..." required style="font-size:0.85rem;">
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 2fr; gap:12px; margin-bottom:12px;">
+                        <div>
+                            <label class="form-label" style="font-size:0.775rem;">Department</label>
+                            <input type="text" name="department" class="form-control" value="<%= adminUser.getDepartment() %>" required style="font-size:0.85rem;">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size:0.775rem;">Academic Year</label>
+                            <input type="text" name="academic_year" class="form-control" value="TE - 3rd Year" required style="font-size:0.85rem;">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size:0.775rem;">Brief Handover Note for Faculty</label>
+                            <input type="text" name="notes" class="form-control" placeholder="e.g. Recommended for upcoming 2026-27 council" style="font-size:0.85rem;">
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:8px;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">Submit for Faculty Approval</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <% } %>
 
 </div>
 

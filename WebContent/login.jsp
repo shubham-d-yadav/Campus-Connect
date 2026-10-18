@@ -119,23 +119,23 @@
                 </div>
 
                 <div class="demo-chapter-list">
-                    <!-- Chapter 1: GDG on Campus LTCE (3 Organizers) -->
-                    <div id="chapterCard-gdg" class="demo-chapter-card" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@campusconnect.com', 'ltce@2026', 'Organizer')">
+                    <!-- Category Header: Departmental Student Bodies -->
+                    <div class="demo-section-header">Departmental Bodies (Branch Councils)</div>
+
+                    <!-- Chapter 1: CESA Computer Engg -->
+                    <div id="chapterCard-cesa" class="demo-chapter-card" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
                         <div class="demo-chapter-logo-badge">
-                            <img src="<%= request.getContextPath() %>/images/clubs/gdg.png" alt="GDG" class="demo-chapter-logo-img">
+                            <img src="<%= request.getContextPath() %>/images/clubs/cesa.png" alt="CESA" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">GDG on Campus LTCE</div>
-                            <div class="demo-chapter-sub">Google Developer Groups &bull; 3 Organizers</div>
+                            <div class="demo-chapter-name">CESA Computer Engg</div>
+                            <div class="demo-chapter-sub">Computer Engineering Student Association</div>
                             <div class="demo-leader-pills">
-                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@campusconnect.com', 'ltce@2026', 'Organizer')">
-                                    Harsh Singh <span class="pill-role">(Org)</span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Ansh Varma <span class="pill-role">(Lead)</span>
                                 </span>
-                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Ananya Agarwal', 'gdg.colead@campusconnect.com', 'ltce@2026', 'Organizer')">
-                                    Ananya Agarwal <span class="pill-role">(Org)</span>
-                                </span>
-                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Aadarsh Pal', 'gdg.organizer3@campusconnect.com', 'ltce@2026', 'Organizer')">
-                                    Aadarsh Pal <span class="pill-role">(Org)</span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Shivam Ray', 'cesa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                                    Shivam Ray <span class="pill-role">(Co-Lead)</span>
                                 </span>
                             </div>
                         </div>
@@ -166,29 +166,7 @@
                         </svg>
                     </div>
 
-                    <!-- Chapter 3: CESA Computer Engg -->
-                    <div id="chapterCard-cesa" class="demo-chapter-card" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
-                        <div class="demo-chapter-logo-badge">
-                            <img src="<%= request.getContextPath() %>/images/clubs/cesa.png" alt="CESA" class="demo-chapter-logo-img">
-                        </div>
-                        <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">CESA Computer Engg</div>
-                            <div class="demo-chapter-sub">Computer Engineering Student Association</div>
-                            <div class="demo-leader-pills">
-                                <span class="demo-leader-pill" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
-                                    Ansh Varma <span class="pill-role">(Lead)</span>
-                                </span>
-                                <span class="demo-leader-pill" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Shivam Ray', 'cesa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
-                                    Shivam Ray <span class="pill-role">(Co-Lead)</span>
-                                </span>
-                            </div>
-                        </div>
-                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </div>
-
-                    <!-- Chapter 4: DSSA (CSE Data Science) -->
+                    <!-- Chapter 3: DSSA (CSE Data Science) -->
                     <div id="chapterCard-dssa" class="demo-chapter-card" onclick="selectLeader(event, 'dssa', 'DSSA (Data Science)', 'Ankur Singh', 'dssa.president@campusconnect.com', 'ltce@2026', 'Lead')">
                         <div class="demo-chapter-logo-badge">
                             <img src="<%= request.getContextPath() %>/images/clubs/dssa.png" alt="DSSA" class="demo-chapter-logo-img">
@@ -207,7 +185,7 @@
                         </svg>
                     </div>
 
-                    <!-- Chapter 5: CSI AIML Chapter -->
+                    <!-- Chapter 4: CSI AIML Chapter -->
                     <div id="chapterCard-csiaiml" class="demo-chapter-card" onclick="selectLeader(event, 'csiaiml', 'CSI AIML Chapter', 'Lucky Wagh', 'csi.aiml.president@campusconnect.com', 'ltce@2026', 'Lead')">
                         <div class="demo-chapter-logo-badge">
                             <img src="<%= request.getContextPath() %>/images/clubs/csi.png" alt="CSI AIML" class="demo-chapter-logo-img">
@@ -229,7 +207,7 @@
                         </svg>
                     </div>
 
-                    <!-- Chapter 6: CSI CESA Chapter -->
+                    <!-- Chapter 5: CSI CESA Chapter -->
                     <div id="chapterCard-csicesa" class="demo-chapter-card" onclick="selectLeader(event, 'csicesa', 'CSI CESA Chapter', 'Harsh Singh', 'csi.cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
                         <div class="demo-chapter-logo-badge">
                             <img src="<%= request.getContextPath() %>/images/clubs/csi.png" alt="CSI CESA" class="demo-chapter-logo-img">
@@ -243,6 +221,34 @@
                                 </span>
                                 <span class="demo-leader-pill" onclick="selectLeader(event, 'csicesa', 'CSI CESA Chapter', 'Aadarsh Pal', 'csi.cesa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
                                     Aadarsh Pal <span class="pill-role">(Co-Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Category Header: Technical Chapters & Campus Societies -->
+                    <div class="demo-section-header" style="margin-top:10px;">Technical Chapters &amp; Campus Societies</div>
+
+                    <!-- Chapter 6: GDG on Campus LTCE (3 Organizers) -->
+                    <div id="chapterCard-gdg" class="demo-chapter-card" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@campusconnect.com', 'ltce@2026', 'Organizer')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/gdg.png" alt="GDG" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">GDG on Campus LTCE</div>
+                            <div class="demo-chapter-sub">Google Developer Groups &bull; 3 Organizers</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@campusconnect.com', 'ltce@2026', 'Organizer')">
+                                    Harsh Singh <span class="pill-role">(Org)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Ananya Agarwal', 'gdg.colead@campusconnect.com', 'ltce@2026', 'Organizer')">
+                                    Ananya Agarwal <span class="pill-role">(Org)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Aadarsh Pal', 'gdg.organizer3@campusconnect.com', 'ltce@2026', 'Organizer')">
+                                    Aadarsh Pal <span class="pill-role">(Org)</span>
                                 </span>
                             </div>
                         </div>
@@ -270,26 +276,7 @@
                         </svg>
                     </div>
 
-                    <!-- Chapter 8: E-CELL LTCE -->
-                    <div id="chapterCard-ecell" class="demo-chapter-card" onclick="selectLeader(event, 'ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ltce@2026', 'Lead')">
-                        <div class="demo-chapter-logo-badge">
-                            <img src="<%= request.getContextPath() %>/images/clubs/ecell.png" alt="E-CELL" class="demo-chapter-logo-img">
-                        </div>
-                        <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">E-CELL LTCE</div>
-                            <div class="demo-chapter-sub">Entrepreneurship Cell</div>
-                            <div class="demo-leader-pills">
-                                <span class="demo-leader-pill" onclick="selectLeader(event, 'ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ltce@2026', 'Lead')">
-                                    Awasthi <span class="pill-role">(Lead)</span>
-                                </span>
-                            </div>
-                        </div>
-                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </div>
-
-                    <!-- Chapter 9: Technical Vidya -->
+                    <!-- Chapter 8: Technical Vidya -->
                     <div id="chapterCard-techvidya" class="demo-chapter-card" onclick="selectLeader(event, 'techvidya', 'Technical Vidya', 'Nikhilesh Pal', 'techvidya.president@campusconnect.com', 'ltce@2026', 'Lead')">
                         <div class="demo-chapter-logo-badge">
                             <img src="<%= request.getContextPath() %>/images/clubs/technical_vidya.png" alt="Technical Vidya" class="demo-chapter-logo-img">
@@ -311,7 +298,45 @@
                         </svg>
                     </div>
 
-                    <!-- Chapter 10: The English Club -->
+                    <!-- Chapter 9: AWS SBG LTCE -->
+                    <div id="chapterCard-aws" class="demo-chapter-card" onclick="selectLeader(event, 'aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/aws_sbg.png" alt="AWS SBG" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">AWS SBG LTCE</div>
+                            <div class="demo-chapter-sub">AWS Student Builder Guild &bull; Cloud &amp; DevOps</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Meet Vishwakarma <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Chapter 10: E-CELL LTCE -->
+                    <div id="chapterCard-ecell" class="demo-chapter-card" onclick="selectLeader(event, 'ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/ecell.png" alt="E-CELL" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">E-CELL LTCE</div>
+                            <div class="demo-chapter-sub">Entrepreneurship Cell</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Awasthi <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Chapter 11: The English Club -->
                     <div id="chapterCard-english" class="demo-chapter-card" onclick="selectLeader(event, 'english', 'The English Club', 'Rutuja Chopdekar', 'english.president@campusconnect.com', 'ltce@2026', 'Lead')">
                         <div class="demo-chapter-logo-badge">
                             <img src="<%= request.getContextPath() %>/images/clubs/english_club.png" alt="The English Club" class="demo-chapter-logo-img">
@@ -330,7 +355,7 @@
                         </svg>
                     </div>
 
-                    <!-- Chapter 11: IIC LTCE -->
+                    <!-- Chapter 12: IIC LTCE -->
                     <div id="chapterCard-iic" class="demo-chapter-card" onclick="selectLeader(event, 'iic', 'IIC LTCE (Innovation Council)', 'Mitali Joshi', 'iic.president@campusconnect.com', 'ltce@2026', 'Lead')">
                         <div class="demo-chapter-logo-badge">
                             <img src="<%= request.getContextPath() %>/images/clubs/iic.png" alt="IIC" class="demo-chapter-logo-img">
@@ -341,25 +366,6 @@
                             <div class="demo-leader-pills">
                                 <span class="demo-leader-pill" onclick="selectLeader(event, 'iic', 'IIC LTCE (Innovation Council)', 'Mitali Joshi', 'iic.president@campusconnect.com', 'ltce@2026', 'Lead')">
                                     Mitali Joshi <span class="pill-role">(Lead)</span>
-                                </span>
-                            </div>
-                        </div>
-                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </div>
-
-                    <!-- Chapter 12: AWS SBG LTCE -->
-                    <div id="chapterCard-aws" class="demo-chapter-card" onclick="selectLeader(event, 'aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@campusconnect.com', 'ltce@2026', 'Lead')">
-                        <div class="demo-chapter-logo-badge">
-                            <img src="<%= request.getContextPath() %>/images/clubs/aws_sbg.png" alt="AWS SBG" class="demo-chapter-logo-img">
-                        </div>
-                        <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">AWS SBG LTCE</div>
-                            <div class="demo-chapter-sub">AWS Student Builder Guild &bull; Cloud &amp; DevOps</div>
-                            <div class="demo-leader-pills">
-                                <span class="demo-leader-pill" onclick="selectLeader(event, 'aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@campusconnect.com', 'ltce@2026', 'Lead')">
-                                    Meet Vishwakarma <span class="pill-role">(Lead)</span>
                                 </span>
                             </div>
                         </div>

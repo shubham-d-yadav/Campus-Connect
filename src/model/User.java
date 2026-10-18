@@ -83,6 +83,14 @@ public class User {
         return "PRESIDENT".equalsIgnoreCase(this.role) || "ORGANIZER".equalsIgnoreCase(this.role);
     }
 
+    public boolean isCoLead() {
+        return "COLEAD".equalsIgnoreCase(this.slotType) || "CO-LEAD".equalsIgnoreCase(this.slotType);
+    }
+
+    public boolean isOrganizer() {
+        return "ORGANIZER".equalsIgnoreCase(this.slotType) || "ORGANIZER".equalsIgnoreCase(this.role);
+    }
+
     public boolean canManageEvents() {
         return isAdmin() || isClubPresident();
     }

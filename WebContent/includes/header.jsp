@@ -122,11 +122,23 @@
                     
                     <% if (authUser != null) { %>
                         <% if (authUser.isAdmin()) { %>
-                            <li><a href="<%= cp %>/admin/dashboard" class="nav-item nav-admin-badge">Admin</a></li>
-                            <li><a href="<%= cp %>/admin/create-event" class="nav-item nav-create-badge">+ Post</a></li>
+                            <li><a href="<%= cp %>/admin/dashboard" class="nav-item nav-portal-badge <%= curUri.contains("admin/dashboard") ? "active" : "" %>" title="Super Admin Central Console">
+                                <svg class="nav-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                <span>Admin Console</span>
+                            </a></li>
+                            <li><a href="<%= cp %>/admin/create-event" class="nav-post-btn" title="Publish New Campus Event">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>Create Event</span>
+                            </a></li>
                         <% } else if (authUser.isClubPresident()) { %>
-                            <li><a href="<%= cp %>/admin/dashboard" class="nav-item nav-admin-badge"><%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %></a></li>
-                            <li><a href="<%= cp %>/admin/create-event" class="nav-item nav-create-badge">+ Post</a></li>
+                            <li><a href="<%= cp %>/admin/dashboard" class="nav-item nav-portal-badge <%= curUri.contains("admin/dashboard") ? "active" : "" %>" title="<%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %> Official Dashboard">
+                                <svg class="nav-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                <span>Club Portal</span>
+                            </a></li>
+                            <li><a href="<%= cp %>/admin/create-event" class="nav-post-btn" title="Create New Event for <%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %>">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>Post Event</span>
+                            </a></li>
                             <li><a href="<%= cp %>/my-registrations" class="nav-item <%= curUri.contains("registrations") ? "active" : "" %>">My Passes</a></li>
                         <% } else { %>
                             <li><a href="<%= cp %>/my-registrations" class="nav-item <%= curUri.contains("registrations") ? "active" : "" %>">My Passes</a></li>
@@ -155,7 +167,7 @@
                     <a href="<%= cp %>/login" class="btn-clean-ghost">Sign In</a>
                     <a href="<%= cp %>/register" class="btn-clean-primary">Get Started</a>
                 <% } else { %>
-                    <div class="user-pill <%= authUser.isAdmin() ? "user-pill-admin" : (authUser.isClubPresident() ? "user-pill-president" : "") %>" title="<%= SecurityUtil.escapeHtml(authUser.getName()) %> &bull; <%= authUser.isAdmin() ? "Super Admin" : (authUser.isClubPresident() ? authUser.getClubName() + " President" : "Student") %>">
+                    <div class="user-pill <%= authUser.isAdmin() ? "user-pill-admin" : (authUser.isClubPresident() ? "user-pill-president" : "") %>" title="<%= SecurityUtil.escapeHtml(authUser.getName()) %> &bull; <%= authUser.isAdmin() ? "Super Admin" : (authUser.isClubPresident() ? authUser.getClubName() + " (" + authUser.getSlotType() + ")" : "Student") %>">
                         <div class="user-avatar-initial <%= authUser.isAdmin() ? "avatar-admin" : (authUser.isClubPresident() ? "avatar-president" : "avatar-student") %>">
                             <%= authUser.getName().substring(0, 1).toUpperCase() %>
                         </div>
@@ -165,7 +177,7 @@
                                 <% if (authUser.isAdmin()) { %>
                                     &#128737; Super Admin
                                 <% } else if (authUser.isClubPresident()) { %>
-                                    &#127963; <%= authUser.getClubName() != null ? SecurityUtil.escapeHtml(authUser.getClubName().split(" ")[0]) : "Club" %> Pres.
+                                    &#127963; <%= authUser.getClubName() != null ? SecurityUtil.escapeHtml(authUser.getClubName().split(" ")[0]) : "Club" %> <%= "ORGANIZER".equalsIgnoreCase(authUser.getSlotType()) ? "Org." : "Pres." %>
                                 <% } else { %>
                                     &#127891; Student
                                 <% } %>
