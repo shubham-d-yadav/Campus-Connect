@@ -84,10 +84,6 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Post New Event</span>
             </a>
-            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:6px; font-weight:600;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                <span>View Attendees</span>
-            </a>
             <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:600;" title="Export Attendee List as CSV">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 <span>Export CSV</span>
@@ -95,90 +91,75 @@
         </div>
     </div>
 
-    <!-- Feedback messages -->
-    <% if ("links_updated".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Success:</strong> Official club social handles and web links updated successfully.
-        </div>
-    <% } %>
-    <% if ("created".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Success:</strong> Event has been published and is now live across student dashboards!
-        </div>
-    <% } else if ("updated".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Success:</strong> Event details were updated successfully.
-        </div>
-    <% } else if ("deleted".equals(msg)) { %>
-        <div class="alert alert-info">
-            Event has been removed from the directory.
-        </div>
-    <% } else if ("profile_claimed".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Profile Verified:</strong> Your official president identity, contact details, and private credentials have been successfully updated!
-        </div>
-    <% } else if ("handover_submitted".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Succession Application Submitted:</strong> Your leadership handover nomination has been submitted for Faculty Super Admin review and approval.
-        </div>
-    <% } else if ("handover_approved".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Leadership Transition Authorized:</strong> The new club president credentials have been issued and active leadership transferred.
-        </div>
-    <% } else if ("handover_rejected".equals(msg)) { %>
-        <div class="alert alert-warning">
-            The leadership handover application has been rejected.
-        </div>
-    <% } else if ("direct_appoint_success".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Direct Appointment Confirmed:</strong> New club leadership credentials have been successfully issued via Faculty Override.
-        </div>
-    <% } else if ("faculty_added".equals(msg)) { %>
-        <div class="alert alert-success">
-            &#10003; <strong>Faculty Coordinator Added:</strong> New Faculty Coordinator credentials have been registered with full administrative governance rights!
-        </div>
-    <% } else if ("faculty_removed".equals(msg)) { %>
-        <div class="alert alert-info">
-            Faculty Coordinator administrative privileges have been revoked.
+    <!-- Feedback messages with dismiss button -->
+    <% if (msg != null && !msg.trim().isEmpty()) { %>
+        <div class="alert alert-success" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-radius:10px;">
+            <div>
+                <% if ("links_updated".equals(msg)) { %>
+                    &#10003; <strong>Success:</strong> Official club social handles and web links updated successfully.
+                <% } else if ("created".equals(msg)) { %>
+                    &#10003; <strong>Success:</strong> Event has been published and is now live across student dashboards!
+                <% } else if ("updated".equals(msg)) { %>
+                    &#10003; <strong>Success:</strong> Event details were updated successfully.
+                <% } else if ("deleted".equals(msg)) { %>
+                    &#10003; <strong>Notice:</strong> Event has been removed from the directory.
+                <% } else if ("profile_claimed".equals(msg)) { %>
+                    &#10003; <strong>Profile Verified:</strong> Official credentials updated!
+                <% } else if ("handover_submitted".equals(msg)) { %>
+                    &#10003; <strong>Succession Submitted:</strong> Your leadership handover nomination has been submitted for Faculty review.
+                <% } else if ("handover_approved".equals(msg)) { %>
+                    &#10003; <strong>Transition Authorized:</strong> Club leadership transferred successfully.
+                <% } else if ("handover_rejected".equals(msg)) { %>
+                    <strong>Notice:</strong> Handover nomination was rejected.
+                <% } else if ("direct_appoint_success".equals(msg)) { %>
+                    &#10003; <strong>Direct Appointment Confirmed:</strong> New club leadership credentials issued via Faculty Override.
+                <% } else if ("faculty_added".equals(msg)) { %>
+                    &#10003; <strong>Faculty Coordinator Added:</strong> New Faculty Coordinator credentials registered with governance rights.
+                <% } else if ("faculty_removed".equals(msg)) { %>
+                    <strong>Notice:</strong> Faculty Coordinator administrative privileges have been revoked.
+                <% } else { %>
+                    <%= util.SecurityUtil.escapeHtml(msg) %>
+                <% } %>
+            </div>
+            <button type="button" onclick="this.parentElement.style.display='none'" style="background:none; border:none; font-size:1.3rem; color:inherit; cursor:pointer; line-height:1; opacity:0.7;" title="Dismiss">&times;</button>
         </div>
     <% } %>
 
-    <% if ("invalid_faculty_data".equals(error)) { %>
-        <div class="alert alert-danger">
-            <strong>Error:</strong> Please provide a valid faculty legal name and valid college email address.
-        </div>
-    <% } else if ("faculty_create_failed".equals(error)) { %>
-        <div class="alert alert-danger">
-            <strong>Error:</strong> Failed to save faculty coordinator credentials to the database.
-        </div>
-    <% } else if ("faculty_remove_failed".equals(error)) { %>
-        <div class="alert alert-danger">
-            <strong>Notice:</strong> Cannot remove the primary system Super Admin or yourself.
-        </div>
-    <% } else if (error != null) { %>
-        <div class="alert alert-danger">
-            <strong>Notice:</strong> <%= util.SecurityUtil.escapeHtml(error) %>
+    <% if (error != null && !error.trim().isEmpty()) { %>
+        <div class="alert alert-danger" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; border-radius:10px;">
+            <div>
+                <% if ("invalid_faculty_data".equals(error)) { %>
+                    <strong>Error:</strong> Please provide a valid faculty legal name and valid college email address.
+                <% } else if ("faculty_create_failed".equals(error)) { %>
+                    <strong>Error:</strong> Failed to save faculty coordinator credentials to the database.
+                <% } else if ("faculty_remove_failed".equals(error)) { %>
+                    <strong>Notice:</strong> Cannot remove the primary system Super Admin or yourself.
+                <% } else { %>
+                    <strong>Notice:</strong> <%= util.SecurityUtil.escapeHtml(error) %>
+                <% } %>
+            </div>
+            <button type="button" onclick="this.parentElement.style.display='none'" style="background:none; border:none; font-size:1.3rem; color:inherit; cursor:pointer; line-height:1; opacity:0.7;" title="Dismiss">&times;</button>
         </div>
     <% } %>
 
     <style>
         .admin-metrics-grid .metric-card {
-            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
-            cursor: default;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+            cursor: pointer;
             position: relative;
             overflow: hidden;
             border-radius: 12px;
         }
         .admin-metrics-grid .metric-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
             border-color: #cbd5e1;
         }
         .admin-metrics-grid .metric-card:hover .metric-icon-box {
             transform: scale(1.08);
         }
         .metric-icon-box {
-            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .metric-icon-box.red {
             background: #fee2e2;
@@ -199,6 +180,92 @@
             70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
         }
+
+        /* Modular Console Tab Navigation Bar */
+        .console-nav-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .console-nav-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #475569;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+        .tab-btn:hover {
+            color: #0f172a;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .tab-btn.active {
+            color: #ffffff;
+            background: #1e3a8a;
+            box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
+            font-weight: 700;
+        }
+        .tab-btn .tab-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 12px;
+            background: #e2e8f0;
+            color: #334155;
+            transition: all 0.18s ease;
+        }
+        .tab-btn:hover .tab-badge {
+            background: #cbd5e1;
+        }
+        .tab-btn.active .tab-badge {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+        .tab-btn .tab-badge.badge-pending {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        .tab-btn.active .tab-badge.badge-pending {
+            background: #f59e0b;
+            color: #ffffff;
+        }
+
+        /* Modular Pane Transitions */
+        .console-pane {
+            display: none;
+            animation: fadeInConsolePane 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .console-pane.active {
+            display: block;
+        }
+        @keyframes fadeInConsolePane {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
         .admin-table tbody tr {
             transition: background-color 0.15s ease;
         }
@@ -207,9 +274,9 @@
         }
     </style>
 
-    <!-- 4 Overview Metric Cards (Interactive, Live Pulse, Micro-interactions) -->
+    <!-- 4 Overview Metric Cards (Interactive Clickable Shortcuts) -->
     <div class="admin-metrics-grid">
-        <div class="metric-card">
+        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Events Management">
             <div class="metric-icon-box blue">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -225,7 +292,7 @@
             </div>
         </div>
 
-        <div class="metric-card">
+        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Active Opportunities">
             <div class="metric-icon-box green">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
@@ -239,7 +306,7 @@
             </div>
         </div>
 
-        <div class="metric-card">
+        <div class="metric-card" onclick="switchConsoleTab('attendees')" title="Click to view Attendee Rosters">
             <div class="metric-icon-box amber">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -255,7 +322,7 @@
             </div>
         </div>
 
-        <div class="metric-card">
+        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Completed Sessions">
             <div class="metric-icon-box red">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
@@ -270,235 +337,135 @@
         </div>
     </div>
 
+    <!-- ========================================================================================= -->
+    <!-- MODULAR SYSTEMATIC CONSOLE NAVIGATION: FOCUS ON ONE TASK AT A TIME -->
+    <!-- ========================================================================================= -->
+    <div class="console-nav-bar">
+        <button type="button" class="tab-btn active" id="tabBtn-events" onclick="switchConsoleTab('events')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Events Management</span>
+            <span class="tab-badge"><%= events != null ? events.size() : 0 %></span>
+        </button>
+
+        <% if (adminUser.isAdmin()) { %>
+            <button type="button" class="tab-btn" id="tabBtn-faculty" onclick="switchConsoleTab('faculty')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>Faculty Council</span>
+                <span class="tab-badge"><%= facultyCoordinators != null ? facultyCoordinators.size() : 0 %></span>
+            </button>
+
+            <% int pendingCount = (pendingHandovers != null) ? pendingHandovers.size() : 0; %>
+            <button type="button" class="tab-btn" id="tabBtn-leadership" onclick="switchConsoleTab('leadership')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M12 2l10 5H2l10-5z"></path></svg>
+                <span>Leadership Succession</span>
+                <span class="tab-badge <%= pendingCount > 0 ? "badge-pending" : "" %>"><%= pendingCount > 0 ? (pendingCount + " Pending") : "0" %></span>
+            </button>
+        <% } %>
+
+        <button type="button" class="tab-btn" id="tabBtn-attendees" onclick="switchConsoleTab('attendees')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+            <span>Attendee Rosters</span>
+            <span class="tab-badge"><%= (recentRegs != null) ? recentRegs.size() : 0 %></span>
+        </button>
+
+        <% if (adminUser.isAdmin()) { %>
+            <button type="button" class="tab-btn" id="tabBtn-audit" onclick="switchConsoleTab('audit')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span>Security &amp; Audit Trail</span>
+                <span class="tab-badge"><%= recentAuditLogs != null ? recentAuditLogs.size() : 0 %></span>
+            </button>
+        <% } %>
+
+        <% if (adminUser.isClubPresident()) { %>
+            <button type="button" class="tab-btn" id="tabBtn-handover" onclick="switchConsoleTab('handover')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>Tenure Succession</span>
+            </button>
+        <% } %>
+    </div>
+
 
     <!-- ========================================================================================= -->
-    <!-- SUPER ADMIN ONLY: Leadership Succession Approvals & Direct Appointment Override -->
+    <!-- 1. EVENTS MANAGEMENT PANE (DEFAULT FOCUSED VIEW) -->
     <!-- ========================================================================================= -->
-    <% if (adminUser.isAdmin()) { %>
-        <div class="card" style="margin-bottom: 2rem; border-top: 4px solid #2563eb;">
-            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div id="pane-events" class="console-pane active">
+        <div class="card" style="margin-bottom: 2rem; overflow:hidden;">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M12 2l10 5H2l10-5z"></path></svg>
-                        <span>Leadership Succession &amp; Faculty Approvals</span>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--secondary); margin:0;">
+                        <%= adminUser.isAdmin() ? "All Platform Events Directory" : ("Events Managed by " + adminUser.getClubName()) %>
                     </h3>
                     <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
-                        Review outgoing student nominations for club presidencies, authorize tenures, or exercise direct faculty appointment.
+                        Manage active event listings, broadcast official WhatsApp flyers to students, or update schedules.
                     </p>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddFacultyModal()" style="font-size:0.8rem; font-weight:700; border-color:#16a34a; color:#15803d; background:#f0fdf4; display:inline-flex; align-items:center; gap:5px;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="position:relative;">
+                        <input type="text" id="eventsSearchInput" onkeyup="filterEventsTable()" placeholder="Filter events..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 220px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
+                    <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary btn-sm" style="font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>; display:inline-flex; align-items:center; gap:6px;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>+ Add Faculty Coordinator</span>
-                    </button>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleDirectAppointModal()" style="font-size:0.8rem; font-weight:700;">
-                        + Direct Appoint Lead (Faculty Override)
-                    </button>
+                        <span>+ Post New Event</span>
+                    </a>
                 </div>
             </div>
 
-            <!-- Add Faculty Coordinator Collapsible Panel -->
-            <div id="addFacultyPanel" style="display:none; padding: 1.25rem 1.5rem; background: #f0fdf4; border-bottom: 1px solid var(--border-color);">
-                <div style="margin-bottom:1rem;">
-                    <strong style="color:#166534; font-size:0.95rem; display:inline-flex; align-items:center; gap:6px;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
-                        <span>Appoint / Register New Faculty Coordinator</span>
-                    </strong>
-                    <p style="font-size:0.8rem; color:#4b7256; margin:2px 0 0;">
-                        Grant institutional moderation and event authorization rights to a faculty member or departmental incharge.
-                    </p>
-                </div>
-                <form action="<%= request.getContextPath() %>/admin/add-faculty" method="POST">
-                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Faculty Full Name</label>
-                            <input type="text" name="name" class="form-control" placeholder="e.g. Dr. Snehal Junnarkar" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Official College Email</label>
-                            <input type="email" name="email" class="form-control" placeholder="faculty@ltce.in" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Department / Wing</label>
-                            <select name="department" class="form-control" required style="font-size:0.85rem;">
-                                <option value="Computer Engineering">Computer Engineering</option>
-                                <option value="CSE (AI &amp; ML)">CSE (AI &amp; ML)</option>
-                                <option value="CSE (Data Science)">CSE (Data Science)</option>
-                                <option value="Mechanical Engineering">Mechanical Engineering</option>
-                                <option value="Electrical Engineering">Electrical Engineering</option>
-                                <option value="Electronics &amp; Telecom (EXTC)">Electronics &amp; Telecom (EXTC)</option>
-                                <option value="Institution Innovation Council (IIC)">Institution Innovation Council (IIC)</option>
-                                <option value="Training &amp; Placement Cell">Training &amp; Placement Cell</option>
-                                <option value="Applied Science &amp; Humanities">Applied Science &amp; Humanities</option>
-                                <option value="Faculty Administration">Faculty Administration</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Designation / Title</label>
-                            <input type="text" name="designation" class="form-control" placeholder="e.g. Faculty Coordinator / HOD / Professor" value="Faculty Coordinator" required style="font-size:0.85rem;">
-                        </div>
-                    </div>
-
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Associated Club (Scope)</label>
-                            <select name="club_name" class="form-control" style="font-size:0.85rem;">
-                                <option value="ALL">Central College Governance (All Clubs)</option>
-                                <option value="CESA">CESA Computer Engg</option>
-                                <option value="AIMSA">AIMSA (CSE AI &amp; ML)</option>
-                                <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
-                                <option value="DSSA">DSSA (Data Science)</option>
-                                <option value="CSI">CSI Student Chapter</option>
-                                <option value="GFG Chapter">GFG Student Chapter</option>
-                                <option value="E-CELL">E-CELL LTCE</option>
-                                <option value="Technical Vidya">Technical Vidya</option>
-                                <option value="The English Club">The English Club</option>
-                                <option value="IIC">IIC LTCE (Innovation Council)</option>
-                                <option value="T&P Cell">T&amp;P Cell (Placement Wing)</option>
-                                <option value="AWS Cloud Club">AWS Cloud Club LTCE</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">10-Digit Mobile (Optional)</label>
-                            <input type="tel" name="phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Initial Password</label>
-                            <input type="text" name="password" class="form-control" placeholder="Default: Welcome@LTCE2026" value="Welcome@LTCE2026" style="font-size:0.85rem;">
-                        </div>
-                    </div>
-
-                    <div style="display:flex; justify-content:flex-end; gap:8px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddFacultyModal()">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700; background:#16a34a; border-color:#16a34a;">+ Register Faculty Coordinator</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Direct Appointment Collapsible Panel -->
-            <div id="directAppointPanel" style="display:none; padding: 1.25rem 1.5rem; background: #f8fafc; border-bottom: 1px solid var(--border-color);">
-                <div style="margin-bottom:1rem;">
-                    <strong style="color:var(--ltce-navy); font-size:0.95rem; display:inline-flex; align-items:center; gap:6px;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                        <span>Direct Lead Appointment (Faculty Override)</span>
-                    </strong>
-                    <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
-                        Use this if an outgoing student lead graduated or is unavailable to initiate digital handover.
-                    </p>
-                </div>
-                <form action="<%= request.getContextPath() %>/admin/handover" method="POST">
-                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                    <input type="hidden" name="action" value="direct_appoint">
-
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Club Chapter</label>
-                            <select name="club_name" class="form-control" required style="font-size:0.85rem;">
-                                <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
-                                <option value="AIMSA">AIMSA (CSE AI &amp; ML)</option>
-                                <option value="CESA">CESA Computer Engg</option>
-                                <option value="DSSA">DSSA (Data Science)</option>
-                                <option value="CSI">CSI Student Chapter</option>
-                                <option value="GFG Chapter">GFG Student Chapter</option>
-                                <option value="E-CELL">E-CELL LTCE</option>
-                                <option value="Technical Vidya">Technical Vidya</option>
-                                <option value="The English Club">The English Club</option>
-                                <option value="IIC">IIC LTCE (Innovation Council)</option>
-                                <option value="T&P Cell">T&amp;P Cell (Placement Wing)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Slot Type</label>
-                            <select name="slot_type" class="form-control" required style="font-size:0.85rem;">
-                                <option value="LEAD">Main Lead / President (Slot 1)</option>
-                                <option value="CO_LEAD">Co-Lead / Vice President (Slot 2)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Nominee Legal Name</label>
-                            <input type="text" name="name" class="form-control" placeholder="Student Full Name" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">College Email</label>
-                            <input type="email" name="email" class="form-control" placeholder="student@ltce.in" required style="font-size:0.85rem;">
-                        </div>
-                    </div>
-
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">10-Digit Phone</label>
-                            <input type="tel" name="phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">PRN / Roll No.</label>
-                            <input type="text" name="prn" class="form-control" placeholder="e.g. 2022016400..." style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Department</label>
-                            <input type="text" name="department" class="form-control" placeholder="e.g. Computer Engineering" value="Computer Engineering" style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Academic Year</label>
-                            <input type="text" name="academic_year" class="form-control" placeholder="e.g. TE - 3rd Year" value="TE - 3rd Year" style="font-size:0.85rem;">
-                        </div>
-                    </div>
-
-                    <div style="display:flex; justify-content:flex-end; gap:8px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleDirectAppointModal()">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">Issue Official Appointment</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Pending Handovers Table -->
             <div class="table-responsive">
-                <table class="admin-table">
+                <table class="admin-table" id="eventsAdminTable">
                     <thead>
                         <tr>
-                            <th>Club Chapter</th>
-                            <th>Slot</th>
-                            <th>Outgoing Lead</th>
-                            <th>Nominated Successor</th>
-                            <th>Contact &amp; PRN</th>
-                            <th>Nominated At</th>
-                            <th style="text-align:right;">Faculty Action</th>
+                            <th style="min-width: 200px;">Event Title</th>
+                            <th>Category</th>
+                            <th>Department</th>
+                            <th style="min-width: 110px;">Date &amp; Time</th>
+                            <th>Venue</th>
+                            <th>Status</th>
+                            <th style="min-width: 120px; text-align:right;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <% if (pendingHandovers != null && !pendingHandovers.isEmpty()) { 
-                            for (LeadershipHandover h : pendingHandovers) { 
+                        <% if (events != null && !events.isEmpty()) { 
+                            for (Event e : events) { 
                         %>
                             <tr>
-                                <td><strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(h.getClubName()) %></strong></td>
-                                <td><span class="role-tag" style="background:#eff6ff; color:#1e40af; font-size:0.7rem;"><%= h.getSlotType() %></span></td>
-                                <td style="font-size:0.85rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(h.getOutgoingUserName() != null ? h.getOutgoingUserName() : "System Pre-seed") %></td>
                                 <td>
-                                    <strong style="color:var(--ltce-blue);"><%= util.SecurityUtil.escapeHtml(h.getSuccessorName()) %></strong>
-                                    <div style="font-size:0.775rem; color:#64748b;"><%= util.SecurityUtil.escapeHtml(h.getSuccessorEmail()) %></div>
+                                    <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" style="font-weight: 700; color: var(--ltce-blue-dark); text-decoration:none;">
+                                        <%= util.SecurityUtil.escapeHtml(e.getTitle()) %>
+                                    </a>
+                                    <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">
+                                        Org: <%= util.SecurityUtil.escapeHtml(e.getOrganizerName()) %>
+                                    </div>
                                 </td>
-                                <td style="font-size:0.8rem; color:#475569;">
-                                    PRN: <strong><%= util.SecurityUtil.escapeHtml(h.getSuccessorPrn()) %></strong><br>
-                                    Tel: <%= util.SecurityUtil.escapeHtml(h.getSuccessorPhone()) %>
+                                <td><span class="role-tag" style="background:#eff6ff; color:#1e40af; font-size:0.75rem;"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span></td>
+                                <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getDepartment()) %></td>
+                                <td style="font-size:0.825rem;">
+                                    <strong><%= e.getFormattedDate() %></strong>
+                                    <div style="font-size:0.75rem; color:#64748b;"><%= util.SecurityUtil.escapeHtml(e.getStartTime()) %></div>
                                 </td>
-                                <td style="font-size:0.8rem; color:#64748b;"><%= h.getFormattedRequestedAt() %></td>
+                                <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></td>
+                                <td>
+                                    <% if ("Published".equalsIgnoreCase(e.getStatus())) { %>
+                                        <span class="seat-status-pill open" style="font-size:0.725rem;">Published</span>
+                                    <% } else if ("Draft".equalsIgnoreCase(e.getStatus())) { %>
+                                        <span class="seat-status-pill closed" style="font-size:0.725rem; background:#f1f5f9; color:#475569;">Draft</span>
+                                    <% } else { %>
+                                        <span class="seat-status-pill closed" style="font-size:0.725rem;"><%= util.SecurityUtil.escapeHtml(e.getStatus()) %></span>
+                                    <% } %>
+                                </td>
                                 <td style="text-align:right;">
                                     <div style="display:inline-flex; gap:6px;">
-                                        <form action="<%= request.getContextPath() %>/admin/handover" method="POST" style="margin:0;">
+                                        <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" target="_blank" class="btn btn-outline btn-xs" style="padding: 4px 8px; border-color:#86efac; color:#15803d; background:#f0fdf4; font-weight:700;" title="View &amp; Broadcast via WhatsApp">
+                                            📢 WhatsApp
+                                        </a>
+                                        <a href="<%= request.getContextPath() %>/admin/edit-event?id=<%= e.getId() %>" class="btn btn-outline btn-xs" style="padding: 4px 8px;" title="Edit">
+                                            &#9998; Edit
+                                        </a>
+                                        <form action="<%= request.getContextPath() %>/admin/delete-event" method="POST" onsubmit="return confirm('Are you sure you want to delete this event?');" style="display:inline; margin:0;">
                                             <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                                            <input type="hidden" name="action" value="approve_handover">
-                                            <input type="hidden" name="id" value="<%= h.getId() %>">
-                                            <button type="submit" class="btn btn-primary btn-xs" style="background:#16a34a; border-color:#15803d; font-weight:700;">
-                                                &#10003; Approve
-                                            </button>
-                                        </form>
-                                        <form action="<%= request.getContextPath() %>/admin/handover" method="POST" style="margin:0;" onsubmit="return confirm('Reject this handover request?');">
-                                            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                                            <input type="hidden" name="action" value="reject_handover">
-                                            <input type="hidden" name="id" value="<%= h.getId() %>">
-                                            <button type="submit" class="btn btn-danger btn-xs" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;">
-                                                &times; Reject
+                                            <input type="hidden" name="id" value="<%= e.getId() %>">
+                                            <button type="submit" class="btn btn-danger btn-xs" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;" title="Delete">
+                                                &times;
                                             </button>
                                         </form>
                                     </div>
@@ -507,402 +474,616 @@
                         <%  } 
                            } else { %>
                             <tr>
-                                <td colspan="7" style="text-align:center; padding:1.75rem; color:var(--text-muted); font-size:0.875rem;">
-                                    No pending handover nominations. All active club tenures are verified.
-                                </td>
-                            </tr>
-                        <% } %>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Faculty Coordinators & Academic Mentors Council -->
-        <div class="card" style="margin-bottom: 2rem; border-top: 4px solid #16a34a;">
-            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <div>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                        <span>Faculty Coordinators &amp; Academic Mentors</span>
-                    </h3>
-                    <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
-                        Authorized professors and departmental mentors holding central administrative governance and event moderation rights.
-                    </p>
-                </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddFacultyModal()" style="font-size:0.8rem; font-weight:700; border-color:#16a34a; color:#15803d; background:#f0fdf4;">
-                    + Appoint Faculty Coordinator
-                </button>
-            </div>
-
-            <div class="table-responsive">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th style="min-width:160px;">Faculty Name</th>
-                            <th style="min-width:180px;">Official Email</th>
-                            <th style="min-width:180px;">Department</th>
-                            <th style="min-width:160px;">Designation</th>
-                            <th style="min-width:160px;">Governance Scope</th>
-                            <th>Status</th>
-                            <th style="text-align:right;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% if (facultyCoordinators != null && !facultyCoordinators.isEmpty()) { 
-                            for (User fc : facultyCoordinators) { 
-                                boolean isRootAdmin = "admin@campusconnect.com".equalsIgnoreCase(fc.getEmail());
-                                boolean isSelf = fc.getId() == adminUser.getId();
-                        %>
-                            <tr>
-                                <td>
-                                    <div style="display:flex; align-items:center; gap:8px;">
-                                        <div style="width:32px; height:32px; border-radius:50%; background:#f0fdf4; border:1.5px solid #86efac; color:#16a34a; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; flex-shrink:0;">
-                                            <%= fc.getName().substring(0, 1).toUpperCase() %>
+                                <td colspan="7" style="text-align: center; padding: 3rem 1.5rem;">
+                                    <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:380px; margin:0 auto;">
+                                        <div style="width:54px; height:54px; border-radius:50%; background: #f1f5f9; display:flex; align-items:center; justify-content:center; color:#64748b; margin-bottom:0.85rem;">
+                                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                                            </svg>
                                         </div>
-                                        <div>
-                                            <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(fc.getName()) %></strong>
-                                            <% if (isRootAdmin) { %>
-                                                <span style="font-size:0.65rem; background:#eff6ff; color:#1d4ed8; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:4px;">Primary Super Admin</span>
-                                            <% } else if (isSelf) { %>
-                                                <span style="font-size:0.65rem; background:#fef3c7; color:#b45309; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:4px;">You</span>
-                                            <% } %>
-                                        </div>
+                                        <h4 style="margin:0 0 6px 0; font-size:1.05rem; font-weight:700; color:var(--ltce-navy);">No Events Published Yet</h4>
+                                        <p style="margin:0 0 1rem 0; font-size:0.85rem; color:#64748b; line-height:1.4;">Get your club active on CampusConnect! Publish upcoming workshops, hackathons, and seminars for LTCE students.</p>
+                                        <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary btn-sm" style="background:<%= themeColor %>; border-color:<%= themeColor %>; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                            <span>Create Your First Event</span>
+                                        </a>
                                     </div>
                                 </td>
-                                <td style="font-size:0.825rem; color:#475569;">
-                                    <%= util.SecurityUtil.escapeHtml(fc.getEmail()) %>
-                                    <% if (fc.getPhone() != null && !fc.getPhone().trim().isEmpty()) { %>
-                                        <div style="font-size:0.72rem; color:#94a3b8;"><%= util.SecurityUtil.escapeHtml(fc.getPhone()) %></div>
-                                    <% } %>
-                                </td>
-                                <td style="font-size:0.825rem; color:#334155; font-weight:600;"><%= util.SecurityUtil.escapeHtml(fc.getDepartment() != null ? fc.getDepartment() : "General Administration") %></td>
-                                <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(fc.getAcademicYear() != null ? fc.getAcademicYear() : "Faculty Coordinator") %></td>
-                                <td>
-                                    <% if (fc.getClubName() != null && !fc.getClubName().trim().isEmpty()) { %>
-                                        <span class="role-tag" style="background:#f1f5f9; color:#0f172a; font-weight:700; font-size:0.72rem;">
-                                            <%= util.SecurityUtil.escapeHtml(fc.getClubName()) %>
-                                        </span>
-                                    <% } else { %>
-                                        <span class="role-tag" style="background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.72rem;">
-                                            Central College-Wide
-                                        </span>
-                                    <% } %>
-                                </td>
-                                <td>
-                                    <span class="seat-status-pill open" style="font-size:0.72rem;">
-                                        &#10003; Active Admin
-                                    </span>
-                                </td>
-                                <td style="text-align:right;">
-                                    <% if (!isRootAdmin && !isSelf) { %>
-                                        <form action="<%= request.getContextPath() %>/admin/delete-faculty" method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Revoke Faculty Coordinator access for <%= util.SecurityUtil.escapeHtml(fc.getName()) %>?');">
-                                            <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-                                            <input type="hidden" name="id" value="<%= fc.getId() %>">
-                                            <button type="submit" class="btn btn-outline btn-xs" style="color:#dc2626; border-color:#fca5a5; background:#fff; font-size:0.72rem;" title="Revoke Administrative Access">
-                                                Revoke
-                                            </button>
-                                        </form>
-                                    <% } else { %>
-                                        <span style="font-size:0.75rem; color:#94a3b8;">Protected</span>
-                                    <% } %>
-                                </td>
-                            </tr>
-                        <%  } 
-                           } else { %>
-                            <tr>
-                                <td colspan="7" style="text-align:center; padding:1.5rem; color:var(--text-muted);">
-                                    No additional faculty coordinators registered yet. Click &quot;+ Add Faculty Coordinator&quot; above to appoint.
-                                </td>
                             </tr>
                         <% } %>
                     </tbody>
                 </table>
             </div>
         </div>
+    </div>
 
-        <!-- Super Admin Security Audit Trail Collapsible Card -->
-        <div class="card" style="margin-bottom: 2rem;">
-            <div style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                        <span>Institutional Compliance &amp; Security Audit Trail</span>
-                    </h3>
-                    <p style="font-size:0.775rem; color:var(--text-muted); margin:2px 0 0;">
-                        Immutable audit logs for password resets, identity claims, role transitions, and event moderation.
-                    </p>
+    <!-- ========================================================================================= -->
+    <!-- 2. FACULTY COUNCIL PANE (SUPER ADMIN ONLY) -->
+    <!-- ========================================================================================= -->
+    <% if (adminUser.isAdmin()) { %>
+        <div id="pane-faculty" class="console-pane">
+            <div class="card" style="margin-bottom: 2rem; border-top: 4px solid #16a34a; overflow:hidden;">
+                <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            <span>Faculty Coordinators &amp; Academic Mentors Council</span>
+                        </h3>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
+                            Authorized professors and departmental mentors holding central administrative governance and event moderation rights.
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div style="position:relative;">
+                            <input type="text" id="facultySearchInput" onkeyup="filterFacultyTable()" placeholder="Filter faculty..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 200px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddFacultyModal()" style="font-size:0.8rem; font-weight:700; border-color:#16a34a; color:#15803d; background:#f0fdf4; display:inline-flex; align-items:center; gap:5px;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span>+ Appoint Faculty Coordinator</span>
+                        </button>
+                    </div>
                 </div>
-                <span class="role-tag" style="background:#f1f5f9; color:#475569; font-size:0.7rem;">Live Logging</span>
-            </div>
 
-            <div class="table-responsive">
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th style="min-width:140px;">Timestamp</th>
-                            <th style="min-width:140px;">Initiating User</th>
-                            <th style="min-width:180px;">Action</th>
-                            <th>Details</th>
-                            <th style="min-width:120px;">IP Address</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% if (recentAuditLogs != null && !recentAuditLogs.isEmpty()) { 
-                            for (AuditLog log : recentAuditLogs) { 
-                        %>
+                <!-- Add Faculty Coordinator Collapsible Panel -->
+                <div id="addFacultyPanel" style="display:none; padding: 1.25rem 1.5rem; background: #f0fdf4; border-bottom: 1px solid var(--border-color);">
+                    <div style="margin-bottom:1rem;">
+                        <strong style="color:#166534; font-size:0.95rem; display:inline-flex; align-items:center; gap:6px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                            <span>Appoint / Register New Faculty Coordinator</span>
+                        </strong>
+                        <p style="font-size:0.8rem; color:#4b7256; margin:2px 0 0;">
+                            Grant institutional moderation and event authorization rights to a faculty member or departmental incharge.
+                        </p>
+                    </div>
+                    <form action="<%= request.getContextPath() %>/admin/add-faculty" method="POST">
+                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Faculty Full Name</label>
+                                <input type="text" name="name" class="form-control" placeholder="e.g. Dr. Snehal Junnarkar" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Official College Email</label>
+                                <input type="email" name="email" class="form-control" placeholder="faculty@ltce.in" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Department / Wing</label>
+                                <select name="department" class="form-control" required style="font-size:0.85rem;">
+                                    <option value="Computer Engineering">Computer Engineering</option>
+                                    <option value="CSE (AI &amp; ML)">CSE (AI &amp; ML)</option>
+                                    <option value="CSE (Data Science)">CSE (Data Science)</option>
+                                    <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                    <option value="Electrical Engineering">Electrical Engineering</option>
+                                    <option value="Electronics &amp; Telecom (EXTC)">Electronics &amp; Telecom (EXTC)</option>
+                                    <option value="Institution Innovation Council (IIC)">Institution Innovation Council (IIC)</option>
+                                    <option value="Training &amp; Placement Cell">Training &amp; Placement Cell</option>
+                                    <option value="Applied Science &amp; Humanities">Applied Science &amp; Humanities</option>
+                                    <option value="Faculty Administration">Faculty Administration</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Designation / Title</label>
+                                <input type="text" name="designation" class="form-control" placeholder="e.g. Faculty Coordinator / HOD / Professor" value="Faculty Coordinator" required style="font-size:0.85rem;">
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Associated Club (Scope)</label>
+                                <select name="club_name" class="form-control" style="font-size:0.85rem;">
+                                    <option value="ALL">Central College Governance (All Clubs)</option>
+                                    <option value="CESA">CESA Computer Engg</option>
+                                    <option value="AIMSA">AIMSA (CSE AI &amp; ML)</option>
+                                    <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
+                                    <option value="DSSA">DSSA (Data Science)</option>
+                                    <option value="CSI">CSI Student Chapter</option>
+                                    <option value="GFG Chapter">GFG Student Chapter</option>
+                                    <option value="E-CELL">E-CELL LTCE</option>
+                                    <option value="Technical Vidya">Technical Vidya</option>
+                                    <option value="The English Club">The English Club</option>
+                                    <option value="IIC">IIC LTCE (Innovation Council)</option>
+                                    <option value="T&P Cell">T&amp;P Cell (Placement Wing)</option>
+                                    <option value="AWS Cloud Club">AWS Cloud Club LTCE</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">10-Digit Mobile (Optional)</label>
+                                <input type="tel" name="phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Initial Password</label>
+                                <input type="text" name="password" class="form-control" placeholder="Default: Welcome@LTCE2026" value="Welcome@LTCE2026" style="font-size:0.85rem;">
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddFacultyModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700; background:#16a34a; border-color:#16a34a;">+ Register Faculty Coordinator</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table" id="facultyAdminTable">
+                        <thead>
                             <tr>
-                                <td style="font-size:0.8rem; color:#64748b;"><%= log.getFormattedTimestamp() %></td>
-                                <td style="font-size:0.825rem;">
-                                    <strong><%= util.SecurityUtil.escapeHtml(log.getUserName()) %></strong>
-                                    <span style="font-size:0.7rem; color:#94a3b8;">(<%= log.getUserRole() %>)</span>
-                                </td>
-                                <td>
-                                    <span class="role-tag" style="font-size:0.7rem; background:#f8fafc; border:1px solid #cbd5e1; color:#334155;">
-                                        <%= util.SecurityUtil.escapeHtml(log.getAction()) %>
-                                    </span>
-                                </td>
-                                <td style="font-size:0.825rem; color:#334155;"><%= util.SecurityUtil.escapeHtml(log.getDetails()) %></td>
-                                <td style="font-size:0.775rem; font-family:monospace; color:#64748b;"><%= util.SecurityUtil.escapeHtml(log.getIpAddress()) %></td>
+                                <th style="min-width:160px;">Faculty Name</th>
+                                <th style="min-width:180px;">Official Email</th>
+                                <th style="min-width:180px;">Department</th>
+                                <th style="min-width:160px;">Designation</th>
+                                <th style="min-width:160px;">Governance Scope</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Actions</th>
                             </tr>
-                        <%  } 
-                           } else { %>
+                        </thead>
+                        <tbody>
+                            <% if (facultyCoordinators != null && !facultyCoordinators.isEmpty()) { 
+                                for (User fc : facultyCoordinators) { 
+                                    boolean isRootAdmin = "admin@campusconnect.com".equalsIgnoreCase(fc.getEmail());
+                                    boolean isSelf = fc.getId() == adminUser.getId();
+                            %>
+                                <tr>
+                                    <td>
+                                        <div style="display:flex; align-items:center; gap:8px;">
+                                            <div style="width:32px; height:32px; border-radius:50%; background:#f0fdf4; border:1.5px solid #86efac; color:#16a34a; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; flex-shrink:0;">
+                                                <%= fc.getName().substring(0, 1).toUpperCase() %>
+                                            </div>
+                                            <div>
+                                                <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(fc.getName()) %></strong>
+                                                <% if (isRootAdmin) { %>
+                                                    <span style="font-size:0.65rem; background:#eff6ff; color:#1d4ed8; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:4px;">Primary Super Admin</span>
+                                                <% } else if (isSelf) { %>
+                                                    <span style="font-size:0.65rem; background:#fef3c7; color:#b45309; font-weight:700; padding:1px 6px; border-radius:4px; margin-left:4px;">You</span>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="font-size:0.825rem; color:#475569;">
+                                        <%= util.SecurityUtil.escapeHtml(fc.getEmail()) %>
+                                        <% if (fc.getPhone() != null && !fc.getPhone().trim().isEmpty()) { %>
+                                            <div style="font-size:0.72rem; color:#94a3b8;"><%= util.SecurityUtil.escapeHtml(fc.getPhone()) %></div>
+                                        <% } %>
+                                    </td>
+                                    <td style="font-size:0.825rem; color:#334155; font-weight:600;"><%= util.SecurityUtil.escapeHtml(fc.getDepartment() != null ? fc.getDepartment() : "General Administration") %></td>
+                                    <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(fc.getAcademicYear() != null ? fc.getAcademicYear() : "Faculty Coordinator") %></td>
+                                    <td>
+                                        <% if (fc.getClubName() != null && !fc.getClubName().trim().isEmpty()) { %>
+                                            <span class="role-tag" style="background:#f1f5f9; color:#0f172a; font-weight:700; font-size:0.72rem;">
+                                                <%= util.SecurityUtil.escapeHtml(fc.getClubName()) %>
+                                            </span>
+                                        <% } else { %>
+                                            <span class="role-tag" style="background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:0.72rem;">
+                                                Central College-Wide
+                                            </span>
+                                        <% } %>
+                                    </td>
+                                    <td>
+                                        <span class="seat-status-pill open" style="font-size:0.72rem;">
+                                            &#10003; Active Admin
+                                        </span>
+                                    </td>
+                                    <td style="text-align:right;">
+                                        <% if (!isRootAdmin && !isSelf) { %>
+                                            <form action="<%= request.getContextPath() %>/admin/delete-faculty" method="POST" style="margin:0; display:inline;" onsubmit="return confirm('Revoke Faculty Coordinator access for <%= util.SecurityUtil.escapeHtml(fc.getName()) %>?');">
+                                                <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+                                                <input type="hidden" name="id" value="<%= fc.getId() %>">
+                                                <button type="submit" class="btn btn-outline btn-xs" style="color:#dc2626; border-color:#fca5a5; background:#fff; font-size:0.72rem;" title="Revoke Administrative Access">
+                                                    Revoke
+                                                </button>
+                                            </form>
+                                        <% } else { %>
+                                            <span style="font-size:0.75rem; color:#94a3b8;">Protected</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <%  } 
+                               } else { %>
+                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:1.5rem; color:var(--text-muted);">
+                                        No additional faculty coordinators registered yet. Click &quot;+ Appoint Faculty Coordinator&quot; above to add.
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================================= -->
+        <!-- 3. LEADERSHIP SUCCESSION PANE (SUPER ADMIN ONLY) -->
+        <!-- ========================================================================================= -->
+        <div id="pane-leadership" class="console-pane">
+            <div class="card" style="margin-bottom: 2rem; border-top: 4px solid #2563eb; overflow:hidden;">
+                <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M12 2l10 5H2l10-5z"></path></svg>
+                            <span>Leadership Succession &amp; Faculty Approvals</span>
+                        </h3>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
+                            Review outgoing student nominations for club presidencies, authorize tenures, or exercise direct faculty appointment.
+                        </p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div style="position:relative;">
+                            <input type="text" id="leadershipSearchInput" onkeyup="filterLeadershipTable()" placeholder="Filter nominations..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 200px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </div>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="toggleDirectAppointModal()" style="font-size:0.8rem; font-weight:700;">
+                            + Direct Appoint Lead (Faculty Override)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Direct Appointment Collapsible Panel -->
+                <div id="directAppointPanel" style="display:none; padding: 1.25rem 1.5rem; background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                    <div style="margin-bottom:1rem;">
+                        <strong style="color:var(--ltce-navy); font-size:0.95rem; display:inline-flex; align-items:center; gap:6px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                            <span>Direct Lead Appointment (Faculty Override)</span>
+                        </strong>
+                        <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
+                            Use this if an outgoing student lead graduated or is unavailable to initiate digital handover.
+                        </p>
+                    </div>
+                    <form action="<%= request.getContextPath() %>/admin/handover" method="POST">
+                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                        <input type="hidden" name="action" value="direct_appoint">
+
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Club Chapter</label>
+                                <select name="club_name" class="form-control" required style="font-size:0.85rem;">
+                                    <option value="GDG on Campus LTCE">GDG on Campus LTCE</option>
+                                    <option value="AIMSA">AIMSA (CSE AI &amp; ML)</option>
+                                    <option value="CESA">CESA Computer Engg</option>
+                                    <option value="DSSA">DSSA (Data Science)</option>
+                                    <option value="CSI">CSI Student Chapter</option>
+                                    <option value="GFG Chapter">GFG Student Chapter</option>
+                                    <option value="E-CELL">E-CELL LTCE</option>
+                                    <option value="Technical Vidya">Technical Vidya</option>
+                                    <option value="The English Club">The English Club</option>
+                                    <option value="IIC">IIC LTCE (Innovation Council)</option>
+                                    <option value="T&P Cell">T&amp;P Cell (Placement Wing)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Slot Type</label>
+                                <select name="slot_type" class="form-control" required style="font-size:0.85rem;">
+                                    <option value="LEAD">Main Lead / President (Slot 1)</option>
+                                    <option value="CO_LEAD">Co-Lead / Vice President (Slot 2)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Nominee Legal Name</label>
+                                <input type="text" name="name" class="form-control" placeholder="Student Full Name" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">College Email</label>
+                                <input type="email" name="email" class="form-control" placeholder="student@ltce.in" required style="font-size:0.85rem;">
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">10-Digit Phone</label>
+                                <input type="tel" name="phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">PRN / Roll No.</label>
+                                <input type="text" name="prn" class="form-control" placeholder="e.g. 2022016400..." style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Department</label>
+                                <input type="text" name="department" class="form-control" placeholder="e.g. Computer Engineering" value="Computer Engineering" style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Academic Year</label>
+                                <input type="text" name="academic_year" class="form-control" placeholder="e.g. TE - 3rd Year" value="TE - 3rd Year" style="font-size:0.85rem;">
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="toggleDirectAppointModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">Issue Official Appointment</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="admin-table" id="leadershipAdminTable">
+                        <thead>
                             <tr>
-                                <td colspan="5" style="text-align:center; padding:1.5rem; color:var(--text-muted);">
-                                    Audit logging initialized. System operations are actively tracked.
-                                </td>
+                                <th>Club Chapter</th>
+                                <th>Slot</th>
+                                <th>Outgoing Lead</th>
+                                <th>Nominated Successor</th>
+                                <th>Contact &amp; PRN</th>
+                                <th>Nominated At</th>
+                                <th style="text-align:right;">Faculty Action</th>
                             </tr>
-                        <% } %>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            <% if (pendingHandovers != null && !pendingHandovers.isEmpty()) { 
+                                for (LeadershipHandover h : pendingHandovers) { 
+                            %>
+                                <tr>
+                                    <td><strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(h.getClubName()) %></strong></td>
+                                    <td><span class="role-tag" style="background:#eff6ff; color:#1e40af; font-size:0.7rem;"><%= h.getSlotType() %></span></td>
+                                    <td style="font-size:0.85rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(h.getOutgoingUserName() != null ? h.getOutgoingUserName() : "System Pre-seed") %></td>
+                                    <td>
+                                        <strong style="color:var(--ltce-blue);"><%= util.SecurityUtil.escapeHtml(h.getSuccessorName()) %></strong>
+                                        <div style="font-size:0.775rem; color:#64748b;"><%= util.SecurityUtil.escapeHtml(h.getSuccessorEmail()) %></div>
+                                    </td>
+                                    <td style="font-size:0.8rem; color:#475569;">
+                                        PRN: <strong><%= util.SecurityUtil.escapeHtml(h.getSuccessorPrn()) %></strong><br>
+                                        Tel: <%= util.SecurityUtil.escapeHtml(h.getSuccessorPhone()) %>
+                                    </td>
+                                    <td style="font-size:0.8rem; color:#64748b;"><%= h.getFormattedRequestedAt() %></td>
+                                    <td style="text-align:right;">
+                                        <div style="display:inline-flex; gap:6px;">
+                                            <form action="<%= request.getContextPath() %>/admin/handover" method="POST" style="margin:0;">
+                                                <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                                                <input type="hidden" name="action" value="approve_handover">
+                                                <input type="hidden" name="id" value="<%= h.getId() %>">
+                                                <button type="submit" class="btn btn-primary btn-xs" style="background:#16a34a; border-color:#15803d; font-weight:700;">
+                                                    &#10003; Approve
+                                                </button>
+                                            </form>
+                                            <form action="<%= request.getContextPath() %>/admin/handover" method="POST" style="margin:0;" onsubmit="return confirm('Reject this handover request?');">
+                                                <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                                                <input type="hidden" name="action" value="reject_handover">
+                                                <input type="hidden" name="id" value="<%= h.getId() %>">
+                                                <button type="submit" class="btn btn-danger btn-xs" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;">
+                                                    &times; Reject
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <%  } 
+                               } else { %>
+                                <tr>
+                                    <td colspan="7" style="text-align:center; padding:1.75rem; color:var(--text-muted); font-size:0.875rem;">
+                                        No pending handover nominations. All active club tenures are verified.
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     <% } %>
 
-    <!-- Managed Events Table -->
-    <div class="card" style="margin-bottom: 2rem; overflow:hidden;">
-        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--secondary);">
-                <%= adminUser.isAdmin() ? "All Platform Events Directory" : ("Events Managed by " + adminUser.getClubName()) %>
-            </h3>
-            <span style="font-size:0.85rem; color:var(--text-muted);"><%= events != null ? events.size() : 0 %> Events Listed</span>
-        </div>
-
-        <div class="table-responsive">
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th style="min-width: 200px;">Event Title</th>
-                        <th>Category</th>
-                        <th>Department</th>
-                        <th style="min-width: 110px;">Date &amp; Time</th>
-                        <th>Venue</th>
-                        <th>Status</th>
-                        <th style="min-width: 120px; text-align:right;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% if (events != null && !events.isEmpty()) { 
-                        for (Event e : events) { 
-                    %>
-                        <tr>
-                            <td>
-                                <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" style="font-weight: 700; color: var(--ltce-blue-dark); text-decoration:none;">
-                                    <%= util.SecurityUtil.escapeHtml(e.getTitle()) %>
-                                </a>
-                                <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">
-                                    Org: <%= util.SecurityUtil.escapeHtml(e.getOrganizerName()) %>
-                                </div>
-                            </td>
-                            <td><span class="role-tag" style="background:#eff6ff; color:#1e40af; font-size:0.75rem;"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span></td>
-                            <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getDepartment()) %></td>
-                            <td style="font-size:0.825rem;">
-                                <strong><%= e.getFormattedDate() %></strong>
-                                <div style="font-size:0.75rem; color:#64748b;"><%= util.SecurityUtil.escapeHtml(e.getStartTime()) %></div>
-                            </td>
-                            <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></td>
-                            <td>
-                                <% if ("Published".equalsIgnoreCase(e.getStatus())) { %>
-                                    <span class="seat-status-pill open" style="font-size:0.725rem;">Published</span>
-                                <% } else if ("Draft".equalsIgnoreCase(e.getStatus())) { %>
-                                    <span class="seat-status-pill closed" style="font-size:0.725rem; background:#f1f5f9; color:#475569;">Draft</span>
-                                <% } else { %>
-                                    <span class="seat-status-pill closed" style="font-size:0.725rem;"><%= util.SecurityUtil.escapeHtml(e.getStatus()) %></span>
-                                <% } %>
-                            </td>
-                            <td style="text-align:right;">
-                                <div style="display:inline-flex; gap:6px;">
-                                    <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" target="_blank" class="btn btn-outline btn-xs" style="padding: 4px 8px; border-color:#86efac; color:#15803d; background:#f0fdf4; font-weight:700;" title="View & Broadcast via WhatsApp">
-                                        📢 WhatsApp
-                                    </a>
-                                    <a href="<%= request.getContextPath() %>/admin/edit-event?id=<%= e.getId() %>" class="btn btn-outline btn-xs" style="padding: 4px 8px;" title="Edit">
-                                        &#9998; Edit
-                                    </a>
-                                    <form action="<%= request.getContextPath() %>/admin/delete-event" method="POST" onsubmit="return confirm('Are you sure you want to delete this event?');" style="display:inline; margin:0;">
-                                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                                        <input type="hidden" name="id" value="<%= e.getId() %>">
-                                        <button type="submit" class="btn btn-danger btn-xs" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;" title="Delete">
-                                            &times;
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    <%  } 
-                       } else { %>
-                        <tr>
-                            <td colspan="7" style="text-align: center; padding: 3rem 1.5rem;">
-                                <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:380px; margin:0 auto;">
-                                    <div style="width:54px; height:54px; border-radius:50%; background: #f1f5f9; display:flex; align-items:center; justify-content:center; color:#64748b; margin-bottom:0.85rem;">
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                                        </svg>
-                                    </div>
-                                    <h4 style="margin:0 0 6px 0; font-size:1.05rem; font-weight:700; color:var(--ltce-navy);">No Events Published Yet</h4>
-                                    <p style="margin:0 0 1rem 0; font-size:0.85rem; color:#64748b; line-height:1.4;">Get your club active on CampusConnect! Publish upcoming workshops, hackathons, and seminars for LTCE students.</p>
-                                    <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary btn-sm" style="background:<%= themeColor %>; border-color:<%= themeColor %>; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                        <span>Create Your First Event</span>
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    <% } %>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Recent Student Registrations Feed -->
-    <div class="card" style="overflow:hidden;">
-        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--secondary);">Recent Registrations</h3>
-            <a href="<%= request.getContextPath() %>/admin/registrations" style="font-size:0.85rem; font-weight:600;">View Attendee Directory &rarr;</a>
-        </div>
-
-        <div class="table-responsive">
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th style="min-width: 150px;">Student Name</th>
-                        <th style="min-width: 180px;">College Email</th>
-                        <th style="min-width: 180px;">Department &amp; Year</th>
-                        <th style="min-width: 200px;">Event</th>
-                        <th style="min-width: 140px;">Registered At</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% if (recentRegs != null && !recentRegs.isEmpty()) { 
-                        for (Registration reg : recentRegs) { 
-                    %>
-                        <tr>
-                            <td><strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong></td>
-                            <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
-                            <td style="color:#475569; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %> (<%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %>)</td>
-                            <td>
-                                <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="font-weight:600; color:var(--primary); font-size:0.875rem;">
-                                    <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>
-                                </a>
-                            </td>
-                            <td style="font-size:0.8rem; color:#64748b;"><%= reg.getFormattedRegisteredAt() %></td>
-                            <td>
-                                <span class="seat-status-pill open" style="font-size:0.725rem;">&#10003; <%= util.SecurityUtil.escapeHtml(reg.getStatus()) %></span>
-                            </td>
-                        </tr>
-                    <%  } 
-                       } else { %>
-                        <tr>
-                            <td colspan="6" style="text-align: center; padding: 2.75rem 1.5rem;">
-                                <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:360px; margin:0 auto;">
-                                    <div style="width:50px; height:50px; border-radius:50%; background: #f8fafc; border: 1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8; margin-bottom:0.75rem;">
-                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                            <circle cx="9" cy="7" r="4"></circle>
-                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                        </svg>
-                                    </div>
-                                    <h4 style="margin:0 0 4px 0; font-size:1rem; font-weight:700; color:#475569;">No Registrations Recorded Yet</h4>
-                                    <p style="margin:0; font-size:0.825rem; color:#94a3b8;">When students register for your club events, their passes and roll details will populate here in real time.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    <% } %>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
     <!-- ========================================================================================= -->
-    <!-- CLUB PRESIDENT ONLY: Handover & Succession Nomination Card (End-of-Term Priority) -->
+    <!-- 4. ATTENDEE ROSTERS PANE -->
     <!-- ========================================================================================= -->
-    <% if (adminUser.isClubPresident()) { %>
-        <div class="card" style="margin-top: 2rem; margin-bottom: 2rem; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 1.25rem 1.5rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div id="pane-attendees" class="console-pane">
+        <div class="card" style="overflow:hidden; margin-bottom: 2rem;">
+            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div>
-                    <div style="display:flex; align-items:center; gap:6px;">
-                        <span style="font-size:0.72rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">End-of-Tenure Governance</span>
-                    </div>
-                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin:2px 0 0; display:flex; align-items:center; gap:8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<%= themeColor %>" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                        <span>Leadership Succession &amp; Handover Nomination</span>
+                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--secondary); margin:0;">
+                        Attendee Rosters &amp; Recent Registrations
                     </h3>
-                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 3px 0 0; max-width:650px;">
-                        Preparing to pass on the leadership baton for the next academic tenure? Nominate your eligible junior successor for official Super Admin (Faculty Coordinator) authorization.
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
+                        Real-time student registration logs, verified college PRNs, and confirmed passes.
                     </p>
                 </div>
-                <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()" style="font-weight:600; font-size:0.8rem; background:#fff; border-color:#cbd5e1;">
-                    Nominate Next Successor &rarr;
-                </button>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="position:relative;">
+                        <input type="text" id="attendeesSearchInput" onkeyup="filterAttendeesTable()" placeholder="Filter attendees..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 220px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:600;" title="Export Attendee List as CSV">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <span>Export CSV</span>
+                    </a>
+                    <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-primary btn-sm" style="font-size:0.8rem; font-weight:600; background:<%= themeColor %>; border-color:<%= themeColor %>;">
+                        Full Directory &rarr;
+                    </a>
+                </div>
             </div>
 
-            <div id="presidentHandoverPanel" style="display:none; margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid #e2e8f0;">
-                <form action="<%= request.getContextPath() %>/admin/handover" method="POST">
-                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                    <input type="hidden" name="action" value="initiate_handover">
+            <div class="table-responsive">
+                <table class="admin-table" id="attendeesAdminTable">
+                    <thead>
+                        <tr>
+                            <th style="min-width: 150px;">Student Name</th>
+                            <th style="min-width: 180px;">College Email</th>
+                            <th style="min-width: 180px;">Department &amp; Year</th>
+                            <th style="min-width: 200px;">Event</th>
+                            <th style="min-width: 140px;">Registered At</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (recentRegs != null && !recentRegs.isEmpty()) { 
+                            for (Registration reg : recentRegs) { 
+                        %>
+                            <tr>
+                                <td><strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong></td>
+                                <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
+                                <td style="color:#475569; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %> (<%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %>)</td>
+                                <td>
+                                    <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="font-weight:600; color:var(--primary); font-size:0.875rem;">
+                                        <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>
+                                    </a>
+                                </td>
+                                <td style="font-size:0.8rem; color:#64748b;"><%= reg.getFormattedRegisteredAt() %></td>
+                                <td>
+                                    <span class="seat-status-pill open" style="font-size:0.725rem;">&#10003; <%= util.SecurityUtil.escapeHtml(reg.getStatus()) %></span>
+                                </td>
+                            </tr>
+                        <%  } 
+                           } else { %>
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2.75rem 1.5rem;">
+                                    <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:360px; margin:0 auto;">
+                                        <div style="width:50px; height:50px; border-radius:50%; background: #f8fafc; border: 1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8; margin-bottom:0.75rem;">
+                                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                                <circle cx="9" cy="7" r="4"></circle>
+                                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                            </svg>
+                                        </div>
+                                        <h4 style="margin:0 0 4px 0; font-size:1rem; font-weight:700; color:#475569;">No Registrations Recorded Yet</h4>
+                                        <p style="margin:0; font-size:0.825rem; color:#94a3b8;">When students register for campus events, their passes and roll details will populate here in real time.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Successor Full Name</label>
-                            <input type="text" name="successor_name" class="form-control" placeholder="Candidate's Name" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Successor College Email</label>
-                            <input type="email" name="successor_email" class="form-control" placeholder="candidate@ltce.in" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">10-Digit Mobile Number</label>
-                            <input type="tel" name="successor_phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">College PRN / Roll No.</label>
-                            <input type="text" name="successor_prn" class="form-control" placeholder="e.g. 2023016400..." required style="font-size:0.85rem;">
-                        </div>
+    <!-- ========================================================================================= -->
+    <!-- 5. SECURITY AUDIT TRAIL PANE (SUPER ADMIN ONLY) -->
+    <!-- ========================================================================================= -->
+    <% if (adminUser.isAdmin()) { %>
+        <div id="pane-audit" class="console-pane">
+            <div class="card" style="margin-bottom: 2rem; overflow:hidden;">
+                <div style="padding: 1.15rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            <span>Institutional Compliance &amp; Security Audit Trail</span>
+                        </h3>
+                        <p style="font-size:0.775rem; color:var(--text-muted); margin:2px 0 0;">
+                            Immutable audit logs for password resets, identity claims, role transitions, and event moderation.
+                        </p>
                     </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div style="position:relative;">
+                            <input type="text" id="auditSearchInput" onkeyup="filterAuditTable()" placeholder="Filter audit trail..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 220px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </div>
+                        <span class="role-tag" style="background:#f1f5f9; color:#475569; font-size:0.7rem;">Live Logging</span>
+                    </div>
+                </div>
 
-                    <div style="display:grid; grid-template-columns: 1fr 1fr 2fr; gap:12px; margin-bottom:12px;">
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Department</label>
-                            <input type="text" name="department" class="form-control" value="<%= adminUser.getDepartment() %>" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Academic Year</label>
-                            <input type="text" name="academic_year" class="form-control" value="TE - 3rd Year" required style="font-size:0.85rem;">
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size:0.775rem;">Brief Handover Note for Faculty</label>
-                            <input type="text" name="notes" class="form-control" placeholder="e.g. Recommended for upcoming 2026-27 council" style="font-size:0.85rem;">
-                        </div>
-                    </div>
+                <div class="table-responsive">
+                    <table class="admin-table" id="auditAdminTable">
+                        <thead>
+                            <tr>
+                                <th style="min-width:140px;">Timestamp</th>
+                                <th style="min-width:140px;">Initiating User</th>
+                                <th style="min-width:180px;">Action</th>
+                                <th>Details</th>
+                                <th style="min-width:120px;">IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (recentAuditLogs != null && !recentAuditLogs.isEmpty()) { 
+                                for (AuditLog log : recentAuditLogs) { 
+                            %>
+                                <tr>
+                                    <td style="font-size:0.8rem; color:#64748b;"><%= log.getFormattedTimestamp() %></td>
+                                    <td style="font-size:0.825rem;">
+                                        <strong><%= util.SecurityUtil.escapeHtml(log.getUserName()) %></strong>
+                                        <span style="font-size:0.7rem; color:#94a3b8;">(<%= log.getUserRole() %>)</span>
+                                    </td>
+                                    <td>
+                                        <span class="role-tag" style="font-size:0.7rem; background:#f8fafc; border:1px solid #cbd5e1; color:#334155;">
+                                            <%= util.SecurityUtil.escapeHtml(log.getAction()) %>
+                                        </span>
+                                    </td>
+                                    <td style="font-size:0.825rem; color:#334155;"><%= util.SecurityUtil.escapeHtml(log.getDetails()) %></td>
+                                    <td style="font-size:0.775rem; font-family:monospace; color:#64748b;"><%= util.SecurityUtil.escapeHtml(log.getIpAddress()) %></td>
+                                </tr>
+                            <%  } 
+                               } else { %>
+                                <tr>
+                                    <td colspan="5" style="text-align:center; padding:1.5rem; color:var(--text-muted);">
+                                        Audit logging initialized. System operations are actively tracked.
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    <% } %>
 
-                    <div style="display:flex; justify-content:flex-end; gap:8px;">
-                        <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()">Cancel</button>
-                        <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">Submit for Faculty Approval</button>
+    <!-- ========================================================================================= -->
+    <!-- 6. TENURE SUCCESSION PANE (CLUB PRESIDENT ONLY) -->
+    <!-- ========================================================================================= -->
+    <% if (adminUser.isClubPresident()) { %>
+        <div id="pane-handover" class="console-pane">
+            <div class="card" style="margin-bottom: 2rem; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 10px; padding: 1.25rem 1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span style="font-size:0.72rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">End-of-Tenure Governance</span>
+                        </div>
+                        <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin:2px 0 0; display:flex; align-items:center; gap:8px;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<%= themeColor %>" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            <span>Leadership Succession &amp; Handover Nomination</span>
+                        </h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin: 3px 0 0; max-width:650px;">
+                            Preparing to pass on the leadership baton for the next academic tenure? Nominate your eligible junior successor for official Super Admin (Faculty Coordinator) authorization.
+                        </p>
                     </div>
-                </form>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()" style="font-weight:600; font-size:0.8rem; background:#fff; border-color:#cbd5e1;">
+                        Nominate Next Successor &rarr;
+                    </button>
+                </div>
+
+                <div id="presidentHandoverPanel" style="display:none; margin-top:1.25rem; padding-top:1.25rem; border-top:1px solid #e2e8f0;">
+                    <form action="<%= request.getContextPath() %>/admin/handover" method="POST">
+                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                        <input type="hidden" name="action" value="initiate_handover">
+
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Successor Full Name</label>
+                                <input type="text" name="successor_name" class="form-control" placeholder="Candidate's Name" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Successor College Email</label>
+                                <input type="email" name="successor_email" class="form-control" placeholder="candidate@ltce.in" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">10-Digit Mobile Number</label>
+                                <input type="tel" name="successor_phone" class="form-control" placeholder="Mobile Number" pattern="[0-9]{10}" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">College PRN / Roll No.</label>
+                                <input type="text" name="successor_prn" class="form-control" placeholder="e.g. 2023016400..." required style="font-size:0.85rem;">
+                            </div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: 1fr 1fr 2fr; gap:12px; margin-bottom:12px;">
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Department</label>
+                                <input type="text" name="department" class="form-control" value="<%= adminUser.getDepartment() %>" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Academic Year</label>
+                                <input type="text" name="academic_year" class="form-control" value="TE - 3rd Year" required style="font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.775rem;">Brief Handover Note for Faculty</label>
+                                <input type="text" name="notes" class="form-control" placeholder="e.g. Recommended for upcoming 2026-27 council" style="font-size:0.85rem;">
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; gap:8px;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="togglePresidentHandoverModal()">Cancel</button>
+                            <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">Submit for Faculty Approval</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     <% } %>
@@ -995,6 +1176,83 @@
 </div>
 
 <script>
+// Modular Console Tab View Controller
+function switchConsoleTab(tabKey) {
+    if (!tabKey) tabKey = 'events';
+
+    // 1. Hide all console panes
+    var panes = document.querySelectorAll('.console-pane');
+    panes.forEach(function(p) {
+        p.classList.remove('active');
+    });
+
+    // 2. Remove active highlight from all segmented tab buttons
+    var btns = document.querySelectorAll('.console-nav-bar .tab-btn');
+    btns.forEach(function(b) {
+        b.classList.remove('active');
+    });
+
+    // 3. Activate target pane (with fallback)
+    var targetPane = document.getElementById('pane-' + tabKey);
+    if (targetPane) {
+        targetPane.classList.add('active');
+    } else {
+        var defaultPane = document.getElementById('pane-events');
+        if (defaultPane) defaultPane.classList.add('active');
+        tabKey = 'events';
+    }
+
+    // 4. Activate target tab button
+    var targetBtn = document.getElementById('tabBtn-' + tabKey);
+    if (targetBtn) {
+        targetBtn.classList.add('active');
+    }
+
+    // 5. Update URL hash cleanly without jumping
+    if (history.replaceState) {
+        history.replaceState(null, null, '#' + tabKey);
+    }
+}
+
+// Live Table Search Filter
+function filterTableRows(inputId, tableId) {
+    var input = document.getElementById(inputId);
+    var filter = input ? input.value.toLowerCase().trim() : '';
+    var table = document.getElementById(tableId);
+    if (!table) return;
+    var tbody = table.getElementsByTagName('tbody')[0];
+    if (!tbody) return;
+    var rows = tbody.getElementsByTagName('tr');
+    for (var i = 0; i < rows.length; i++) {
+        // Skip placeholder rows (such as empty list colspan rows)
+        if (rows[i].cells.length === 1 && rows[i].cells[0].colSpan > 1) continue;
+        var text = rows[i].textContent.toLowerCase();
+        rows[i].style.display = (filter === '' || text.indexOf(filter) > -1) ? '' : 'none';
+    }
+}
+
+function filterEventsTable() { filterTableRows('eventsSearchInput', 'eventsAdminTable'); }
+function filterFacultyTable() { filterTableRows('facultySearchInput', 'facultyAdminTable'); }
+function filterLeadershipTable() { filterTableRows('leadershipSearchInput', 'leadershipAdminTable'); }
+function filterAttendeesTable() { filterTableRows('attendeesSearchInput', 'attendeesAdminTable'); }
+function filterAuditTable() { filterTableRows('auditSearchInput', 'auditAdminTable'); }
+
+// Route on Page Load based on Feedback Msg or URL Hash
+document.addEventListener('DOMContentLoaded', function() {
+    var msg = '<%= (msg != null) ? msg : "" %>';
+    var hash = window.location.hash ? window.location.hash.substring(1) : '';
+
+    if (msg.indexOf('faculty') !== -1) {
+        switchConsoleTab('faculty');
+    } else if (msg.indexOf('handover') !== -1 || msg.indexOf('direct_appoint') !== -1) {
+        switchConsoleTab('leadership');
+    } else if (hash && document.getElementById('pane-' + hash)) {
+        switchConsoleTab(hash);
+    } else {
+        switchConsoleTab('events');
+    }
+});
+
 function toggleAddFacultyModal() {
     var p = document.getElementById('addFacultyPanel');
     if (p) {
