@@ -352,7 +352,7 @@ public class AdminEventServlet extends HttpServlet {
         event.setImage(image != null && !image.trim().isEmpty() ? image.trim() : "default_event.jpg");
         event.setStatus(status != null && !status.trim().isEmpty() ? status.trim() : "Published");
         event.setBenefits(benefits != null ? sanitize(benefits) : "");
-        event.setAttendance(attendance != null && !attendance.trim().isEmpty() ? sanitize(attendance) : "Official Duty Leave (Attendance) Provided");
+        event.setAttendance(attendance != null && !attendance.trim().isEmpty() ? sanitize(attendance) : "Attendance Provided");
 
         // Validate Registration Mode and Google Form URL
         if ("EXTERNAL_FORM".equalsIgnoreCase(registrationMode)) {

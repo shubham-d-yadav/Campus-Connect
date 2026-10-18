@@ -240,8 +240,8 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
                         <span class="event-dept-tag" style="margin-bottom:0;"><%= e.getDepartment() %> &bull; <%= e.getEligibleYear() %></span>
                         <% if (e.isDutyLeaveProvided()) { %>
-                            <span style="font-size:0.675rem; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #bbf7d0; padding:1px 6px; border-radius:4px; flex-shrink:0;" title="Official College Duty Leave Provided">
-                                &#127891; Duty Leave
+                            <span style="font-size:0.675rem; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #bbf7d0; padding:1px 6px; border-radius:4px; flex-shrink:0;" title="Attendance Provided">
+                                &#127891; Attendance
                             </span>
                         <% } %>
                     </div>

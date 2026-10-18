@@ -26,7 +26,7 @@
         <div style="margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem;">
             <h1 class="page-title" style="font-size: 1.6rem; margin-bottom: 4px;">Publish Campus Event</h1>
             <p class="page-subtitle" style="font-size: 0.95rem;">
-                Post official flyers, WhatsApp broadcast details, duty leave status, and student perks across LTCE.
+                Post official flyers, WhatsApp broadcast details, attendance status, and student perks across LTCE.
             </p>
         </div>
 
@@ -162,37 +162,27 @@
                           placeholder="Paste WhatsApp message here...&#10;&#10;Example:&#10;✨ NAVRATRI CARNIVAL 2026 ✨&#10;The Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️&#10;&#10;📅 Date: 13th October 2026&#10;⏰ Time: 3:00 PM onwards&#10;📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus&#10;&#10;Official Registration Form: https://forms.gle/..." required></textarea>
             </div>
 
-            <!-- SECTION 4: STUDENT VALUE & ATTENDANCE POLICY (THE 2 KEY FACTORS) -->
+            <!-- SECTION 4: STUDENT VALUE & ATTENDANCE POLICY -->
             <div style="margin-bottom: 1.75rem; padding: 1.25rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm);">
                 <h3 style="font-size: 1.05rem; font-weight: 700; color: #166534; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-                    <span>🎓</span> Attendance &amp; Student Value
+                    <span>🎓</span> Attendance &amp; Student Perks
                 </h3>
                 <p style="font-size: 0.85rem; color: #15803d; margin-bottom: 1rem;">
-                    Specify college duty leave status and event perks so students know the exact benefits of attending.
+                    Specify student attendance policy and optional gifts or swags.
                 </p>
 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                    <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance / Duty Leave (DL) Policy *</label>
+                    <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance Policy *</label>
                     <select id="eventAttendance" name="attendance" class="form-select" style="background:#fff; border-color:#86efac; font-weight:600;">
-                        <option value="Official Duty Leave (Attendance) Provided" selected>&#10003; Duty Leave / Attendance Provided for Students</option>
-                        <option value="No Duty Leave / Attendance Not Provided">&#10007; No Duty Leave / Attendance Not Provided</option>
+                        <option value="Attendance Provided" selected>&#10003; Students Get Attendance</option>
+                        <option value="Attendance Not Provided">&#10007; Attendance Not Provided</option>
                     </select>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Key Perks, Rewards &amp; Goodies (Optional)</label>
+                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Gifts, Swags &amp; Perks (Optional)</label>
                     <input type="text" id="eventBenefits" name="benefits" class="form-control" style="background:#fff;"
-                           placeholder="e.g. Free Devcon passes ($99) for top 5, Official MLH T-shirts & stickers, $500 AI credits, Cash prizes">
-                    
-                    <!-- Quick Add Helper Chips -->
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Free Devcon Passes ($99)')">+ Devcon Passes</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Official T-Shirts & Stickers')">+ T-Shirts &amp; Stickers</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Cash Prizes for Top 3')">+ Cash Prizes</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Certificates of Merit')">+ Merit Certificates</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Seed Funding ($20-$30)')">+ Seed Funding</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Festive Refreshments')">+ Refreshments</button>
-                    </div>
+                           placeholder="Type gifts, swags, goodies, or perks here...">
                 </div>
             </div>
 
@@ -327,16 +317,6 @@ function handlePosterSelect(input) {
             document.getElementById('posterPreviewContainer').style.display = 'block';
         };
         reader.readAsDataURL(input.files[0]);
-    }
-}
-
-function appendPerk(perkText) {
-    var input = document.getElementById('eventBenefits');
-    if (!input) return;
-    if (input.value.trim().length === 0) {
-        input.value = perkText;
-    } else if (!input.value.includes(perkText)) {
-        input.value += ', ' + perkText;
     }
 }
 </script>

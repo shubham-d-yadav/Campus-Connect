@@ -127,7 +127,7 @@ public class Event {
 
     public String getAttendance() { 
         if (attendance == null || attendance.trim().isEmpty()) {
-            return "Official Duty Leave (Attendance) Provided";
+            return "Attendance Provided";
         }
         return attendance; 
     }
@@ -141,13 +141,17 @@ public class Event {
         return attendance != null && !attendance.trim().isEmpty();
     }
 
+    public boolean isAttendanceProvided() {
+        return isDutyLeaveProvided();
+    }
+
     public boolean isDutyLeaveProvided() {
         if (attendance == null || attendance.trim().isEmpty()) return false;
         String a = attendance.toLowerCase();
         if (a.contains("no duty leave") || a.contains("not provided") || a.contains("no attendance") || a.contains("without attendance")) {
             return false;
         }
-        return a.contains("duty leave") || a.contains("attendance provided") || a.contains("dl provided");
+        return a.contains("attendance provided") || a.contains("students get attendance") || a.contains("duty leave") || a.contains("dl provided");
     }
 
     public int getRegisteredCount() { return registeredCount; }

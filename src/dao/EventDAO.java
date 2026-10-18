@@ -346,7 +346,7 @@ public class EventDAO {
             ps.setString(17, event.getStatus() != null ? event.getStatus() : "Published");
             ps.setInt(18, event.getCreatedBy());
             ps.setString(19, event.getBenefits() != null ? event.getBenefits() : "");
-            ps.setString(20, event.getAttendance() != null ? event.getAttendance() : "Official Duty Leave (Attendance) Provided");
+            ps.setString(20, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
             ps.setString(21, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
             ps.setString(22, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
 
@@ -396,7 +396,7 @@ public class EventDAO {
             ps.setString(16, event.getImage());
             ps.setString(17, event.getStatus());
             ps.setString(18, event.getBenefits() != null ? event.getBenefits() : "");
-            ps.setString(19, event.getAttendance() != null ? event.getAttendance() : "Official Duty Leave (Attendance) Provided");
+            ps.setString(19, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
             ps.setString(20, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
             ps.setString(21, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
             ps.setInt(22, event.getId());

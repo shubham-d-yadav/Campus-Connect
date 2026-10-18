@@ -35,7 +35,7 @@
     <div class="card" style="padding: 2.25rem;">
         <div style="margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem;">
             <h1 class="page-title" style="font-size: 1.6rem; margin-bottom: 4px;">Modify Campus Event</h1>
-            <p class="page-subtitle" style="font-size: 0.95rem;">Update flyer, circular description, duty leave status, venue, or perks.</p>
+            <p class="page-subtitle" style="font-size: 0.95rem;">Update flyer, circular description, attendance status, venue, or perks.</p>
         </div>
 
         <% if (error != null) { %>
@@ -155,30 +155,25 @@
             <!-- SECTION 4: STUDENT VALUE & ATTENDANCE POLICY -->
             <div style="margin-bottom: 1.75rem; padding: 1.25rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm);">
                 <h3 style="font-size: 1.05rem; font-weight: 700; color: #166534; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-                    <span>🎓</span> Attendance &amp; Student Value
+                    <span>🎓</span> Attendance &amp; Student Perks
                 </h3>
+                <p style="font-size: 0.85rem; color: #15803d; margin-bottom: 1rem;">
+                    Specify student attendance policy and optional gifts or swags.
+                </p>
 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                    <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance / Duty Leave (DL) Policy *</label>
+                    <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance Policy *</label>
                     <select id="eventAttendance" name="attendance" class="form-select" style="background:#fff; border-color:#86efac; font-weight:600;">
-                        <option value="Official Duty Leave (Attendance) Provided" <%= event.isDutyLeaveProvided() ? "selected" : "" %>>&#10003; Duty Leave / Attendance Provided for Students</option>
-                        <option value="No Duty Leave / Attendance Not Provided" <%= !event.isDutyLeaveProvided() ? "selected" : "" %>>&#10007; No Duty Leave / Attendance Not Provided</option>
+                        <option value="Attendance Provided" <%= event.isDutyLeaveProvided() ? "selected" : "" %>>&#10003; Students Get Attendance</option>
+                        <option value="Attendance Not Provided" <%= !event.isDutyLeaveProvided() ? "selected" : "" %>>&#10007; Attendance Not Provided</option>
                     </select>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Key Perks, Rewards &amp; Goodies (Optional)</label>
+                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Gifts, Swags &amp; Perks (Optional)</label>
                     <input type="text" id="eventBenefits" name="benefits" class="form-control" style="background:#fff;"
                            value="<%= util.SecurityUtil.escapeHtml(event.getBenefits() != null ? event.getBenefits() : "") %>"
-                           placeholder="e.g. Free Devcon passes ($99), MLH T-shirts & stickers, $500 AI credits, Cash prizes">
-                    
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Free Devcon Passes ($99)')">+ Devcon Passes</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Official T-Shirts & Stickers')">+ T-Shirts &amp; Stickers</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Cash Prizes for Top 3')">+ Cash Prizes</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Certificates of Merit')">+ Merit Certificates</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Seed Funding ($20-$30)')">+ Seed Funding</button>
-                    </div>
+                           placeholder="Type gifts, swags, goodies, or perks here...">
                 </div>
             </div>
 
@@ -310,16 +305,6 @@ function handlePosterSelect(input) {
             document.getElementById('posterPreviewContainer').style.display = 'block';
         };
         reader.readAsDataURL(input.files[0]);
-    }
-}
-
-function appendPerk(perkText) {
-    var input = document.getElementById('eventBenefits');
-    if (!input) return;
-    if (input.value.trim().length === 0) {
-        input.value = perkText;
-    } else if (!input.value.includes(perkText)) {
-        input.value += ', ' + perkText;
     }
 }
 </script>

@@ -113,19 +113,19 @@
                 </div>
             </div>
 
-            <!-- Attendance / Duty Leave Banner -->
+            <!-- Attendance Policy Banner -->
             <% if (event.hasAttendance()) { %>
                 <div class="attendance-notice-box" style="background:<%= event.isDutyLeaveProvided() ? "#f0fdf4" : "#f8fafc" %>; border:1px solid <%= event.isDutyLeaveProvided() ? "#bbf7d0" : "#e2e8f0" %>; border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; align-items:flex-start; gap:12px;">
                     <span style="font-size:1.4rem; line-height:1;"><%= event.isDutyLeaveProvided() ? "&#127891;" : "&#8505;" %></span>
                     <div>
                         <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "#475569" %>; font-size:0.95rem;">
-                            Attendance Policy: <%= util.SecurityUtil.escapeHtml(event.getAttendance()) %>
+                            Attendance Policy: <%= event.isDutyLeaveProvided() ? "Students Get Attendance" : "Attendance Not Provided" %>
                         </div>
                         <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "#64748b" %>; line-height:1.4;">
                             <% if (event.isDutyLeaveProvided()) { %>
-                                Official Duty Leave (DL) / College attendance will be officially recorded by the department for all participating students.
+                                College attendance will be officially recorded by the department for all participating students.
                             <% } else { %>
-                                Official Duty Leave / College attendance is not provided for this activity (session held outside academic hours or optional participation).
+                                College attendance is not provided for this activity (session held outside academic hours or optional participation).
                             <% } %>
                         </p>
                     </div>
@@ -235,10 +235,10 @@
                 <div><strong>Deadline:</strong> <%= event.getFormattedDeadline() %></div>
                 <div><strong>Registration Fee:</strong> <span style="color:var(--success); font-weight:700;">FREE (Sponsored)</span></div>
                 <% if (event.hasAttendance()) { %>
-                    <div><strong>Attendance:</strong> <span style="color:<%= event.isDutyLeaveProvided() ? "var(--success)" : "var(--text-primary)" %>; font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getAttendance()) %></span></div>
+                    <div><strong>Attendance:</strong> <span style="color:<%= event.isDutyLeaveProvided() ? "var(--success)" : "var(--text-muted)" %>; font-weight:700;"><%= event.isDutyLeaveProvided() ? "Provided" : "Not Provided" %></span></div>
                 <% } %>
                 <% if (event.hasBenefits()) { %>
-                    <div><strong>Perks:</strong> <span style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getBenefits()) %></span></div>
+                    <div><strong>Gifts &amp; Swags:</strong> <span style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getBenefits()) %></span></div>
                 <% } %>
             </div>
 

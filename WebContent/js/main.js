@@ -269,10 +269,11 @@ function initShareButtons() {
 
             let extraInfo = '';
             if (attendance) {
-                extraInfo += `🎓 *Attendance Policy:* ${attendance}\n`;
+                const attText = (attendance.toLowerCase().includes('not provided') || attendance.toLowerCase().includes('no attendance')) ? 'Not Provided' : 'Provided for Students';
+                extraInfo += `🎓 *Attendance:* ${attText}\n`;
             }
             if (benefits) {
-                extraInfo += `🎁 *Perks & Rewards:* ${benefits}\n`;
+                extraInfo += `🎁 *Gifts & Swags:* ${benefits}\n`;
             }
 
             const text = encodeURIComponent(
