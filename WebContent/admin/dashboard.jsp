@@ -45,8 +45,8 @@
             <% if (adminUser.isClubPresident()) { %>
                 <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex-shrink: 0;">
             <% } else { %>
-                <div style="width: 54px; height: 54px; border-radius: 50%; background: #eff6ff; border: 2px solid #1e3a8a; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0;">
-                    🛡️
+                <div style="width: 54px; height: 54px; border-radius: 50%; background: #eff6ff; border: 2px solid #1e3a8a; display: flex; align-items: center; justify-content: center; color: #1e3a8a; flex-shrink: 0;">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                 </div>
             <% } %>
             <div>
@@ -78,7 +78,7 @@
             <% } %>
             <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>+ Post New Event</span>
+                <span>Post New Event</span>
             </a>
             <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:6px; font-weight:600;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
@@ -137,7 +137,53 @@
         </div>
     <% } %>
 
-    <!-- 4 Overview Metric Cards -->
+    <style>
+        .admin-metrics-grid .metric-card {
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+        .admin-metrics-grid .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+            border-color: #cbd5e1;
+        }
+        .admin-metrics-grid .metric-card:hover .metric-icon-box {
+            transform: scale(1.08);
+        }
+        .metric-icon-box {
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .metric-icon-box.red {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .live-pulse-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #16a34a;
+            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
+            animation: pulseDot 2s infinite cubic-bezier(0.66, 0, 0, 1);
+            flex-shrink: 0;
+        }
+        @keyframes pulseDot {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+        }
+        .admin-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+        .admin-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+    </style>
+
+    <!-- 4 Overview Metric Cards (Interactive, Live Pulse, Micro-interactions) -->
     <div class="admin-metrics-grid">
         <div class="metric-card">
             <div class="metric-icon-box blue">
@@ -151,6 +197,7 @@
             <div>
                 <div class="metric-label">Total Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("totalEvents") != null) ? stats.get("totalEvents") : 0 %></div>
+                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Published on Campus</div>
             </div>
         </div>
 
@@ -164,6 +211,7 @@
             <div>
                 <div class="metric-label">Upcoming Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("upcomingEvents") != null) ? stats.get("upcomingEvents") : 0 %></div>
+                <div style="font-size:0.72rem; color:#16a34a; font-weight:700; margin-top:2px; display:flex; align-items:center; gap:5px;"><span class="live-pulse-dot"></span> Live &amp; Accepting</div>
             </div>
         </div>
 
@@ -179,6 +227,7 @@
             <div>
                 <div class="metric-label">Total Registrations</div>
                 <div class="metric-number"><%= (stats != null && stats.get("totalRegistrations") != null) ? stats.get("totalRegistrations") : 0 %></div>
+                <div style="font-size:0.72rem; color:#d97706; font-weight:600; margin-top:2px;">Confirmed Passes</div>
             </div>
         </div>
 
@@ -192,6 +241,7 @@
             <div>
                 <div class="metric-label">Completed Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("pastEvents") != null) ? stats.get("pastEvents") : 0 %></div>
+                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Concluded Sessions</div>
             </div>
         </div>
     </div>
@@ -204,8 +254,9 @@
         <div class="card" style="margin-bottom: 2rem; border-top: 4px solid #2563eb;">
             <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <div>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-navy); margin:0;">
-                        🏛️ Leadership Succession &amp; Faculty Approvals
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M12 2l10 5H2l10-5z"></path></svg>
+                        <span>Leadership Succession &amp; Faculty Approvals</span>
                     </h3>
                     <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
                         Review outgoing student nominations for club presidencies, authorize tenures, or exercise direct faculty appointment.
@@ -219,7 +270,10 @@
             <!-- Direct Appointment Collapsible Panel -->
             <div id="directAppointPanel" style="display:none; padding: 1.25rem 1.5rem; background: #f8fafc; border-bottom: 1px solid var(--border-color);">
                 <div style="margin-bottom:1rem;">
-                    <strong style="color:var(--ltce-navy); font-size:0.95rem;">⚡ Direct Lead Appointment (Faculty Override)</strong>
+                    <strong style="color:var(--ltce-navy); font-size:0.95rem; display:inline-flex; align-items:center; gap:6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span>Direct Lead Appointment (Faculty Override)</span>
+                    </strong>
                     <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
                         Use this if an outgoing student lead graduated or is unavailable to initiate digital handover.
                     </p>
@@ -479,8 +533,23 @@
                     <%  } 
                        } else { %>
                         <tr>
-                            <td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
-                                No events found. Create your first event!
+                            <td colspan="7" style="text-align: center; padding: 3rem 1.5rem;">
+                                <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:380px; margin:0 auto;">
+                                    <div style="width:54px; height:54px; border-radius:50%; background: #f1f5f9; display:flex; align-items:center; justify-content:center; color:#64748b; margin-bottom:0.85rem;">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                        </svg>
+                                    </div>
+                                    <h4 style="margin:0 0 6px 0; font-size:1.05rem; font-weight:700; color:var(--ltce-navy);">No Events Published Yet</h4>
+                                    <p style="margin:0 0 1rem 0; font-size:0.85rem; color:#64748b; line-height:1.4;">Get your club active on CampusConnect! Publish upcoming workshops, hackathons, and seminars for LTCE students.</p>
+                                    <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary btn-sm" style="background:<%= themeColor %>; border-color:<%= themeColor %>; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                        <span>Create Your First Event</span>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     <% } %>
@@ -529,8 +598,19 @@
                     <%  } 
                        } else { %>
                         <tr>
-                            <td colspan="6" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
-                                No student registrations recorded yet.
+                            <td colspan="6" style="text-align: center; padding: 2.75rem 1.5rem;">
+                                <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:360px; margin:0 auto;">
+                                    <div style="width:50px; height:50px; border-radius:50%; background: #f8fafc; border: 1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8; margin-bottom:0.75rem;">
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="9" cy="7" r="4"></circle>
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                        </svg>
+                                    </div>
+                                    <h4 style="margin:0 0 4px 0; font-size:1rem; font-weight:700; color:#475569;">No Registrations Recorded Yet</h4>
+                                    <p style="margin:0; font-size:0.825rem; color:#94a3b8;">When students register for your club events, their passes and roll details will populate here in real time.</p>
+                                </div>
                             </td>
                         </tr>
                     <% } %>
@@ -549,8 +629,9 @@
                     <div style="display:flex; align-items:center; gap:6px;">
                         <span style="font-size:0.72rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.04em;">End-of-Tenure Governance</span>
                     </div>
-                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin:2px 0 0;">
-                        🏛️ Leadership Succession &amp; Handover Nomination
+                    <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin:2px 0 0; display:flex; align-items:center; gap:8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="<%= themeColor %>" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <span>Leadership Succession &amp; Handover Nomination</span>
                     </h3>
                     <p style="font-size: 0.8rem; color: var(--text-muted); margin: 3px 0 0; max-width:650px;">
                         Preparing to pass on the leadership baton for the next academic tenure? Nominate your eligible junior successor for official Super Admin (Faculty Coordinator) authorization.
@@ -738,33 +819,51 @@
             <input type="hidden" name="redirectUrl" value="<%= request.getContextPath() %>/admin/dashboard">
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">🌐 Official Web Portal / Site</label>
-                <input type="url" id="modalWebsiteUrl" name="websiteUrl" class="form-control" placeholder="" value="<%= (clubProfile != null && clubProfile.getWebsiteUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getWebsiteUrl()) : "" %>">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span>Official Web Portal / Site</span>
+                </label>
+                <input type="url" id="modalWebsiteUrl" name="websiteUrl" class="form-control" placeholder="https://" value="<%= (clubProfile != null && clubProfile.getWebsiteUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getWebsiteUrl()) : "" %>">
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">💼 LinkedIn Organization URL</label>
-                <input type="url" id="modalLinkedinUrl" name="linkedinUrl" class="form-control" placeholder="" value="<%= (clubProfile != null && clubProfile.getLinkedinUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getLinkedinUrl()) : "" %>">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0a66c2" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                    <span>LinkedIn Organization URL</span>
+                </label>
+                <input type="url" id="modalLinkedinUrl" name="linkedinUrl" class="form-control" placeholder="https://linkedin.com/company/..." value="<%= (clubProfile != null && clubProfile.getLinkedinUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getLinkedinUrl()) : "" %>">
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">📸 Instagram Profile URL</label>
-                <input type="url" id="modalInstagramUrl" name="instagramUrl" class="form-control" placeholder="" value="<%= (clubProfile != null && clubProfile.getInstagramUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getInstagramUrl()) : "" %>">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    <span>Instagram Profile URL</span>
+                </label>
+                <input type="url" id="modalInstagramUrl" name="instagramUrl" class="form-control" placeholder="https://instagram.com/..." value="<%= (clubProfile != null && clubProfile.getInstagramUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getInstagramUrl()) : "" %>">
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">𝕏 Twitter / X Profile URL</label>
-                <input type="url" id="modalTwitterUrl" name="twitterUrl" class="form-control" placeholder="" value="<%= (clubProfile != null && clubProfile.getTwitterUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getTwitterUrl()) : "" %>">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    <span>X / Twitter Profile URL</span>
+                </label>
+                <input type="url" id="modalTwitterUrl" name="twitterUrl" class="form-control" placeholder="https://x.com/..." value="<%= (clubProfile != null && clubProfile.getTwitterUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getTwitterUrl()) : "" %>">
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">🐙 GitHub Organization URL (Optional)</label>
-                <input type="url" id="modalGithubUrl" name="githubUrl" class="form-control" placeholder="" value="<%= (clubProfile != null && clubProfile.getGithubUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getGithubUrl()) : "" %>">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    <span>GitHub Organization URL (Optional)</span>
+                </label>
+                <input type="url" id="modalGithubUrl" name="githubUrl" class="form-control" placeholder="https://github.com/..." value="<%= (clubProfile != null && clubProfile.getGithubUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getGithubUrl()) : "" %>">
             </div>
 
             <div class="form-group" style="margin-bottom:1.25rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">💬 Discord Server / Community Invite (Optional)</label>
-                <input type="url" id="modalDiscordUrl" name="discordUrl" class="form-control" placeholder="" value="<%= (clubProfile != null && clubProfile.getDiscordUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getDiscordUrl()) : "" %>">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                    <span>Discord Server / Community Invite (Optional)</span>
+                </label>
+                <input type="url" id="modalDiscordUrl" name="discordUrl" class="form-control" placeholder="https://discord.gg/..." value="<%= (clubProfile != null && clubProfile.getDiscordUrl() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getDiscordUrl()) : "" %>">
             </div>
 
             <div id="modalAlertMsg" style="display:none; padding:8px 12px; border-radius:6px; font-size:0.8rem; margin-bottom:1rem;"></div>
@@ -773,7 +872,10 @@
                 <a href="<%= request.getContextPath() %>/clubs" target="_blank" style="font-size:0.75rem; color:#64748b; text-decoration:none;">Preview on Directory &rarr;</a>
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="closeClubLinksModal()">Cancel</button>
-                    <button type="submit" id="modalSaveBtn" class="btn btn-primary btn-sm" style="font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>;">&#128190; Save Official Handles</button>
+                    <button type="submit" id="modalSaveBtn" class="btn btn-primary btn-sm" style="font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>; display:inline-flex; align-items:center; gap:6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>Save Official Handles</span>
+                    </button>
                 </div>
             </div>
         </form>
