@@ -402,6 +402,85 @@ public class UserDAO {
         return user;
     }
 
+    public List<User> getAllFacultyCoordinators() {
+        List<User> list = new ArrayList<>();
+        String sql = "SELECT * FROM users WHERE role = 'ADMIN' OR slot_type LIKE '%FACULTY%' ORDER BY id ASC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(mapUserFromResultSet(rs));
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.getAllFacultyCoordinators] " + e.getMessage());
+        }
+        return list;
+    }
+
+    public boolean createFacultyCoordinator(String name, String email, String phone, String department, String designation, String clubName, String password) {
+        if (email == null || email.trim().isEmpty() || name == null || name.trim().isEmpty()) return false;
+        String normalizedEmail = email.trim().toLowerCase();
+        User existing = getUserByEmail(normalizedEmail);
+        String hashedPassword = (password != null && !password.trim().isEmpty()) 
+                ? SecurityUtil.hashPassword(password.trim()) 
+                : SecurityUtil.hashPassword("Welcome@LTCE2026");
+        String desig = (designation != null && !designation.trim().isEmpty()) ? designation.trim() : "Faculty Coordinator";
+        String dept = (department != null && !department.trim().isEmpty()) ? department.trim() : "Faculty Administration";
+        String assignedClub = (clubName != null && !clubName.trim().isEmpty() && !"ALL".equalsIgnoreCase(clubName)) ? clubName.trim() : null;
+
+        if (existing != null) {
+            String sql = "UPDATE users SET name = ?, phone = ?, department = ?, academic_year = ?, role = 'ADMIN', slot_type = 'FACULTY_COORDINATOR', club_name = ?, password = ?, is_profile_claimed = TRUE WHERE id = ?";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, name.trim());
+                ps.setString(2, phone != null ? phone.trim() : "");
+                ps.setString(3, dept);
+                ps.setString(4, desig);
+                ps.setString(5, assignedClub);
+                ps.setString(6, hashedPassword);
+                ps.setInt(7, existing.getId());
+                return ps.executeUpdate() > 0;
+            } catch (SQLException e) {
+                System.err.println("[UserDAO.createFacultyCoordinator (update)] " + e.getMessage());
+                return false;
+            }
+        } else {
+            String sql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, phone, slot_type, is_profile_claimed) "
+                       + "VALUES (?, ?, ?, 'ADMIN', ?, ?, ?, ?, 'FACULTY_COORDINATOR', TRUE)";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, name.trim());
+                ps.setString(2, normalizedEmail);
+                ps.setString(3, hashedPassword);
+                ps.setString(4, dept);
+                ps.setString(5, desig);
+                ps.setString(6, assignedClub);
+                ps.setString(7, phone != null ? phone.trim() : "");
+                return ps.executeUpdate() > 0;
+            } catch (SQLException e) {
+                System.err.println("[UserDAO.createFacultyCoordinator (insert)] " + e.getMessage());
+                return false;
+            }
+        }
+    }
+
+    public boolean removeFacultyCoordinator(int userId, int requestingAdminId) {
+        if (userId <= 0 || userId == requestingAdminId) return false;
+        User target = getUserById(userId);
+        if (target == null || "admin@campusconnect.com".equalsIgnoreCase(target.getEmail())) {
+            return false; // Root super admin cannot be revoked
+        }
+        String sql = "UPDATE users SET role = 'STUDENT', slot_type = NULL, club_name = NULL WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.removeFacultyCoordinator] " + e.getMessage());
+            return false;
+        }
+    }
+
     public static String hashPassword(String password) {
         if (password == null || password.isEmpty()) return "";
         return SecurityUtil.hashPassword(password);
