@@ -161,11 +161,8 @@
                 <div class="form-group" style="margin-bottom: 1.25rem;">
                     <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance / Duty Leave (DL) Policy *</label>
                     <select id="eventAttendance" name="attendance" class="form-select" style="background:#fff; border-color:#86efac; font-weight:600;">
-                        <option value="Official Duty Leave (Attendance) Provided" <%= "Official Duty Leave (Attendance) Provided".equalsIgnoreCase(event.getAttendance()) ? "selected" : "" %>>&#10003; Official Duty Leave (Attendance) Provided for All Participants</option>
-                        <option value="Attendance Provided for Scheduled Session Duration" <%= "Attendance Provided for Scheduled Session Duration".equalsIgnoreCase(event.getAttendance()) ? "selected" : "" %>>&#10003; Attendance Provided for Session Timings Only</option>
-                        <option value="Academic Activity - Attendance Subject to Faculty / HOD Approval" <%= event.getAttendance() != null && event.getAttendance().contains("HOD Approval") ? "selected" : "" %>>&#9888; Attendance Subject to Class HOD / Faculty Approval</option>
-                        <option value="No Duty Leave (After College Hours / Weekend Activity)" <%= event.getAttendance() != null && event.getAttendance().contains("No Duty Leave") ? "selected" : "" %>>&#8505; No Duty Leave (After College Hours / Weekend)</option>
-                        <option value="Optional / Open Participation" <%= "Optional / Open Participation".equalsIgnoreCase(event.getAttendance()) ? "selected" : "" %>>Optional / Open Participation</option>
+                        <option value="Official Duty Leave (Attendance) Provided" <%= event.isDutyLeaveProvided() ? "selected" : "" %>>&#10003; Duty Leave / Attendance Provided for Students</option>
+                        <option value="No Duty Leave / Attendance Not Provided" <%= !event.isDutyLeaveProvided() ? "selected" : "" %>>&#10007; No Duty Leave / Attendance Not Provided</option>
                     </select>
                 </div>
 

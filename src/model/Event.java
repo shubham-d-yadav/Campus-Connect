@@ -142,8 +142,11 @@ public class Event {
     }
 
     public boolean isDutyLeaveProvided() {
-        if (attendance == null) return true;
+        if (attendance == null || attendance.trim().isEmpty()) return false;
         String a = attendance.toLowerCase();
+        if (a.contains("no duty leave") || a.contains("not provided") || a.contains("no attendance") || a.contains("without attendance")) {
+            return false;
+        }
         return a.contains("duty leave") || a.contains("attendance provided") || a.contains("dl provided");
     }
 

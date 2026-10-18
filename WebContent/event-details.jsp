@@ -115,17 +115,17 @@
 
             <!-- Attendance / Duty Leave Banner -->
             <% if (event.hasAttendance()) { %>
-                <div class="attendance-notice-box" style="background:<%= event.isDutyLeaveProvided() ? "#f0fdf4" : "var(--bg-alt)" %>; border:1px solid <%= event.isDutyLeaveProvided() ? "#bbf7d0" : "var(--border-color)" %>; border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; align-items:flex-start; gap:12px;">
-                    <span style="font-size:1.4rem; line-height:1;">&#127891;</span>
+                <div class="attendance-notice-box" style="background:<%= event.isDutyLeaveProvided() ? "#f0fdf4" : "#f8fafc" %>; border:1px solid <%= event.isDutyLeaveProvided() ? "#bbf7d0" : "#e2e8f0" %>; border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; align-items:flex-start; gap:12px;">
+                    <span style="font-size:1.4rem; line-height:1;"><%= event.isDutyLeaveProvided() ? "&#127891;" : "&#8505;" %></span>
                     <div>
-                        <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "var(--text-primary)" %>; font-size:0.95rem;">
+                        <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "#475569" %>; font-size:0.95rem;">
                             Attendance Policy: <%= util.SecurityUtil.escapeHtml(event.getAttendance()) %>
                         </div>
-                        <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "var(--text-muted)" %>; line-height:1.4;">
+                        <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "#64748b" %>; line-height:1.4;">
                             <% if (event.isDutyLeaveProvided()) { %>
                                 Official Duty Leave (DL) / College attendance will be officially recorded by the department for all participating students.
                             <% } else { %>
-                                Attendance is subject to department schedule. Please confirm with your class coordinator.
+                                Official Duty Leave / College attendance is not provided for this activity (session held outside academic hours or optional participation).
                             <% } %>
                         </p>
                     </div>
