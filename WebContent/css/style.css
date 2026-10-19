@@ -464,18 +464,50 @@ button {
         border: 1px solid rgba(254, 240, 138, 0.3);
     }
 
-    .nav-admin-badge {
-        background: rgba(245, 158, 11, 0.15);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.3);
+    .nav-admin-badge,
+    .nav-portal-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(37, 99, 235, 0.12);
+        color: #93c5fd;
+        border: 1px solid rgba(147, 197, 253, 0.22);
         font-weight: 600;
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 0.825rem;
+        transition: all 0.2s ease;
+    }
+    .nav-admin-badge:hover,
+    .nav-portal-badge:hover,
+    .nav-portal-badge.active {
+        background: rgba(37, 99, 235, 0.22);
+        color: #ffffff;
+        border-color: rgba(147, 197, 253, 0.45);
     }
 
-    .nav-create-badge {
-        background: rgba(56, 189, 248, 0.15);
-        color: #38bdf8;
-        border: 1px solid rgba(56, 189, 248, 0.3);
+    .nav-create-badge,
+    .nav-post-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #2563eb;
+        color: #ffffff !important;
+        border: 1px solid #3b82f6;
         font-weight: 600;
+        padding: 5px 13px;
+        border-radius: 6px;
+        font-size: 0.825rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+    .nav-create-badge:hover,
+    .nav-post-btn:hover {
+        background: #1d4ed8;
+        border-color: #60a5fa;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.4);
     }
 }
 
@@ -873,6 +905,18 @@ button {
     border-radius: 4px;
 }
 
+.demo-section-header {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+    padding: 6px 4px 3px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-top: 4px;
+    margin-bottom: 2px;
+}
+
 .demo-chapter-card {
     display: flex;
     align-items: center;
@@ -908,6 +952,69 @@ button {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.demo-chapter-logo-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 3px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.demo-chapter-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.demo-leader-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+}
+
+.demo-leader-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+
+.demo-leader-pill:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+.demo-leader-pill.active {
+    background: #2563eb;
+    color: #ffffff;
+    border-color: #1d4ed8;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+}
+
+.demo-leader-pill .pill-role {
+    font-size: 0.60rem;
+    opacity: 0.85;
+    font-weight: 500;
 }
 
 .demo-chapter-icon-badge.gdg {

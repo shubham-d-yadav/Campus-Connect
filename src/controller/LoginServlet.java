@@ -46,6 +46,12 @@ public class LoginServlet extends HttpServlet {
             User user = (User) session.getAttribute("currentUser");
             if (user.isAdmin()) {
                 resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
+            } else if (user.isClubPresident()) {
+                if (!user.isProfileClaimed()) {
+                    resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
+                }
             } else {
                 resp.sendRedirect(req.getContextPath() + "/dashboard");
             }
@@ -144,6 +150,12 @@ public class LoginServlet extends HttpServlet {
 
             if (user.isAdmin()) {
                 resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
+            } else if (user.isClubPresident()) {
+                if (!user.isProfileClaimed()) {
+                    resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
+                }
             } else {
                 resp.sendRedirect(req.getContextPath() + "/dashboard");
             }

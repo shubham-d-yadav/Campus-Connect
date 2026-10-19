@@ -73,12 +73,17 @@ flowchart TD
 .\run.ps1
 ```
 * Access Application: `http://localhost:8080/CampusConnect/`
-* Chief Admin: `admin@campusconnect.com` / `admin123`
+* Faculty Coordinator 1: `admin@campusconnect.com` / `admin123` (Super Admin 1)
+* Faculty Coordinator 2: `faculty2@campusconnect.com` / `admin123` (Super Admin 2)
 * Student Demo: `student@campusconnect.com` / `student123`
+* Password Recovery: `/forgot-password` (Cryptographic 6-digit OTP with 15-min TTL & Viva Simulation Mode)
+* President Onboarding: `/president/claim-profile` (First-time profile claiming & password personalization)
+* Leadership Succession: `/admin/handover` (Digital handover nomination & Faculty authorization)
 * GDG Lead: `gdg.president@campusconnect.com` / `gdg123`
 * AIMSA Lead: `aimsa.president@campusconnect.com` / `aimsa123`
 * CESA Lead: `cesa.president@campusconnect.com` / `cesa123`
 * DSSA Lead: `dssa.president@campusconnect.com` / `dssa123`
+* CSI Lead: `csi.president@campusconnect.com` / `csi123`
 * GFG Lead: `gfg.president@campusconnect.com` / `gfg123`
 * E-CELL Lead: `ecell.president@campusconnect.com` / `ecell123`
 * Technical Vidya: `techvidya.president@campusconnect.com` / `techvidya123`

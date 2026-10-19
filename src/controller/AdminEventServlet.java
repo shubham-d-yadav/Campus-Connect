@@ -1,8 +1,12 @@
 package controller;
 
+import dao.AuditDAO;
 import dao.EventDAO;
+import dao.HandoverDAO;
 import dao.RegistrationDAO;
+import model.AuditLog;
 import model.Event;
+import model.LeadershipHandover;
 import model.Registration;
 import model.User;
 
@@ -27,7 +31,9 @@ import java.util.Map;
         "/admin/edit-event",
         "/admin/delete-event",
         "/admin/registrations",
-        "/admin/export-registrations"
+        "/admin/export-registrations",
+        "/admin/add-faculty",
+        "/admin/delete-faculty"
 })
 @javax.servlet.annotation.MultipartConfig(
         fileSizeThreshold = 1024 * 1024 * 2, // 2MB
@@ -38,6 +44,9 @@ public class AdminEventServlet extends HttpServlet {
 
     private final EventDAO eventDAO = new EventDAO();
     private final RegistrationDAO registrationDAO = new RegistrationDAO();
+    private final HandoverDAO handoverDAO = new HandoverDAO();
+    private final AuditDAO auditDAO = new AuditDAO();
+    private final dao.UserDAO userDAO = new dao.UserDAO();
 
     private boolean checkAdminAuth(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         HttpSession session = req.getSession(false);
@@ -66,15 +75,23 @@ public class AdminEventServlet extends HttpServlet {
             List<Event> allEvents;
             List<Registration> recentRegistrations;
 
+            dao.ClubDAO clubDAO = new dao.ClubDAO();
             if (currentUser.isAdmin()) {
                 stats = eventDAO.getDashboardStats();
                 allEvents = eventDAO.getAllEventsForAdmin();
                 recentRegistrations = registrationDAO.getAllRecentRegistrations(12);
+                req.setAttribute("pendingHandovers", handoverDAO.getPendingHandovers());
+                req.setAttribute("allHandovers", handoverDAO.getAllHandovers(20));
+                req.setAttribute("recentAuditLogs", auditDAO.getRecentLogs(20));
+                req.setAttribute("allClubProfiles", clubDAO.getAllClubProfiles());
+                req.setAttribute("facultyCoordinators", userDAO.getAllFacultyCoordinators());
             } else {
                 String club = currentUser.getClubName();
                 stats = eventDAO.getDashboardStatsForClub(club);
                 allEvents = eventDAO.getEventsByClub(club);
                 recentRegistrations = registrationDAO.getRecentRegistrationsByClub(club, 12);
+                req.setAttribute("clubHandovers", handoverDAO.getHandoversByClub(club));
+                req.setAttribute("clubProfile", clubDAO.getClubProfile(club));
             }
 
             req.setAttribute("stats", stats);
@@ -223,6 +240,59 @@ public class AdminEventServlet extends HttpServlet {
             return;
         }
 
+        if ("/admin/add-faculty".equals(path)) {
+            if (!currentUser.isAdmin()) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
+                return;
+            }
+            String name = req.getParameter("name");
+            String email = req.getParameter("email");
+            String phone = req.getParameter("phone");
+            String department = req.getParameter("department");
+            String designation = req.getParameter("designation");
+            String clubName = req.getParameter("club_name");
+            String password = req.getParameter("password");
+
+            if (name == null || name.trim().length() < 2 || email == null || !email.contains("@")) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=invalid_faculty_data");
+                return;
+            }
+
+            boolean ok = userDAO.createFacultyCoordinator(name, email, phone, department, designation, clubName, password);
+            if (ok) {
+                AuditDAO.log(currentUser.getId(), "FACULTY_COORDINATOR_ADDED",
+                        "Appointed new Faculty Coordinator: " + name.trim() + " (" + email.trim() + ") [" + (department != null ? department : "General") + "]",
+                        util.SecurityUtil.getClientIp(req));
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=faculty_added");
+            } else {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=faculty_create_failed");
+            }
+            return;
+        }
+
+        if ("/admin/delete-faculty".equals(path)) {
+            if (!currentUser.isAdmin()) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
+                return;
+            }
+            String idStr = req.getParameter("id");
+            try {
+                int targetId = Integer.parseInt(idStr);
+                boolean ok = userDAO.removeFacultyCoordinator(targetId, currentUser.getId());
+                if (ok) {
+                    AuditDAO.log(currentUser.getId(), "FACULTY_COORDINATOR_REMOVED",
+                            "Revoked Faculty Coordinator privileges for user ID: " + targetId,
+                            util.SecurityUtil.getClientIp(req));
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=faculty_removed");
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=faculty_remove_failed");
+                }
+            } catch (Exception e) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=faculty_remove_failed");
+            }
+            return;
+        }
+
         // Form submission for Create or Edit
         String title = req.getParameter("title");
         String shortDesc = req.getParameter("shortDescription");
@@ -342,7 +412,7 @@ public class AdminEventServlet extends HttpServlet {
         event.setImage(image != null && !image.trim().isEmpty() ? image.trim() : "default_event.jpg");
         event.setStatus(status != null && !status.trim().isEmpty() ? status.trim() : "Published");
         event.setBenefits(benefits != null ? sanitize(benefits) : "");
-        event.setAttendance(attendance != null && !attendance.trim().isEmpty() ? sanitize(attendance) : "Official Duty Leave (Attendance) Provided");
+        event.setAttendance(attendance != null && !attendance.trim().isEmpty() ? sanitize(attendance) : "Attendance Provided");
 
         // Validate Registration Mode and Google Form URL
         if ("EXTERNAL_FORM".equalsIgnoreCase(registrationMode)) {

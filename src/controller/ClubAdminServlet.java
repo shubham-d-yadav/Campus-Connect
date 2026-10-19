@@ -152,10 +152,10 @@ public class ClubAdminServlet extends HttpServlet {
         }
 
         String redirectUrl = req.getParameter("redirectUrl");
-        if (redirectUrl != null && (redirectUrl.startsWith("/clubs") || redirectUrl.startsWith(req.getContextPath() + "/clubs"))) {
+        if (redirectUrl != null && !redirectUrl.trim().isEmpty() && (redirectUrl.startsWith(req.getContextPath()) || redirectUrl.startsWith("/"))) {
             resp.sendRedirect(redirectUrl + (redirectUrl.contains("?") ? "&" : "?") + "msg=links_updated");
         } else {
-            resp.sendRedirect(req.getContextPath() + "/admin/club-links?club=" + java.net.URLEncoder.encode(clubName, "UTF-8") + "&msg=updated");
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=links_updated");
         }
     }
 

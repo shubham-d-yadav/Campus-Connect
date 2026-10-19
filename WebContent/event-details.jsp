@@ -113,19 +113,19 @@
                 </div>
             </div>
 
-            <!-- Attendance / Duty Leave Banner -->
+            <!-- Attendance Policy Banner -->
             <% if (event.hasAttendance()) { %>
-                <div class="attendance-notice-box" style="background:<%= event.isDutyLeaveProvided() ? "#f0fdf4" : "var(--bg-alt)" %>; border:1px solid <%= event.isDutyLeaveProvided() ? "#bbf7d0" : "var(--border-color)" %>; border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; align-items:flex-start; gap:12px;">
-                    <span style="font-size:1.4rem; line-height:1;">&#127891;</span>
+                <div class="attendance-notice-box" style="background:<%= event.isDutyLeaveProvided() ? "#f0fdf4" : "#f8fafc" %>; border:1px solid <%= event.isDutyLeaveProvided() ? "#bbf7d0" : "#e2e8f0" %>; border-radius:var(--radius-sm); padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; align-items:flex-start; gap:12px;">
+                    <span style="font-size:1.4rem; line-height:1;"><%= event.isDutyLeaveProvided() ? "&#127891;" : "&#8505;" %></span>
                     <div>
-                        <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "var(--text-primary)" %>; font-size:0.95rem;">
-                            Attendance Policy: <%= util.SecurityUtil.escapeHtml(event.getAttendance()) %>
+                        <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "#475569" %>; font-size:0.95rem;">
+                            Attendance Policy: <%= event.isDutyLeaveProvided() ? "Students Get Attendance" : "Attendance Not Provided" %>
                         </div>
-                        <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "var(--text-muted)" %>; line-height:1.4;">
+                        <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "#64748b" %>; line-height:1.4;">
                             <% if (event.isDutyLeaveProvided()) { %>
-                                Official Duty Leave (DL) / College attendance will be officially recorded by the department for all participating students.
+                                College attendance will be officially recorded by the department for all participating students.
                             <% } else { %>
-                                Attendance is subject to department schedule. Please confirm with your class coordinator.
+                                College attendance is not provided for this activity (session held outside academic hours or optional participation).
                             <% } %>
                         </p>
                     </div>
@@ -182,24 +182,22 @@
                 </p>
             </div>
 
-            <!-- Share with Classmates -->
+            <!-- Share with Classmates & WhatsApp Broadcast -->
             <div style="background:var(--bg-alt); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
                 <div>
-                    <h4 style="font-size:0.95rem; font-weight:700;">Share with Classmates</h4>
+                    <h4 style="font-size:0.95rem; font-weight:700; display:flex; align-items:center; gap:6px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        <span>WhatsApp Event Broadcast Circular</span>
+                    </h4>
                     <p style="font-size:0.8125rem; color:var(--text-muted); margin-top:2px;">
-                        Forward verified event details directly into your branch or batch WhatsApp groups.
+                        Forward official circular formatted with complete details, timings, and flyer attachment prompt.
                     </p>
                 </div>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" id="btnShareWhatsApp" class="btn btn-sm" style="background:#25D366; color:#fff;"
-                            data-title="<%= util.SecurityUtil.escapeHtml(event.getTitle()) %>" 
-                            data-date="<%= util.SecurityUtil.escapeHtml(event.getFormattedDate()) %>" 
-                            data-venue="<%= util.SecurityUtil.escapeHtml(event.getVenue()) %>"
-                            data-benefits="<%= event.hasBenefits() ? util.SecurityUtil.escapeHtml(event.getBenefits()) : "" %>"
-                            data-attendance="<%= event.hasAttendance() ? util.SecurityUtil.escapeHtml(event.getAttendance()) : "" %>">
-                        Share on WhatsApp
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="openWhatsAppBroadcastModal()" style="background:#25D366; color:#fff; font-weight:700; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(37,211,102,0.25);">
+                        <span>📢</span> WhatsApp Broadcast
                     </button>
-                    <button type="button" id="btnCopyLink" class="btn btn-secondary btn-sm">Copy Link</button>
+                    <button type="button" id="btnCopyLink" class="btn btn-secondary btn-sm" style="font-weight:600;">Copy Link</button>
                 </div>
             </div>
         </div>
@@ -235,10 +233,10 @@
                 <div><strong>Deadline:</strong> <%= event.getFormattedDeadline() %></div>
                 <div><strong>Registration Fee:</strong> <span style="color:var(--success); font-weight:700;">FREE (Sponsored)</span></div>
                 <% if (event.hasAttendance()) { %>
-                    <div><strong>Attendance:</strong> <span style="color:<%= event.isDutyLeaveProvided() ? "var(--success)" : "var(--text-primary)" %>; font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getAttendance()) %></span></div>
+                    <div><strong>Attendance:</strong> <span style="color:<%= event.isDutyLeaveProvided() ? "var(--success)" : "var(--text-muted)" %>; font-weight:700;"><%= event.isDutyLeaveProvided() ? "Provided" : "Not Provided" %></span></div>
                 <% } %>
                 <% if (event.hasBenefits()) { %>
-                    <div><strong>Perks:</strong> <span style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getBenefits()) %></span></div>
+                    <div><strong>Gifts &amp; Swags:</strong> <span style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getBenefits()) %></span></div>
                 <% } %>
             </div>
 
@@ -430,6 +428,61 @@
     </div>
 </div>
 
+<!-- ==============================================
+     Official WhatsApp Broadcast Circular Modal
+     ============================================== -->
+<div id="whatsAppBroadcastModal" class="poster-lightbox-modal" role="dialog" aria-modal="true" aria-label="Official WhatsApp Broadcast Circular">
+    <div class="poster-lightbox-backdrop" onclick="closeWhatsAppBroadcastModal()"></div>
+    <div class="poster-lightbox-content" style="max-width: 620px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.3); text-align: left;">
+        <div style="background: #128c7e; color: #fff; padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: #25d366; display: flex; align-items: center; justify-content: center; color: #fff;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                </div>
+                <div>
+                    <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #fff;">Official WhatsApp Broadcast</h3>
+                    <p style="margin: 2px 0 0; font-size: 0.775rem; color: #dcfce7;">Ready-to-send circular formatted for college WhatsApp groups</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeWhatsAppBroadcastModal()" style="background: none; border: none; font-size: 1.5rem; color: #fff; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
+
+        <div style="padding: 1.25rem 1.5rem; max-height: 68vh; overflow-y: auto;">
+            <!-- Flyer Preview & Download Strip -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <img src="<%= request.getContextPath() %>/images/<%= event.getImage() %>" alt="Flyer" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #86efac;" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
+                    <div>
+                        <strong style="color: #166534; font-size: 0.85rem; display: block;">Official Event Flyer Ready</strong>
+                        <span style="font-size: 0.75rem; color: #15803d;">Download and attach this flyer alongside circular text</span>
+                    </div>
+                </div>
+                <a href="<%= request.getContextPath() %>/images/<%= event.getImage() %>" download class="btn btn-outline btn-xs" style="background: #fff; color: #15803d; border-color: #86efac; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                    <span>📥</span> Download Flyer
+                </a>
+            </div>
+
+            <label style="font-size: 0.825rem; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
+                Formatted WhatsApp Notice Circular:
+            </label>
+            <textarea id="broadcastMessageText" rows="11" class="form-control" style="font-family: inherit; font-size: 0.85rem; line-height: 1.5; background: #f8fafc; border: 1px solid #cbd5e1; resize: vertical;" readonly><%= "🚀 *LOKMANYA TILAK COLLEGE OF ENGINEERING*\n🏛 *" + event.getOrganizerName() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n📢 *" + event.getTitle() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n✨ *About the Opportunity:*\n" + (event.getShortDescription() != null && !event.getShortDescription().trim().isEmpty() ? event.getShortDescription() : "Join us for an exciting departmental opportunity and upskill with campus peers!") + "\n\n📅 *Date:* " + event.getFormattedDate() + "\n⏰ *Time:* " + event.getStartTime() + " - " + event.getEndTime() + "\n📍 *Venue:* " + event.getVenue() + "\n🎓 *Eligibility:* " + (event.getEligibility() != null ? event.getEligibility() : "Open to all LTCE students") + " (" + event.getDepartment() + ", " + event.getEligibleYear() + ")\n📝 *Attendance:* " + (event.hasAttendance() ? (event.isDutyLeaveProvided() ? "Official Attendance (Duty Leave) Provided ✅" : "Attendance Not Provided") : "Attendance Provided") + "\n" + (event.hasBenefits() ? "🎁 *Perks & Swags:* " + event.getBenefits() + "\n" : "") + "\n🔗 *Official Registration Link (CampusConnect):*\n" + request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort() + request.getContextPath() + "/event-details?id=" + event.getId() + "\n\n🖼 *ATTACHMENT NOTICE:*\n👆 *Please check the official event flyer attached above for complete schedule & highlights!*\n\n📞 *For Queries & Helpdesk:*\n" + (event.getOrganizerContact() != null && !event.getOrganizerContact().trim().isEmpty() ? event.getOrganizerContact() : "Contact Department Coordinator or Club Council Desk") + "\n━━━━━━━━━━━━━━━━━━━━━━━━━\n_Official Broadcast via LTCE CampusConnect Portal_" %></textarea>
+
+            <div id="copyNoticeAlert" style="display: none; margin-top: 10px; padding: 8px 12px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; color: #065f46; font-size: 0.8rem; font-weight: 600;">
+                &#10003; <strong>Copied to clipboard!</strong> Now paste this in your WhatsApp group and attach the downloaded flyer image!
+            </div>
+        </div>
+
+        <div style="padding: 1rem 1.5rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="copyBroadcastText()" style="font-weight: 700;">
+                📋 Copy Circular Text
+            </button>
+            <button type="button" class="btn btn-sm" onclick="sendViaWhatsAppDirect()" style="background: #25d366; color: #fff; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(37,211,102,0.3);">
+                <span>📲</span> Send on WhatsApp
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
 function openPosterModal() {
     var modal = document.getElementById('posterLightboxModal');
@@ -447,9 +500,47 @@ function closePosterModal() {
     }
 }
 
+function openWhatsAppBroadcastModal() {
+    var modal = document.getElementById('whatsAppBroadcastModal');
+    if (modal) {
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeWhatsAppBroadcastModal() {
+    var modal = document.getElementById('whatsAppBroadcastModal');
+    if (modal) {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+}
+
+function copyBroadcastText() {
+    var textarea = document.getElementById('broadcastMessageText');
+    if (textarea) {
+        navigator.clipboard.writeText(textarea.value).then(function() {
+            var alert = document.getElementById('copyNoticeAlert');
+            if (alert) {
+                alert.style.display = 'block';
+                setTimeout(function() { alert.style.display = 'none'; }, 4000);
+            }
+        });
+    }
+}
+
+function sendViaWhatsAppDirect() {
+    var textarea = document.getElementById('broadcastMessageText');
+    if (textarea) {
+        var text = encodeURIComponent(textarea.value);
+        window.open('https://api.whatsapp.com/send?text=' + text, '_blank');
+    }
+}
+
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closePosterModal();
+        closeWhatsAppBroadcastModal();
     }
 });
 </script>

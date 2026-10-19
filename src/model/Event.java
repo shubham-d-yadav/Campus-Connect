@@ -127,7 +127,7 @@ public class Event {
 
     public String getAttendance() { 
         if (attendance == null || attendance.trim().isEmpty()) {
-            return "Official Duty Leave (Attendance) Provided";
+            return "Attendance Provided";
         }
         return attendance; 
     }
@@ -141,10 +141,17 @@ public class Event {
         return attendance != null && !attendance.trim().isEmpty();
     }
 
+    public boolean isAttendanceProvided() {
+        return isDutyLeaveProvided();
+    }
+
     public boolean isDutyLeaveProvided() {
-        if (attendance == null) return true;
+        if (attendance == null || attendance.trim().isEmpty()) return false;
         String a = attendance.toLowerCase();
-        return a.contains("duty leave") || a.contains("attendance provided") || a.contains("dl provided");
+        if (a.contains("no duty leave") || a.contains("not provided") || a.contains("no attendance") || a.contains("without attendance")) {
+            return false;
+        }
+        return a.contains("attendance provided") || a.contains("students get attendance") || a.contains("duty leave") || a.contains("dl provided");
     }
 
     public int getRegisteredCount() { return registeredCount; }
@@ -253,6 +260,10 @@ public class Event {
         }
     }
 
+    public String getFormattedEventDate() {
+        return getFormattedDate();
+    }
+
     public String getFormattedDeadline() {
         if (registrationDeadline == null) return "TBA";
         try {
@@ -275,8 +286,8 @@ public class Event {
         if (org.contains("GDG")) return "gdg.png";
         if (org.contains("GFG") || org.contains("GEEKS")) return "gfg.png";
         if (org.contains("IIC") || org.contains("INNOVATION")) return "iic.png";
-        if (org.contains("DSS") || org.contains("DATA SCIENCE")) return "dssa.png";
         if (org.contains("AWS") || org.contains("SBG")) return "aws_sbg.png";
+        if (org.contains("DSS") || org.contains("DATA SCIENCE")) return "dssa.png";
         if (org.contains("CSI")) return "csi.png";
         if (org.contains("IEEE")) return "ieee.svg";
         if (org.contains("ROTARACT")) return "rotaract.svg";

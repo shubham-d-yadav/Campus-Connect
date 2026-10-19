@@ -27,35 +27,10 @@
         <% if ("logged_out".equals(msg)) { %>
             <div class="alert alert-info">You have been logged out successfully.</div>
         <% } %>
+        <% if ("pwd_reset_success".equals(msg)) { %>
+            <div class="alert alert-success">&#10003; <strong>Success:</strong> Your password was successfully reset! Please sign in with your new password.</div>
+        <% } %>
 
-        <form action="<%= request.getContextPath() %>/login" method="POST">
-            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-            <% if (redirect != null) { %>
-                <input type="hidden" name="redirect" value="<%= util.SecurityUtil.escapeHtml(redirect) %>">
-            <% } %>
-
-            <div class="form-group">
-                <label class="form-label" for="loginEmail">College Email</label>
-                <input type="email" id="loginEmail" name="email" class="form-control" placeholder="Enter your college email" required value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="loginPassword">Password</label>
-                <input type="password" id="loginPassword" name="password" class="form-control" placeholder="Enter your password" required>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.5rem; display:flex; align-items:center; justify-content:center; gap:8px;">
-                <span>Sign In to Account</span>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
-            </button>
-        </form>
-
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
-            Don't have an account yet? <a href="<%= request.getContextPath() %>/register" style="font-weight: 600; color: var(--ltce-blue);">Sign up as a Student</a>
-        </div>
 
         <% if (ENABLE_DEMO_CREDENTIALS) { %>
         <!-- Quick 1-Click Institutional Demo Login Panel (Ideal for Evaluator / HOD Demo) -->
@@ -109,228 +84,283 @@
             <div id="demoChapterDrawer" class="demo-chapter-drawer" style="display: none;">
                 <div class="demo-drawer-header">
                     <span class="demo-drawer-title">Select Club Chapter to Test</span>
-                    <span class="demo-drawer-counter">12 Chapters</span>
+                    <span class="demo-drawer-counter">13 Chapters</span>
                 </div>
 
                 <div class="demo-chapter-list">
-                    <!-- Chapter 1: GDG on Campus LTCE -->
-                    <button type="button" id="chapterCard-gdg" class="demo-chapter-card" onclick="selectClub('gdg', 'GDG on Campus LTCE', 'Harsh Singh &amp; Ananya Agarwal', 'gdg.president@campusconnect.com', 'gdg123')">
-                        <div class="demo-chapter-icon-badge gdg">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="2" y1="12" x2="22" y2="12"></line>
-                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                            </svg>
-                        </div>
-                        <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">GDG on Campus LTCE</div>
-                            <div class="demo-chapter-sub">Harsh Singh (Lead) &bull; Ananya Agarwal (Co-Lead)</div>
-                        </div>
-                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </button>
+                    <!-- Category Header: Departmental Student Bodies -->
+                    <div class="demo-section-header">Departmental Bodies (Branch Councils)</div>
 
-                    <!-- Chapter 2: AIMSA (CSE AI & ML) -->
-                    <button type="button" id="chapterCard-aimsa" class="demo-chapter-card" onclick="selectClub('aimsa', 'AIMSA (CSE AI &amp; ML)', 'Saniya Pawar &amp; Ved Ringne', 'aimsa.president@campusconnect.com', 'aimsa123')">
-                        <div class="demo-chapter-icon-badge aimsa">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                                <rect x="9" y="9" width="6" height="6"></rect>
-                                <line x1="9" y1="1" x2="9" y2="4"></line>
-                                <line x1="15" y1="1" x2="15" y2="4"></line>
-                                <line x1="9" y1="20" x2="9" y2="23"></line>
-                                <line x1="15" y1="20" x2="15" y2="23"></line>
-                                <line x1="20" y1="9" x2="23" y2="9"></line>
-                                <line x1="20" y1="14" x2="23" y2="14"></line>
-                                <line x1="1" y1="9" x2="4" y2="9"></line>
-                                <line x1="1" y1="14" x2="4" y2="14"></line>
-                            </svg>
-                        </div>
-                        <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">AIMSA (CSE AI &amp; ML)</div>
-                            <div class="demo-chapter-sub">Saniya Pawar (Lead) &bull; Ved Ringne (Co-Lead)</div>
-                        </div>
-                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </button>
-
-                    <!-- Chapter 3: CESA Computer Engg -->
-                    <button type="button" id="chapterCard-cesa" class="demo-chapter-card" onclick="selectClub('cesa', 'CESA Computer Engg', 'Ansh Varma &amp; Shivam Ray', 'cesa.president@campusconnect.com', 'cesa123')">
-                        <div class="demo-chapter-icon-badge cesa">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-                                <line x1="8" y1="21" x2="16" y2="21"></line>
-                                <line x1="12" y1="17" x2="12" y2="21"></line>
-                                <polyline points="7 8 10 10 7 12"></polyline>
-                                <line x1="12" y1="12" x2="16" y2="12"></line>
-                            </svg>
+                    <!-- Chapter 1: CESA Computer Engg -->
+                    <div id="chapterCard-cesa" class="demo-chapter-card" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/cesa.png" alt="CESA" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
                             <div class="demo-chapter-name">CESA Computer Engg</div>
-                            <div class="demo-chapter-sub">Ansh Varma (Lead) &bull; Shivam Ray (Co-Lead)</div>
+                            <div class="demo-chapter-sub">Computer Engineering Student Association</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Ansh Varma <span class="pill-role">(Lead)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'cesa', 'CESA Computer Engg', 'Shivam Ray', 'cesa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                                    Shivam Ray <span class="pill-role">(Co-Lead)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
 
-                    <!-- Chapter 4: DSSA (CSE Data Science) -->
-                    <button type="button" id="chapterCard-dssa" class="demo-chapter-card" onclick="selectClub('dssa', 'DSSA (Data Science)', 'Ankur Singh', 'dssa.president@campusconnect.com', 'dssa123')">
-                        <div class="demo-chapter-icon-badge dssa">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-                                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-                                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-                            </svg>
+                    <!-- Chapter 2: AIMSA (CSE AI & ML) -->
+                    <div id="chapterCard-aimsa" class="demo-chapter-card" onclick="selectLeader(event, 'aimsa', 'AIMSA (CSE AI &amp; ML)', 'Saniya Pawar', 'aimsa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/aimsa.png" alt="AIMSA" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">AIMSA (CSE AI &amp; ML)</div>
+                            <div class="demo-chapter-sub">Artificial Intelligence &amp; Machine Learning</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'aimsa', 'AIMSA (CSE AI &amp; ML)', 'Saniya Pawar', 'aimsa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Saniya Pawar <span class="pill-role">(Lead)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'aimsa', 'AIMSA (CSE AI &amp; ML)', 'Ved Ringne', 'aimsa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                                    Ved Ringne <span class="pill-role">(Co-Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Chapter 3: DSSA (CSE Data Science) -->
+                    <div id="chapterCard-dssa" class="demo-chapter-card" onclick="selectLeader(event, 'dssa', 'DSSA (Data Science)', 'Ankur Singh', 'dssa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/dssa.png" alt="DSSA" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
                             <div class="demo-chapter-name">DSSA (Data Science)</div>
-                            <div class="demo-chapter-sub">Ankur Singh (Lead) &bull; Data Science Dept</div>
+                            <div class="demo-chapter-sub">Data Science Student Association</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'dssa', 'DSSA (Data Science)', 'Ankur Singh', 'dssa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Ankur Singh <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
 
-                    <!-- Chapter 5: CSI Student Chapter -->
-                    <button type="button" id="chapterCard-csi" class="demo-chapter-card" onclick="selectClub('csi', 'CSI Student Chapter', 'Lucky Wagh &amp; Sujal Chand', 'csi.president@campusconnect.com', 'csi123')">
-                        <div class="demo-chapter-icon-badge csi">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-                                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-                                <line x1="6" y1="6" x2="6.01" y2="6"></line>
-                                <line x1="6" y1="18" x2="6.01" y2="18"></line>
-                            </svg>
+                    <!-- Chapter 4: CSI AIML Chapter -->
+                    <div id="chapterCard-csiaiml" class="demo-chapter-card" onclick="selectLeader(event, 'csiaiml', 'CSI AIML Chapter', 'Lucky Wagh', 'csi.aiml.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/csi.png" alt="CSI AIML" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">CSI Student Chapter</div>
-                            <div class="demo-chapter-sub">Lucky Wagh (Lead) &bull; Sujal Chand (Co-Lead)</div>
+                            <div class="demo-chapter-name">CSI AIML Chapter</div>
+                            <div class="demo-chapter-sub">Computer Society of India &bull; AI/ML Wing</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'csiaiml', 'CSI AIML Chapter', 'Lucky Wagh', 'csi.aiml.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Lucky Wagh <span class="pill-role">(Lead)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'csiaiml', 'CSI AIML Chapter', 'Sujal Chand', 'csi.aiml.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                                    Sujal Chand <span class="pill-role">(Co-Lead)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
 
-                    <!-- Chapter 6: Technical Vidya -->
-                    <button type="button" id="chapterCard-techvidya" class="demo-chapter-card" onclick="selectClub('techvidya', 'Technical Vidya', 'Nikhilesh Pal &amp; Anushka Jadhav', 'techvidya.president@campusconnect.com', 'techvidya123')">
-                        <div class="demo-chapter-icon-badge techvidya">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="3"></circle>
-                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                            </svg>
+                    <!-- Chapter 5: CSI CESA Chapter -->
+                    <div id="chapterCard-csicesa" class="demo-chapter-card" onclick="selectLeader(event, 'csicesa', 'CSI CESA Chapter', 'Harsh Singh', 'csi.cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/csi.png" alt="CSI CESA" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">Technical Vidya</div>
-                            <div class="demo-chapter-sub">Nikhilesh Pal (Lead) &bull; Anushka Jadhav (Co-Lead)</div>
+                            <div class="demo-chapter-name">CSI CESA Chapter</div>
+                            <div class="demo-chapter-sub">Computer Society of India &bull; CESA Wing</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'csicesa', 'CSI CESA Chapter', 'Harsh Singh', 'csi.cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Harsh Singh <span class="pill-role">(Lead)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'csicesa', 'CSI CESA Chapter', 'Aadarsh Pal', 'csi.cesa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                                    Aadarsh Pal <span class="pill-role">(Co-Lead)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
 
-                    <!-- Chapter 7: E-CELL LTCE -->
-                    <button type="button" id="chapterCard-ecell" class="demo-chapter-card" onclick="selectClub('ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ecell123')">
-                        <div class="demo-chapter-icon-badge ecell">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path>
-                                <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path>
-                                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path>
-                                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path>
-                            </svg>
+                    <!-- Category Header: Technical Chapters & Campus Societies -->
+                    <div class="demo-section-header" style="margin-top:10px;">Technical Chapters &amp; Campus Societies</div>
+
+                    <!-- Chapter 6: GDG on Campus LTCE (3 Organizers) -->
+                    <div id="chapterCard-gdg" class="demo-chapter-card" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@campusconnect.com', 'ltce@2026', 'Organizer')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/gdg.png" alt="GDG" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">E-CELL LTCE</div>
-                            <div class="demo-chapter-sub">Awasthi (Lead) &bull; Entrepreneurship &amp; Startups</div>
+                            <div class="demo-chapter-name">GDG on Campus LTCE</div>
+                            <div class="demo-chapter-sub">Google Developer Groups &bull; 3 Organizers</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@campusconnect.com', 'ltce@2026', 'Organizer')">
+                                    Harsh Singh <span class="pill-role">(Org)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Ananya Agarwal', 'gdg.colead@campusconnect.com', 'ltce@2026', 'Organizer')">
+                                    Ananya Agarwal <span class="pill-role">(Org)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gdg', 'GDG on Campus LTCE', 'Aadarsh Pal', 'gdg.organizer3@campusconnect.com', 'ltce@2026', 'Organizer')">
+                                    Aadarsh Pal <span class="pill-role">(Org)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
 
-                    <!-- Chapter 8: GFG Student Chapter -->
-                    <button type="button" id="chapterCard-gfg" class="demo-chapter-card" onclick="selectClub('gfg', 'GFG Student Chapter', 'Nitish Jha', 'gfg.president@campusconnect.com', 'gfg123')">
-                        <div class="demo-chapter-icon-badge gfg">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="16 18 22 12 16 6"></polyline>
-                                <polyline points="8 6 2 12 8 18"></polyline>
-                            </svg>
+                    <!-- Chapter 7: GFG Student Chapter -->
+                    <div id="chapterCard-gfg" class="demo-chapter-card" onclick="selectLeader(event, 'gfg', 'GFG Student Chapter', 'Nitish Jha', 'gfg.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/gfg.png" alt="GFG" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
                             <div class="demo-chapter-name">GFG Student Chapter</div>
-                            <div class="demo-chapter-sub">Nitish Jha (Lead) &bull; Algorithmic Coding</div>
+                            <div class="demo-chapter-sub">GeeksforGeeks Student Chapter</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'gfg', 'GFG Student Chapter', 'Nitish Jha', 'gfg.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Nitish Jha <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
 
-                    <!-- Chapter 9: The English Club -->
-                    <button type="button" id="chapterCard-english" class="demo-chapter-card" onclick="selectClub('english', 'The English Club', 'Literary Council Lead', 'english.president@campusconnect.com', 'english123')">
-                        <div class="demo-chapter-icon-badge english">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                            </svg>
+                    <!-- Chapter 8: Technical Vidya -->
+                    <div id="chapterCard-techvidya" class="demo-chapter-card" onclick="selectLeader(event, 'techvidya', 'Technical Vidya', 'Nikhilesh Pal', 'techvidya.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/technical_vidya.png" alt="Technical Vidya" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">The English Club</div>
-                            <div class="demo-chapter-sub">Literary Council Lead &bull; Literary &amp; GDs</div>
+                            <div class="demo-chapter-name">Technical Vidya</div>
+                            <div class="demo-chapter-sub">Technical Society &amp; Skill Development</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'techvidya', 'Technical Vidya', 'Nikhilesh Pal', 'techvidya.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Nikhilesh Pal <span class="pill-role">(Lead)</span>
+                                </span>
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'techvidya', 'Technical Vidya', 'Anushka Jadhav', 'techvidya.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                                    Anushka Jadhav <span class="pill-role">(Co-Lead)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
 
-                    <!-- Chapter 10: IIC LTCE -->
-                    <button type="button" id="chapterCard-iic" class="demo-chapter-card" onclick="selectClub('iic', 'IIC LTCE (Innovation Council)', 'Innovation Council Lead', 'iic.president@campusconnect.com', 'iic123')">
-                        <div class="demo-chapter-icon-badge iic">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                            </svg>
-                        </div>
-                        <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">IIC LTCE (Innovation Council)</div>
-                            <div class="demo-chapter-sub">Innovation Council Lead &bull; MoE Innovation</div>
-                        </div>
-                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </button>
-
-                    <!-- Chapter 11: T&P Cell -->
-                    <button type="button" id="chapterCard-tnp" class="demo-chapter-card" onclick="selectClub('tnp', 'Training &amp; Placement Cell', 'Hemant More', 'tnp.lead@campusconnect.com', 'tnp123')">
-                        <div class="demo-chapter-icon-badge tnp">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                            </svg>
-                        </div>
-                        <div class="demo-chapter-body">
-                            <div class="demo-chapter-name">T&amp;P Cell (Placement Wing)</div>
-                            <div class="demo-chapter-sub">Hemant More (Lead) &bull; Career &amp; Placements</div>
-                        </div>
-                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="9 18 15 12 9 6"></polyline>
-                        </svg>
-                    </button>
-
-                    <!-- Chapter 12: AWS SBG LTCE -->
-                    <button type="button" id="chapterCard-aws" class="demo-chapter-card" onclick="selectClub('aws', 'AWS SBG LTCE', 'AWS Student Community Lead', 'aws.president@campusconnect.com', 'aws123')">
-                        <div class="demo-chapter-icon-badge aws">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
-                            </svg>
+                    <!-- Chapter 9: AWS SBG LTCE -->
+                    <div id="chapterCard-aws" class="demo-chapter-card" onclick="selectLeader(event, 'aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/aws_sbg.png" alt="AWS SBG" class="demo-chapter-logo-img">
                         </div>
                         <div class="demo-chapter-body">
                             <div class="demo-chapter-name">AWS SBG LTCE</div>
-                            <div class="demo-chapter-sub">Student Community Lead &bull; Cloud &amp; DevOps</div>
+                            <div class="demo-chapter-sub">AWS Student Builder Guild &bull; Cloud &amp; DevOps</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Meet Vishwakarma <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
                         </div>
                         <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="9 18 15 12 9 6"></polyline>
                         </svg>
-                    </button>
+                    </div>
+
+                    <!-- Chapter 10: E-CELL LTCE -->
+                    <div id="chapterCard-ecell" class="demo-chapter-card" onclick="selectLeader(event, 'ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/ecell.png" alt="E-CELL" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">E-CELL LTCE</div>
+                            <div class="demo-chapter-sub">Entrepreneurship Cell</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Awasthi <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Chapter 11: The English Club -->
+                    <div id="chapterCard-english" class="demo-chapter-card" onclick="selectLeader(event, 'english', 'The English Club', 'Rutuja Chopdekar', 'english.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/english_club.png" alt="The English Club" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">The English Club</div>
+                            <div class="demo-chapter-sub">Literary, Debates &amp; Soft Skills</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'english', 'The English Club', 'Rutuja Chopdekar', 'english.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Rutuja Chopdekar <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Chapter 12: IIC LTCE -->
+                    <div id="chapterCard-iic" class="demo-chapter-card" onclick="selectLeader(event, 'iic', 'IIC LTCE (Innovation Council)', 'Mitali Joshi', 'iic.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/iic.png" alt="IIC" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">IIC LTCE (Innovation Council)</div>
+                            <div class="demo-chapter-sub">Institution's Innovation Council &bull; MoE</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'iic', 'IIC LTCE (Innovation Council)', 'Mitali Joshi', 'iic.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Mitali Joshi <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
+
+                    <!-- Chapter 13: T&P Cell -->
+                    <div id="chapterCard-tnp" class="demo-chapter-card" onclick="selectLeader(event, 'tnp', 'Training &amp; Placement Cell', 'Hemant More', 'tnp.lead@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <div class="demo-chapter-logo-badge">
+                            <img src="<%= request.getContextPath() %>/images/clubs/tnp.png" alt="T&P Cell" class="demo-chapter-logo-img">
+                        </div>
+                        <div class="demo-chapter-body">
+                            <div class="demo-chapter-name">T&amp;P Cell (Placement Wing)</div>
+                            <div class="demo-chapter-sub">Career, Training &amp; Placements</div>
+                            <div class="demo-leader-pills">
+                                <span class="demo-leader-pill" onclick="selectLeader(event, 'tnp', 'Training &amp; Placement Cell', 'Hemant More', 'tnp.lead@campusconnect.com', 'ltce@2026', 'Lead')">
+                                    Hemant More <span class="pill-role">(Lead)</span>
+                                </span>
+                            </div>
+                        </div>
+                        <svg class="demo-chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </div>
                 </div>
             </div>
 
@@ -340,6 +370,44 @@
             </div>
         </div>
         <% } %>
+
+        <div style="display:flex; align-items:center; gap:10px; margin: 1.5rem 0 1rem; color: #94a3b8; font-size: 0.75rem; text-transform:uppercase; font-weight:700;">
+            <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+            <span>or sign in manually</span>
+            <div style="flex:1; height:1px; background:#e2e8f0;"></div>
+        </div>
+
+        <form id="loginForm" action="<%= request.getContextPath() %>/login" method="POST">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+            <% if (redirect != null) { %>
+                <input type="hidden" name="redirect" value="<%= util.SecurityUtil.escapeHtml(redirect) %>">
+            <% } %>
+
+            <div class="form-group">
+                <label class="form-label" for="loginEmail">College Email</label>
+                <input type="email" id="loginEmail" name="email" class="form-control" placeholder="Enter your college email" required value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
+            </div>
+
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.35rem;">
+                    <label class="form-label" for="loginPassword" style="margin-bottom:0;">Password</label>
+                    <a href="<%= request.getContextPath() %>/forgot-password" style="font-size:0.8rem; font-weight:600; color:var(--ltce-blue);">Forgot password?</a>
+                </div>
+                <input type="password" id="loginPassword" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 0.5rem; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <span>Sign In to Account</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--text-muted);">
+            Don't have an account yet? <a href="<%= request.getContextPath() %>/register" style="font-weight: 600; color: var(--ltce-blue);">Sign up as a Student</a>
+        </div>
     </div>
 </div>
 
@@ -359,6 +427,9 @@ function toggleChapterDrawer(e) {
         if (arrow) arrow.style.transform = 'rotate(180deg)';
         if (btn) btn.classList.add('active');
         clearOtherBtnActive('btnDemoClubPres');
+        setTimeout(function() {
+            drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 30);
     } else {
         drawer.style.display = 'none';
         if (arrow) arrow.style.transform = 'rotate(0deg)';
@@ -383,7 +454,11 @@ function clearChapterSelected() {
     });
 }
 
-function selectClub(code, clubName, presName, email, pass) {
+function selectLeader(e, code, clubName, presName, email, pass, roleLabel) {
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
     document.getElementById('loginEmail').value = email;
     document.getElementById('loginPassword').value = pass;
     
@@ -400,12 +475,28 @@ function selectClub(code, clubName, presName, email, pass) {
     var selectedCard = document.getElementById('chapterCard-' + code);
     if (selectedCard) selectedCard.classList.add('selected');
 
+    // Highlight the clicked leader pill if any
+    var pills = document.querySelectorAll('.demo-leader-pill');
+    pills.forEach(function(p) { p.classList.remove('active'); });
+    if (e && e.currentTarget && e.currentTarget.classList.contains('demo-leader-pill')) {
+        e.currentTarget.classList.add('active');
+    }
+
     var fb = document.getElementById('demoFeedback');
     if (fb) {
         fb.className = 'demo-feedback-banner success';
-        fb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
-                       '<span>Loaded <strong>' + clubName + '</strong> President (' + presName + ')</span>';
+        fb.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; flex-wrap:wrap;">' +
+                       '<span>Loaded <strong>' + clubName + '</strong> ' + (roleLabel || 'President') + ' (<strong>' + presName + '</strong>)</span>' +
+                       '<button type="button" onclick="document.getElementById(\'loginForm\').submit()" class="btn btn-primary btn-sm" style="padding:4px 12px; font-size:0.75rem; font-weight:700; border-radius:6px; cursor:pointer; background:#2563eb; color:#fff; border:none; display:inline-flex; align-items:center; gap:4px;">Sign In Now &rarr;</button>' +
+                       '</div>';
+        setTimeout(function() {
+            fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 30);
     }
+}
+
+function selectClub(code, clubName, presName, email, pass) {
+    selectLeader(null, code, clubName, presName, email, pass, 'President');
 }
 
 function fillDemo(role) {
@@ -414,6 +505,8 @@ function fillDemo(role) {
     if (drawer) drawer.style.display = 'none';
     if (arrow) arrow.style.transform = 'rotate(0deg)';
     clearChapterSelected();
+    var pills = document.querySelectorAll('.demo-leader-pill');
+    pills.forEach(function(p) { p.classList.remove('active'); });
 
     var btnLabel = document.getElementById('clubPresBtnLabel');
     if (btnLabel) {
@@ -430,8 +523,10 @@ function fillDemo(role) {
         var fb = document.getElementById('demoFeedback');
         if (fb) {
             fb.className = 'demo-feedback-banner success';
-            fb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
-                           '<span>Loaded <strong>Student Account</strong> (Rahul Sharma &bull; Computer Engg)</span>';
+            fb.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; flex-wrap:wrap;">' +
+                           '<span>Loaded <strong>Student Account</strong> (Rahul Sharma &bull; Computer Engg)</span>' +
+                           '<button type="button" onclick="document.getElementById(\'loginForm\').submit()" class="btn btn-primary btn-sm" style="padding:4px 12px; font-size:0.75rem; font-weight:700; border-radius:6px; cursor:pointer; background:#2563eb; color:#fff; border:none; display:inline-flex; align-items:center; gap:4px;">Sign In Now &rarr;</button>' +
+                           '</div>';
         }
     } else if (role === 'admin') {
         clearOtherBtnActive('btnDemoAdmin');
@@ -443,8 +538,10 @@ function fillDemo(role) {
         var fb = document.getElementById('demoFeedback');
         if (fb) {
             fb.className = 'demo-feedback-banner success';
-            fb.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>' +
-                           '<span>Loaded <strong>Super Admin</strong> (Chief Institutional Administrator)</span>';
+            fb.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; flex-wrap:wrap;">' +
+                           '<span>Loaded <strong>Faculty Coordinator 1</strong> (Super Admin Demo)</span>' +
+                           '<button type="button" onclick="document.getElementById(\'loginForm\').submit()" class="btn btn-primary btn-sm" style="padding:4px 12px; font-size:0.75rem; font-weight:700; border-radius:6px; cursor:pointer; background:#2563eb; color:#fff; border:none; display:inline-flex; align-items:center; gap:4px;">Sign In Now &rarr;</button>' +
+                           '</div>';
         }
     }
 }

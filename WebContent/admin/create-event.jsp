@@ -26,7 +26,7 @@
         <div style="margin-bottom: 1.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1.25rem;">
             <h1 class="page-title" style="font-size: 1.6rem; margin-bottom: 4px;">Publish Campus Event</h1>
             <p class="page-subtitle" style="font-size: 0.95rem;">
-                Post official flyers, WhatsApp broadcast details, duty leave status, and student perks across LTCE.
+                Post official flyers, WhatsApp broadcast details, attendance status, and student perks across LTCE.
             </p>
         </div>
 
@@ -150,54 +150,43 @@
 
             <!-- SECTION 3: WHATSAPP BROADCAST CIRCULAR DESCRIPTION -->
             <div style="margin-bottom: 1.75rem;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:0.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.5rem;">
                     <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--ltce-navy); margin: 0; display: flex; align-items: center; gap: 8px;">
                         <span>💬</span> WhatsApp Broadcast Circular / Full Details *
                     </h3>
-                    <span style="font-size:0.775rem; color:var(--ltce-blue-light); font-weight:600;">Direct Copy-Paste</span>
+                    <button type="button" class="btn btn-outline btn-xs" onclick="insertStandardTemplate()" style="font-size:0.775rem; font-weight:700; color:var(--primary); border-color:#cbd5e1; background:#f8fafc; padding:3px 10px;">
+                        ✨ Insert Standard LTCE Format
+                    </button>
                 </div>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
                     Paste the entire WhatsApp message sent across college &amp; batch groups. Any links (Google Forms, Devfolio, Unstop) will automatically turn into clickable student buttons!
                 </p>
 
-                <textarea id="fullDescription" name="description" class="form-control" rows="8" 
-                          placeholder="Paste WhatsApp message here...&#10;&#10;Example:&#10;✨ NAVRATRI CARNIVAL 2026 ✨&#10;The Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️&#10;&#10;📅 Date: 13th October 2026&#10;⏰ Time: 3:00 PM onwards&#10;📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus&#10;&#10;Official Registration Form: https://forms.gle/..." required></textarea>
+                <textarea id="fullDescription" name="description" class="form-control" rows="9" 
+                          placeholder="Paste WhatsApp message here or click 'Insert Standard LTCE Format' above...&#10;&#10;Example:&#10;✨ NAVRATRI CARNIVAL 2026 ✨&#10;The Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️&#10;&#10;📅 Date: 29th October 2026&#10;⏰ Time: 3:00 PM onwards&#10;📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus&#10;&#10;Official Registration Form: https://forms.gle/..." required></textarea>
             </div>
 
-            <!-- SECTION 4: STUDENT VALUE & ATTENDANCE POLICY (THE 2 KEY FACTORS) -->
+            <!-- SECTION 4: STUDENT VALUE & ATTENDANCE POLICY -->
             <div style="margin-bottom: 1.75rem; padding: 1.25rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: var(--radius-sm);">
                 <h3 style="font-size: 1.05rem; font-weight: 700; color: #166534; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
-                    <span>🎓</span> Attendance &amp; Student Value
+                    <span>🎓</span> Attendance &amp; Student Perks
                 </h3>
                 <p style="font-size: 0.85rem; color: #15803d; margin-bottom: 1rem;">
-                    Specify college duty leave status and event perks so students know the exact benefits of attending.
+                    Specify student attendance policy and optional gifts or swags.
                 </p>
 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
-                    <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance / Duty Leave (DL) Policy *</label>
+                    <label class="form-label" for="eventAttendance" style="color: #166534; font-weight:700;">College Attendance Policy *</label>
                     <select id="eventAttendance" name="attendance" class="form-select" style="background:#fff; border-color:#86efac; font-weight:600;">
-                        <option value="Official Duty Leave (Attendance) Provided" selected>&#10003; Official Duty Leave (Attendance) Provided for All Participants</option>
-                        <option value="Attendance Provided for Scheduled Session Duration">&#10003; Attendance Provided for Session Timings Only</option>
-                        <option value="Academic Activity - Attendance Subject to Faculty / HOD Approval">&#9888; Attendance Subject to Class HOD / Faculty Approval</option>
-                        <option value="No Duty Leave (After College Hours / Weekend Activity)">&#8505; No Duty Leave (After College Hours / Weekend)</option>
-                        <option value="Optional / Open Participation">Optional / Open Participation</option>
+                        <option value="Attendance Provided" selected>&#10003; Students Get Attendance</option>
+                        <option value="Attendance Not Provided">&#10007; Attendance Not Provided</option>
                     </select>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Key Perks, Rewards &amp; Goodies (Optional)</label>
+                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Gifts, Swags &amp; Perks (Optional)</label>
                     <input type="text" id="eventBenefits" name="benefits" class="form-control" style="background:#fff;"
-                           placeholder="e.g. Free Devcon passes ($99) for top 5, Official MLH T-shirts & stickers, $500 AI credits, Cash prizes">
-                    
-                    <!-- Quick Add Helper Chips -->
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Free Devcon Passes ($99)')">+ Devcon Passes</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Official T-Shirts & Stickers')">+ T-Shirts &amp; Stickers</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Cash Prizes for Top 3')">+ Cash Prizes</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Certificates of Merit')">+ Merit Certificates</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Seed Funding ($20-$30)')">+ Seed Funding</button>
-                        <button type="button" class="btn btn-outline btn-xs" style="background:#fff; font-size:0.75rem;" onclick="appendPerk('Festive Refreshments')">+ Refreshments</button>
-                    </div>
+                           placeholder="Type gifts, swags, goodies, or perks here...">
                 </div>
             </div>
 
@@ -335,14 +324,32 @@ function handlePosterSelect(input) {
     }
 }
 
-function appendPerk(perkText) {
-    var input = document.getElementById('eventBenefits');
-    if (!input) return;
-    if (input.value.trim().length === 0) {
-        input.value = perkText;
-    } else if (!input.value.includes(perkText)) {
-        input.value += ', ' + perkText;
-    }
+function insertStandardTemplate() {
+    var title = (document.getElementById('eventTitle').value || '').trim() || 'CAMPUS EVENT TITLE';
+    var date = (document.getElementById('eventDate').value || '').trim() || 'DD/MM/YYYY';
+    var time = (document.getElementById('startTime').value || '').trim() || '2:00 PM - 5:00 PM';
+    var venue = (document.getElementById('eventVenue').value || '').trim() || 'QUADRANGLE / Seminar Hall, LTCE';
+    var orgSelect = document.getElementById('organizerName');
+    var org = orgSelect ? (orgSelect.value || 'Student Council') : 'Student Council';
+
+    var template = '✨ ' + title.toUpperCase() + ' ✨\n\n' +
+        'Get ready! ' + org + ' cordially invites all students to participate in an exciting and informative session! 🚀🔥\n\n' +
+        '📅 Date: ' + date + '\n' +
+        '⏰ Time: ' + time + '\n' +
+        '📍 Venue: ' + venue + '\n\n' +
+        '🎯 Activities & Key Highlights:\n' +
+        '• Hands-on technical sessions & practical demonstrations\n' +
+        '• Industry insights and domain mentorship\n' +
+        '• Interactive Q&A and networking opportunities\n\n' +
+        '👥 Faculty Leadership & Mentors:\n' +
+        '• Faculty Incharge / Departmental Mentor\n' +
+        '• Student Coordinators & Council Team\n\n' +
+        '🏆 Perks & Recognition:\n' +
+        '• Official College Attendance (Duty Leave) provided\n' +
+        '• Participation Certificates & goodies for attendees\n\n' +
+        'See you all at the event! Let\'s make this session memorable! ✨';
+
+    document.getElementById('fullDescription').value = template;
 }
 </script>
 

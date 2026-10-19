@@ -186,7 +186,30 @@
             </div>
         </div>
 
-        <!-- 4. GDG on Campus LTCE -->
+        <!-- 4. CSI LTCE Chapter (AIML & CESA) -->
+        <div class="card club-card" data-category="dept" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #1e40af; display:flex; flex-direction:column;">
+            <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
+                <img src="<%= cp %>/images/clubs/csi.png?v=4.0" alt="CSI" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #1e40af; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                <div>
+                    <span class="role-tag" style="background:#eff6ff; color:#1e40af; font-size:0.65rem;">CSI AIML &amp; CESA Wings</span>
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">CSI LTCE</h3>
+                </div>
+            </div>
+            <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
+                Computer Society of India institutional chapter fostering computer science research, seminars, and technical symposia across branches.
+            </p>
+            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
+                <span class="club-micro-tag">Technical Symposia</span>
+                <span class="club-micro-tag">National Conventions</span>
+                <span class="club-micro-tag">Code Sprints</span>
+            </div>
+            <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("csi") : null, currentUser != null && currentUser.canManageClub("CSI"), "CSI", "CSI LTCE Chapter") %>
+            <div style="margin-top: auto;">
+                <a href="<%= cp %>/dashboard?search=CSI" class="btn btn-outline btn-sm" style="width:100%; text-align:center;">View CSI Events &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 5. GDG on Campus LTCE -->
         <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #4285F4; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
                 <img src="<%= cp %>/images/clubs/gdg.png?v=3.0" alt="GDG" style="width: 54px; height: 54px; border-radius: 50%; object-fit: contain; padding: 5px; border: 2px solid #4285F4; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
@@ -209,8 +232,31 @@
             </div>
         </div>
 
-        <!-- 5. Technical Vidya -->
-        <div class="card club-card" data-category="startup" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #475569; display:flex; flex-direction:column;">
+        <!-- 6. GFG Student Chapter -->
+        <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #2f8d46; display:flex; flex-direction:column;">
+            <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
+                <img src="<%= cp %>/images/clubs/gfg.png?v=4.0" alt="GFG" style="width: 54px; height: 54px; border-radius: 50%; object-fit: contain; padding: 4px; border: 2px solid #2f8d46; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
+                <div>
+                    <span class="role-tag" style="background:#f0fdf4; color:#166534; font-size:0.65rem;">Open For All Branches</span>
+                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">GFG Chapter</h3>
+                </div>
+            </div>
+            <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
+                Premier algorithmic coding chapter dedicated to DSA mastery, competitive programming, and placements.
+            </p>
+            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
+                <span class="club-micro-tag">DSA Mastery</span>
+                <span class="club-micro-tag">LeetCode Contests</span>
+                <span class="club-micro-tag">Placement Prep</span>
+            </div>
+            <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("gfg") : null, currentUser != null && currentUser.canManageClub("GFG Chapter"), "GFG Chapter", "GFG Student Chapter") %>
+            <div style="margin-top: auto;">
+                <a href="<%= cp %>/dashboard?search=GFG" class="btn btn-outline btn-sm" style="width:100%; text-align:center;">View GFG Events &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 7. Technical Vidya -->
+        <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #475569; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
                 <img src="<%= cp %>/images/clubs/technical_vidya.png?v=5.0" alt="Technical Vidya" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #475569; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
                 <div>
@@ -232,30 +278,7 @@
             </div>
         </div>
 
-        <!-- 6. CSI LTCE Chapter -->
-        <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #1e40af; display:flex; flex-direction:column;">
-            <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
-                <img src="<%= cp %>/images/clubs/csi.png?v=4.0" alt="CSI" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #1e40af; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
-                <div>
-                    <span class="role-tag" style="background:#eff6ff; color:#1e40af; font-size:0.65rem;">Open For All Branches</span>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">CSI LTCE</h3>
-                </div>
-            </div>
-            <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Computer Society of India institutional chapter fostering computer science research, seminars, and technical symposia.
-            </p>
-            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">Technical Symposia</span>
-                <span class="club-micro-tag">National Conventions</span>
-                <span class="club-micro-tag">Code Sprints</span>
-            </div>
-            <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("csi") : null, currentUser != null && currentUser.canManageClub("CSI"), "CSI", "CSI LTCE Chapter") %>
-            <div style="margin-top: auto;">
-                <a href="<%= cp %>/dashboard?search=CSI" class="btn btn-outline btn-sm" style="width:100%; text-align:center;">View CSI Events &rarr;</a>
-            </div>
-        </div>
-
-        <!-- 7. AWS SBG LTCE (AWS Student Builder Group) -->
+        <!-- 8. AWS SBG LTCE (AWS Student Builder Group) -->
         <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #0284c7; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
                 <img src="<%= cp %>/images/clubs/aws_sbg.png?v=4.0" alt="AWS SBG LTCE" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #0284c7; background: #000; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
@@ -278,7 +301,7 @@
             </div>
         </div>
 
-        <!-- 8. E-CELL LTCE -->
+        <!-- 9. E-CELL LTCE -->
         <div class="card club-card" data-category="startup" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #0284c7; display:flex; flex-direction:column;">
             <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
                 <img src="<%= cp %>/images/clubs/ecell.png" alt="E-Cell" style="width: 54px; height: 54px; border-radius: 50%; object-fit: contain; border: 2px solid #0284c7; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
@@ -298,29 +321,6 @@
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("ecell") : null, currentUser != null && currentUser.canManageClub("E-CELL"), "E-CELL", "E-CELL LTCE") %>
             <div style="margin-top: auto;">
                 <a href="<%= cp %>/dashboard?search=E-CELL" class="btn btn-outline btn-sm" style="width:100%; text-align:center;">View E-Cell Events &rarr;</a>
-            </div>
-        </div>
-
-        <!-- 9. GFG Student Chapter -->
-        <div class="card club-card" data-category="tech" style="padding: 1.35rem 1.25rem 1.15rem; border-top: 4px solid #2f8d46; display:flex; flex-direction:column;">
-            <div style="display: flex; gap: 0.85rem; align-items: center; margin-bottom: 0.75rem;">
-                <img src="<%= cp %>/images/clubs/gfg.png?v=4.0" alt="GFG" style="width: 54px; height: 54px; border-radius: 50%; object-fit: contain; padding: 4px; border: 2px solid #2f8d46; background: #fff; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12);">
-                <div>
-                    <span class="role-tag" style="background:#f0fdf4; color:#166534; font-size:0.65rem;">Open For All Branches</span>
-                    <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--ltce-blue-dark); margin: 2px 0 0;">GFG Chapter</h3>
-                </div>
-            </div>
-            <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Premier algorithmic coding chapter dedicated to DSA mastery, competitive programming, and placements.
-            </p>
-            <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">DSA Mastery</span>
-                <span class="club-micro-tag">LeetCode Contests</span>
-                <span class="club-micro-tag">Placement Prep</span>
-            </div>
-            <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("gfg") : null, currentUser != null && currentUser.canManageClub("GFG Chapter"), "GFG Chapter", "GFG Student Chapter") %>
-            <div style="margin-top: auto;">
-                <a href="<%= cp %>/dashboard?search=GFG" class="btn btn-outline btn-sm" style="width:100%; text-align:center;">View GFG Events &rarr;</a>
             </div>
         </div>
 

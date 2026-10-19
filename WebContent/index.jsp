@@ -154,7 +154,7 @@
                                             <span class="ticket-club-name"><%= ev.getOrganizerName() %></span>
                                             <% if (ev.isDutyLeaveProvided()) { %>
                                                 <span style="display:inline-flex; align-items:center; gap:3px; font-size:0.7rem; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #bbf7d0; padding:2px 7px; border-radius:4px; margin-left:auto;">
-                                                    &#127891; Duty Leave
+                                                    &#127891; Attendance
                                                 </span>
                                             <% } else if (ev.hasBenefits()) { %>
                                                 <span style="display:inline-flex; align-items:center; gap:3px; font-size:0.7rem; font-weight:700; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; padding:2px 7px; border-radius:4px; margin-left:auto;">

@@ -260,7 +260,12 @@ function initShareButtons() {
     const shareBtn = document.getElementById('btnShareWhatsApp');
     if (shareBtn) {
         shareBtn.addEventListener('click', function () {
+            if (typeof openWhatsAppBroadcastModal === 'function') {
+                openWhatsAppBroadcastModal();
+                return;
+            }
             const title = this.getAttribute('data-title') || '';
+            const org = this.getAttribute('data-org') || 'LTCE Student Chapter';
             const date = this.getAttribute('data-date') || '';
             const venue = this.getAttribute('data-venue') || '';
             const benefits = this.getAttribute('data-benefits') || '';
@@ -269,18 +274,27 @@ function initShareButtons() {
 
             let extraInfo = '';
             if (attendance) {
-                extraInfo += `🎓 *Attendance Policy:* ${attendance}\n`;
+                const attText = (attendance.toLowerCase().includes('not provided') || attendance.toLowerCase().includes('no attendance')) ? 'Not Provided' : 'Official Attendance (Duty Leave) Provided ✅';
+                extraInfo += `🎓 *Attendance:* ${attText}\n`;
             }
             if (benefits) {
-                extraInfo += `🎁 *Perks & Rewards:* ${benefits}\n`;
+                extraInfo += `🎁 *Perks & Swags:* ${benefits}\n`;
             }
 
             const text = encodeURIComponent(
-                `📢 *${title}*\n\n` +
-                `🗓 Date: ${date}\n` +
-                `📍 Venue: ${venue}\n` +
+                `🚀 *LOKMANYA TILAK COLLEGE OF ENGINEERING*\n` +
+                `🏛 *${org}*\n` +
+                `━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+                `📢 *${title}*\n` +
+                `━━━━━━━━━━━━━━━━━━━━━━━━━\n\n` +
+                `🗓 *Date:* ${date}\n` +
+                `📍 *Venue:* ${venue}\n` +
                 (extraInfo ? `${extraInfo}\n` : '\n') +
-                `👉 View complete details & register officially on CampusConnect:\n${url}`
+                `👉 *Official Registration Link:*\n${url}\n\n` +
+                `🖼 *ATTACHMENT NOTICE:*\n` +
+                `👆 *Please check the official event flyer attached above!*\n` +
+                `━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+                `_Broadcasted via LTCE CampusConnect Portal_`
             );
 
             window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
