@@ -41,4 +41,8 @@ credentials.json
 *.swp
 *~
 
+# Architecture documentation manuals (Local personal reference only)
+CampusConnect_Complete_System_Architecture_Manual.*
+*.docx
+*.pdf
 
