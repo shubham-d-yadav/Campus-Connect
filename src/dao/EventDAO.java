@@ -297,7 +297,8 @@ public class EventDAO {
     public List<Event> getAllEventsForAdmin() {
         List<Event> list = new ArrayList<>();
         String sql = "SELECT e.*, "
-                + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count "
+                + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count, "
+                + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = 'ATTENDED') AS attended_count "
                 + "FROM events e ORDER BY e.event_date DESC, e.id DESC";
 
         try (Connection conn = DBConnection.getConnection();
@@ -307,6 +308,7 @@ public class EventDAO {
             while (rs.next()) {
                 Event event = mapResultSetToEvent(rs);
                 event.setRegisteredCount(rs.getInt("reg_count"));
+                event.setAttendedCount(rs.getInt("attended_count"));
                 list.add(event);
             }
         } catch (SQLException e) {
@@ -416,7 +418,8 @@ public class EventDAO {
         List<Event> list = new ArrayList<>();
         if (clubName == null) return list;
         String sql = "SELECT e.*, "
-                + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count "
+                + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count, "
+                + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = 'ATTENDED') AS attended_count "
                 + "FROM events e WHERE LOWER(e.organizer_name) LIKE ? ORDER BY e.event_date DESC, e.id DESC";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -425,6 +428,7 @@ public class EventDAO {
                 while (rs.next()) {
                     Event event = mapResultSetToEvent(rs);
                     event.setRegisteredCount(rs.getInt("reg_count"));
+                    event.setAttendedCount(rs.getInt("attended_count"));
                     list.add(event);
                 }
             }
@@ -442,13 +446,16 @@ public class EventDAO {
         stats.put("totalEvents", 0);
         stats.put("activeEvents", 0);
         stats.put("totalRegistrations", 0);
+        stats.put("totalAttended", 0);
         if (clubName == null) return stats;
 
         String term = "%" + clubName.trim().toLowerCase() + "%";
         String eventSql = "SELECT COUNT(*) AS total, "
                 + "SUM(CASE WHEN status IN ('Published', 'Demo') AND event_date >= CURRENT_DATE THEN 1 ELSE 0 END) AS active "
                 + "FROM events WHERE LOWER(organizer_name) LIKE ?";
-        String regSql = "SELECT COUNT(*) FROM registrations r "
+        String regSql = "SELECT COUNT(*) AS total_reg, "
+                + "SUM(CASE WHEN r.status = 'ATTENDED' THEN 1 ELSE 0 END) AS total_att "
+                + "FROM registrations r "
                 + "INNER JOIN events e ON r.event_id = e.id "
                 + "WHERE r.status != 'CANCELLED' AND LOWER(e.organizer_name) LIKE ?";
 
@@ -466,7 +473,8 @@ public class EventDAO {
                 ps.setString(1, term);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        stats.put("totalRegistrations", rs.getInt(1));
+                        stats.put("totalRegistrations", rs.getInt("total_reg"));
+                        stats.put("totalAttended", rs.getInt("total_att"));
                     }
                 }
             }
@@ -587,6 +595,7 @@ public class EventDAO {
         stats.put("totalEvents", 0);
         stats.put("upcomingEvents", 0);
         stats.put("totalRegistrations", 0);
+        stats.put("totalAttended", 0);
         stats.put("activeEvents", 0);
 
         try (Connection conn = DBConnection.getConnection()) {
@@ -600,6 +609,12 @@ public class EventDAO {
             try (Statement s = conn.createStatement();
                  ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM registrations WHERE status != 'CANCELLED'")) {
                 if (rs.next()) stats.put("totalRegistrations", rs.getInt(1));
+            }
+
+            // Total Attended (Duty Leave Approved)
+            try (Statement s = conn.createStatement();
+                 ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM registrations WHERE status = 'ATTENDED'")) {
+                if (rs.next()) stats.put("totalAttended", rs.getInt(1));
             }
 
             // Active / Published Events

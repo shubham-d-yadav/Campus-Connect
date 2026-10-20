@@ -13,12 +13,15 @@ public class Registration {
     private int eventId;
     private Timestamp registeredAt;
     private String status; // 'CONFIRMED', 'CANCELLED', 'ATTENDED'
+    private Timestamp attendedAt;
 
     // Joined metadata for UI display
     private String userName;
     private String userEmail;
     private String userDepartment;
     private String userYear;
+    private String userDivision;
+    private String userPrn;
 
     private String eventTitle;
     private Date eventDate;
@@ -56,6 +59,17 @@ public class Registration {
 
     public String getUserYear() { return userYear; }
     public void setUserYear(String userYear) { this.userYear = userYear; }
+
+    public String getUserDivision() { return (userDivision != null && !userDivision.trim().isEmpty()) ? userDivision : "A"; }
+    public void setUserDivision(String userDivision) { this.userDivision = userDivision; }
+
+    public String getUserPrn() { return (userPrn != null) ? userPrn : ""; }
+    public void setUserPrn(String userPrn) { this.userPrn = userPrn; }
+
+    public Timestamp getAttendedAt() { return attendedAt; }
+    public void setAttendedAt(Timestamp attendedAt) { this.attendedAt = attendedAt; }
+
+    public boolean isAttended() { return "ATTENDED".equalsIgnoreCase(this.status); }
 
     public String getEventTitle() { return eventTitle; }
     public void setEventTitle(String eventTitle) { this.eventTitle = eventTitle; }

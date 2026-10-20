@@ -197,6 +197,7 @@ public class DBConnection {
                     + "prn VARCHAR(30),"
                     + "is_profile_claimed BOOLEAN DEFAULT FALSE,"
                     + "slot_type VARCHAR(20) DEFAULT 'LEAD',"
+                    + "division VARCHAR(20) DEFAULT 'A',"
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                     + ");");
 
@@ -239,6 +240,7 @@ public class DBConnection {
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS prn VARCHAR(30);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_profile_claimed BOOLEAN DEFAULT FALSE;"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS slot_type VARCHAR(20) DEFAULT 'LEAD';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS division VARCHAR(20) DEFAULT 'A';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ALTER COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users MODIFY COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
 
@@ -249,8 +251,11 @@ public class DBConnection {
                     + "event_id INT NOT NULL,"
                     + "registered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
                     + "status VARCHAR(20) DEFAULT 'CONFIRMED',"
+                    + "attended_at TIMESTAMP NULL,"
                     + "CONSTRAINT uq_reg_user_event UNIQUE (user_id, event_id)"
                     + ");");
+
+            try { stmt.executeUpdate("ALTER TABLE registrations ADD COLUMN IF NOT EXISTS attended_at TIMESTAMP NULL;"); } catch (Exception ignored) {}
 
             // Saved Events table
             stmt.executeUpdate("CREATE TABLE IF NOT EXISTS saved_events ("

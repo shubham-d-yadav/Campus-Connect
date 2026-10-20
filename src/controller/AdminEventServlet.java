@@ -18,6 +18,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +36,7 @@ import java.util.Map;
         "/admin/add-faculty",
         "/admin/delete-faculty",
         "/admin/toggle-attendance",
+        "/admin/save-attendance",
         "/admin/update-event-status"
 })
 @javax.servlet.annotation.MultipartConfig(
@@ -140,8 +142,10 @@ public class AdminEventServlet extends HttpServlet {
                             return;
                         }
                         List<Registration> attendees = registrationDAO.getRegistrationsByEvent(eventId);
+                        int[] counts = registrationDAO.getEventAttendanceCounts(eventId);
                         req.setAttribute("event", event);
                         req.setAttribute("attendees", attendees);
+                        req.setAttribute("attendanceCounts", counts);
                     }
                 } catch (NumberFormatException ignored) {}
             } else {
@@ -157,6 +161,7 @@ public class AdminEventServlet extends HttpServlet {
 
         } else if ("/admin/export-registrations".equals(path)) {
             String eventIdStr = req.getParameter("eventId");
+            String statusFilter = req.getParameter("status");
             List<Registration> exportList;
             String fileName = "registrations";
 
@@ -185,23 +190,51 @@ public class AdminEventServlet extends HttpServlet {
                 }
             }
 
+            boolean isAttendedExport = (statusFilter != null && "ATTENDED".equalsIgnoreCase(statusFilter.trim()));
+            if (isAttendedExport) {
+                List<Registration> filtered = new ArrayList<>();
+                for (Registration r : exportList) {
+                    if (r.isAttended()) filtered.add(r);
+                }
+                exportList = filtered;
+                fileName += "_attended_duty_leave";
+            }
+
             resp.setContentType("text/csv; charset=UTF-8");
             resp.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + ".csv\"");
 
             java.io.PrintWriter writer = resp.getWriter();
-            writer.println("Registration ID,Student Name,Student Email,Department,Academic Year,Event Title,Registered At,Status");
-
-            for (Registration r : exportList) {
-                writer.println(
-                        r.getId() + ","
-                        + util.SecurityUtil.escapeCsv(r.getUserName()) + ","
-                        + util.SecurityUtil.escapeCsv(r.getUserEmail()) + ","
-                        + util.SecurityUtil.escapeCsv(r.getUserDepartment()) + ","
-                        + util.SecurityUtil.escapeCsv(r.getUserYear()) + ","
-                        + util.SecurityUtil.escapeCsv(r.getEventTitle()) + ","
-                        + util.SecurityUtil.escapeCsv(r.getFormattedRegisteredAt()) + ","
-                        + util.SecurityUtil.escapeCsv(r.getStatus())
-                );
+            if (isAttendedExport) {
+                writer.println("Registration ID,Student Name,PRN / Roll No,College Email,Department,Academic Year,Division,Event Title,Registered At,Attendance Status,Duty Leave Verified");
+                for (Registration r : exportList) {
+                    writer.println(
+                            r.getId() + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserName()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserPrn()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserEmail()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserDepartment()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserYear()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserDivision()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getEventTitle()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getFormattedRegisteredAt()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getStatus()) + ","
+                            + "YES"
+                    );
+                }
+            } else {
+                writer.println("Registration ID,Student Name,Student Email,Department,Academic Year,Event Title,Registered At,Status");
+                for (Registration r : exportList) {
+                    writer.println(
+                            r.getId() + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserName()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserEmail()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserDepartment()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserYear()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getEventTitle()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getFormattedRegisteredAt()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getStatus())
+                    );
+                }
             }
             writer.flush();
         }
@@ -317,6 +350,49 @@ public class AdminEventServlet extends HttpServlet {
                 return;
             }
             resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=attendance_updated#attendees");
+            return;
+        }
+
+        if ("/admin/save-attendance".equals(path)) {
+            String eventIdStr = req.getParameter("eventId");
+            String[] attendedIdsArr = req.getParameterValues("attendedRegIds");
+            boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(req.getHeader("X-Requested-With"));
+
+            if (eventIdStr == null || eventIdStr.trim().isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
+                return;
+            }
+
+            boolean success = false;
+            int eventId = 0;
+            int attendedCount = 0;
+            try {
+                eventId = Integer.parseInt(eventIdStr.trim());
+                List<Integer> attendedIds = new ArrayList<>();
+                if (attendedIdsArr != null) {
+                    for (String s : attendedIdsArr) {
+                        if (s != null && !s.trim().isEmpty()) {
+                            try { attendedIds.add(Integer.parseInt(s.trim())); } catch (NumberFormatException ignored) {}
+                        }
+                    }
+                }
+                attendedCount = attendedIds.size();
+                success = registrationDAO.saveBulkAttendance(eventId, attendedIds, currentUser.getClubName(), currentUser.isAdmin());
+                if (success) {
+                    AuditDAO.log(currentUser.getId(), "ATTENDANCE_BULK_SAVED",
+                            "Saved attendance for event #" + eventId + ": " + attendedCount + " students marked present (Duty Leave Granted)",
+                            util.SecurityUtil.getClientIp(req));
+                }
+            } catch (Exception e) {
+                System.err.println("[AdminEventServlet.save-attendance] " + e.getMessage());
+            }
+
+            if (isAjax) {
+                resp.setContentType("application/json; charset=UTF-8");
+                resp.getWriter().write("{\"status\":\"" + (success ? "success" : "error") + "\", \"attendedCount\":" + attendedCount + "}");
+                return;
+            }
+            resp.sendRedirect(req.getContextPath() + "/admin/registrations?eventId=" + eventId + "&msg=attendance_saved");
             return;
         }
 

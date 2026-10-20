@@ -18,6 +18,7 @@ public class User {
     private String prn;
     private boolean isProfileClaimed = false;
     private String slotType = "LEAD"; // 'LEAD' or 'CO_LEAD'
+    private String division = "A";
     private Timestamp createdAt;
 
     public User() {}
@@ -71,6 +72,9 @@ public class User {
 
     public String getSlotType() { return slotType != null ? slotType : "LEAD"; }
     public void setSlotType(String slotType) { this.slotType = slotType; }
+
+    public String getDivision() { return (division != null && !division.trim().isEmpty()) ? division : "A"; }
+    public void setDivision(String division) { this.division = division; }
 
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }

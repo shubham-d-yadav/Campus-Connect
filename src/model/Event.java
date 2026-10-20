@@ -43,6 +43,7 @@ public class Event {
 
     // View helper properties
     private int registeredCount;
+    private int attendedCount;
     private boolean userRegistered;
     private boolean userSaved;
 
@@ -156,6 +157,9 @@ public class Event {
 
     public int getRegisteredCount() { return registeredCount; }
     public void setRegisteredCount(int registeredCount) { this.registeredCount = registeredCount; }
+
+    public int getAttendedCount() { return attendedCount; }
+    public void setAttendedCount(int attendedCount) { this.attendedCount = attendedCount; }
 
     public boolean isUserRegistered() { return userRegistered; }
     public void setUserRegistered(boolean userRegistered) { this.userRegistered = userRegistered; }

@@ -56,9 +56,15 @@
                         <div class="pass-ticket-details">
                             <div class="pass-ticket-tag-row">
                                 <span class="cat-pill active" style="font-size: 0.72rem; padding: 2px 8px;"><%= r.getEventCategory() %></span>
-                                <span class="seat-status-pill open" style="padding: 3px 8px; font-size: 0.75rem;">
-                                    &#10003; <%= r.getStatus() %>
-                                </span>
+                                <% if (r.isAttended()) { %>
+                                    <span class="seat-status-pill open" style="padding: 3px 10px; font-size: 0.75rem; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; font-weight:700;">
+                                        &#10003; Duty Leave Approved (Attended)
+                                    </span>
+                                <% } else { %>
+                                    <span class="seat-status-pill open" style="padding: 3px 8px; font-size: 0.75rem; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:600;">
+                                        &#10003; Pass Confirmed
+                                    </span>
+                                <% } %>
                             </div>
                             <h3 class="pass-ticket-title">
                                 <a href="<%= request.getContextPath() %>/event-details?id=<%= r.getEventId() %>"><%= r.getEventTitle() %></a>

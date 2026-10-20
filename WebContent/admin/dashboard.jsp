@@ -502,6 +502,7 @@
                             <th>Category</th>
                             <th>Department</th>
                             <th style="min-width: 110px;">Date &amp; Time</th>
+                            <th style="min-width: 150px;">Registrations &amp; Attendance</th>
                             <th>Venue</th>
                             <th>Status</th>
                             <th style="min-width: 120px; text-align:right;">Actions</th>
@@ -523,6 +524,21 @@
                                 <td style="font-size:0.825rem;">
                                     <strong><%= e.getFormattedDate() %></strong>
                                     <div style="font-size:0.75rem; color:#64748b;"><%= util.SecurityUtil.escapeHtml(e.getStartTime()) %></div>
+                                </td>
+                                <td style="white-space:nowrap;">
+                                    <div style="display:flex; flex-direction:column; gap:4px;">
+                                        <div style="display:flex; align-items:center; gap:5px;">
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="display:inline-flex; align-items:center; gap:3px; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:6px; text-decoration:none;" title="View registered students">
+                                                <span>&#128101;</span> <strong><%= e.getRegisteredCount() %></strong> Reg
+                                            </a>
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="display:inline-flex; align-items:center; gap:3px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:6px; text-decoration:none;" title="View attended students">
+                                                <span>&#10003;</span> <strong><%= e.getAttendedCount() %></strong> Attended
+                                            </a>
+                                        </div>
+                                        <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="font-size:0.7rem; color:#2563eb; font-weight:700; text-decoration:underline;">
+                                            Take Attendance &rarr;
+                                        </a>
+                                    </div>
                                 </td>
                                 <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></td>
                                 <td>
@@ -1001,15 +1017,55 @@
                         <input type="text" id="attendeesSearchInput" onkeyup="filterAttendeesTable()" placeholder="Filter attendees..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 220px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     </div>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?status=ATTENDED" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; border-color:#86efac; background:#f0fdf4; color:#15803d; font-weight:700;" title="Export only attended students who received duty leave">
+                        <span>&#10003; Attended (CSV)</span>
+                    </a>
                     <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:600;" title="Export Attendee List as CSV">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        <span>Export CSV</span>
+                        <span>Export All (CSV)</span>
                     </a>
                     <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-primary btn-sm" style="font-size:0.8rem; font-weight:600; background:<%= themeColor %>; border-color:<%= themeColor %>;">
-                        Full Directory &rarr;
+                        Full Checklist &amp; Roster &rarr;
                     </a>
                 </div>
             </div>
+
+            <!-- Event-wise Attendance & Roster Cards Grid (Mam's Requirement: Quick Event Stats) -->
+            <% if (events != null && !events.isEmpty()) { %>
+                <div style="padding: 1rem 1.5rem 0.75rem; background: #f8fafc; border-bottom: 1px solid var(--border-color);">
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; display:flex; align-items:center; justify-content:space-between;">
+                        <span>Event-Wise Attendance Overview (<%= events.size() %> Events)</span>
+                        <span style="font-size: 0.72rem; color: #64748b; font-weight:600;">Click any event to take attendance or download attended students</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 0.25rem;">
+                        <% for (Event evCard : events) { %>
+                            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                                <div>
+                                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--ltce-blue-dark); line-height: 1.3;">
+                                        <%= util.SecurityUtil.escapeHtml(evCard.getTitle()) %>
+                                    </div>
+                                    <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">
+                                        <%= util.SecurityUtil.escapeHtml(evCard.getOrganizerName()) %> &bull; <%= evCard.getFormattedDate() %>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px dashed #f1f5f9; padding-top: 6px;">
+                                    <div style="display: flex; gap: 4px;">
+                                        <span class="badge" style="background: #eff6ff; color: #1e40af; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; border: 1px solid #bfdbfe;">
+                                            <%= evCard.getRegisteredCount() %> Reg
+                                        </span>
+                                        <span class="badge" style="background: #f0fdf4; color: #15803d; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; border: 1px solid #bbf7d0;">
+                                            <%= evCard.getAttendedCount() %> Attended
+                                        </span>
+                                    </div>
+                                    <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-color: #93c5fd; color: #1d4ed8; background: #fff;">
+                                        Take Attendance &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            <% } %>
 
             <div class="table-responsive">
                 <table class="admin-table" id="attendeesAdminTable">
@@ -1030,9 +1086,19 @@
                                 boolean isAttended = "ATTENDED".equalsIgnoreCase(reg.getStatus());
                         %>
                             <tr>
-                                <td><strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong></td>
+                                <td>
+                                    <strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
+                                    <% if (reg.getUserPrn() != null && !reg.getUserPrn().trim().isEmpty()) { %>
+                                        <div style="margin-top:2px;">
+                                            <span class="badge" style="background:#f1f5f9; color:#475569; font-size:0.7rem; font-family:monospace; padding:1px 5px; border-radius:4px; border:1px solid #e2e8f0;"><%= util.SecurityUtil.escapeHtml(reg.getUserPrn()) %></span>
+                                        </div>
+                                    <% } %>
+                                </td>
                                 <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
-                                <td style="color:#475569; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %> (<%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %>)</td>
+                                <td style="color:#475569; font-size:0.825rem;">
+                                    <%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %> (<%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %>)
+                                    <span class="badge" style="background:#fef3c7; color:#92400e; font-size:0.7rem; font-weight:700; padding:1px 6px; border-radius:4px; border:1px solid #fde68a; margin-left:4px;">Div <%= util.SecurityUtil.escapeHtml(reg.getUserDivision()) %></span>
+                                </td>
                                 <td>
                                     <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="font-weight:600; color:var(--primary); font-size:0.875rem;">
                                         <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>

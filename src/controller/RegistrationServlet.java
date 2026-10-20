@@ -1,5 +1,6 @@
 package controller;
 
+import dao.AuditDAO;
 import dao.EventDAO;
 import dao.RegistrationDAO;
 import model.Event;
@@ -18,7 +19,7 @@ import java.util.List;
 /**
  * RegistrationServlet manages student registrations, cancellations, and saved events.
  */
-@WebServlet(urlPatterns = {"/register-event", "/cancel-registration", "/my-registrations", "/saved-events", "/toggle-save"})
+@WebServlet(urlPatterns = {"/register-event", "/event/external-register", "/cancel-registration", "/my-registrations", "/saved-events", "/toggle-save"})
 public class RegistrationServlet extends HttpServlet {
 
     private final RegistrationDAO registrationDAO = new RegistrationDAO();
@@ -93,7 +94,7 @@ public class RegistrationServlet extends HttpServlet {
             return;
         }
 
-        if ("/register-event".equals(servletPath)) {
+        if ("/register-event".equals(servletPath) || "/event/external-register".equals(servletPath)) {
             Event targetEvent = eventDAO.getEventById(eventId, currentUser.getId());
             if (targetEvent == null || (!"Published".equalsIgnoreCase(targetEvent.getStatus()) && !"Demo".equalsIgnoreCase(targetEvent.getStatus()))) {
                 resp.sendRedirect(req.getContextPath() + "/dashboard?error=not_available");
@@ -102,6 +103,11 @@ public class RegistrationServlet extends HttpServlet {
             if (targetEvent.isExternalForm()) {
                 String externalUrl = targetEvent.getExternalFormUrl();
                 if (externalUrl != null && util.SecurityUtil.isValidGoogleFormUrl(externalUrl)) {
+                    // Record registration in CampusConnect so college organizer and faculty have student record & attendance pass!
+                    registrationDAO.registerUser(currentUser.getId(), eventId);
+                    AuditDAO.log(currentUser.getId(), "EXTERNAL_FORM_REGISTERED",
+                            "Student registered via Google Form for event: " + targetEvent.getTitle(),
+                            util.SecurityUtil.getClientIp(req));
                     resp.sendRedirect(externalUrl);
                 } else {
                     resp.sendRedirect(req.getContextPath() + "/event-details?id=" + eventId);

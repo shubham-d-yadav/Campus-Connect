@@ -251,12 +251,35 @@
                     <p style="font-size:0.8rem; color:#0284c7; line-height:1.5; margin-bottom:1rem;">
                         This event requires specialized survey details or project documents submitted directly on Google Forms.
                     </p>
-                    <a href="<%= util.SecurityUtil.escapeHtml(event.getExternalFormUrl()) %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-full btn-lg" style="background:#1a73e8; border-color:#1a73e8; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:800;">
-                        <span>&#128221;</span> Register via Google Form &nearr;
-                    </a>
-                    <div style="font-size:0.725rem; color:var(--text-muted); margin-top:8px;">
-                        Opens official Google Forms link &bull; Not stored in CampusConnect passes
-                    </div>
+                    <% if (authUser == null) { %>
+                        <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-full btn-lg" style="background:#1a73e8; border-color:#1a73e8; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:800;">
+                            <span>&#128221;</span> Login to Register via Google Form &nearr;
+                        </a>
+                        <div style="font-size:0.725rem; color:var(--text-muted); margin-top:8px;">
+                            Login records your attendance entry in CampusConnect for verified college duty leave
+                        </div>
+                    <% } else if (event.isUserRegistered()) { %>
+                        <div style="background:#dcfce7; border:1px solid #86efac; border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:0.75rem; color:#166534; font-size:0.825rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px;">
+                            <span>&#10003;</span> You are recorded as registered in CampusConnect!
+                        </div>
+                        <a href="<%= util.SecurityUtil.escapeHtml(event.getExternalFormUrl()) %>" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-full" style="color:#1a73e8; border-color:#1a73e8; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:700; margin-bottom:0.5rem;">
+                            <span>&#128221;</span> Re-open Google Form &nearr;
+                        </a>
+                        <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-secondary btn-full btn-sm" style="font-size:0.8rem;">
+                            View My Pass &rarr;
+                        </a>
+                    <% } else { %>
+                        <form action="<%= request.getContextPath() %>/register-event" method="POST" target="_blank" style="margin:0;" onsubmit="setTimeout(function(){ window.location.reload(); }, 1200);">
+                            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                            <input type="hidden" name="eventId" value="<%= event.getId() %>">
+                            <button type="submit" class="btn btn-primary btn-full btn-lg" style="background:#1a73e8; border-color:#1a73e8; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-weight:800; width:100%; cursor:pointer;">
+                                <span>&#128221;</span> Register via Google Form &nearr;
+                            </button>
+                        </form>
+                        <div style="font-size:0.725rem; color:var(--text-muted); margin-top:8px;">
+                            &#10003; Saves your student attendance pass in CampusConnect and opens official Google Form
+                        </div>
+                    <% } %>
                 </div>
 
             <% } else { %>
@@ -400,9 +423,23 @@
             </div>
             <div class="mobile-sticky-cta">
                 <% if (event.isExternalForm()) { %>
-                    <a href="<%= util.SecurityUtil.escapeHtml(event.getExternalFormUrl()) %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#1a73e8; border-color:#1a73e8; font-weight:800; padding:9px 16px;">
-                        Google Form &nearr;
-                    </a>
+                    <% if (authUser == null) { %>
+                        <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-sm" style="background:#1a73e8; border-color:#1a73e8; font-weight:800; padding:9px 16px;">
+                            Login &nearr;
+                        </a>
+                    <% } else if (event.isUserRegistered()) { %>
+                        <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-secondary btn-sm" style="background:#dcfce7; color:#166534; border-color:#bbf7d0; font-weight:700;">
+                            &#10003; Pass &rarr;
+                        </a>
+                    <% } else { %>
+                        <form action="<%= request.getContextPath() %>/register-event" method="POST" target="_blank" style="margin:0; display:inline;" onsubmit="setTimeout(function(){ window.location.reload(); }, 1200);">
+                            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                            <input type="hidden" name="eventId" value="<%= event.getId() %>">
+                            <button type="submit" class="btn btn-primary btn-sm" style="background:#1a73e8; border-color:#1a73e8; font-weight:800; padding:9px 16px; border:none; cursor:pointer;">
+                                Google Form &nearr;
+                            </button>
+                        </form>
+                    <% } %>
                 <% } else if (authUser == null) { %>
                     <% if (event.isPastEvent()) { %>
                         <button type="button" class="btn btn-secondary btn-sm" disabled style="opacity:0.65;">Concluded</button>

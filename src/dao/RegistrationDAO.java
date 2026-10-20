@@ -276,8 +276,9 @@ public class RegistrationDAO {
      */
     public List<Registration> getRegistrationsByEvent(int eventId) {
         List<Registration> list = new ArrayList<>();
-        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
+        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
+                + "u.division AS user_division, u.prn AS user_prn, "
                 + "e.title AS event_title "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -295,12 +296,15 @@ public class RegistrationDAO {
                     reg.setUserId(rs.getInt("user_id"));
                     reg.setEventId(rs.getInt("event_id"));
                     try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
+                    try { reg.setAttendedAt(rs.getTimestamp("attended_at")); } catch (Exception ignored) {}
                     reg.setStatus(rs.getString("status"));
 
                     reg.setUserName(rs.getString("user_name"));
                     reg.setUserEmail(rs.getString("user_email"));
                     reg.setUserDepartment(rs.getString("user_department"));
                     reg.setUserYear(rs.getString("user_year"));
+                    try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
+                    try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
 
                     list.add(reg);
@@ -317,8 +321,9 @@ public class RegistrationDAO {
      */
     public List<Registration> getAllRecentRegistrations(int limit) {
         List<Registration> list = new ArrayList<>();
-        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
+        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
+                + "u.division AS user_division, u.prn AS user_prn, "
                 + "e.title AS event_title, e.category AS event_category "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -337,12 +342,15 @@ public class RegistrationDAO {
                     reg.setUserId(rs.getInt("user_id"));
                     reg.setEventId(rs.getInt("event_id"));
                     try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
+                    try { reg.setAttendedAt(rs.getTimestamp("attended_at")); } catch (Exception ignored) {}
                     reg.setStatus(rs.getString("status"));
 
                     reg.setUserName(rs.getString("user_name"));
                     reg.setUserEmail(rs.getString("user_email"));
                     reg.setUserDepartment(rs.getString("user_department"));
                     reg.setUserYear(rs.getString("user_year"));
+                    try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
+                    try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
                     reg.setEventCategory(rs.getString("event_category"));
 
@@ -361,8 +369,9 @@ public class RegistrationDAO {
     public List<Registration> getRecentRegistrationsByClub(String clubName, int limit) {
         List<Registration> list = new ArrayList<>();
         if (clubName == null) return list;
-        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
+        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
+                + "u.division AS user_division, u.prn AS user_prn, "
                 + "e.title AS event_title, e.category AS event_category "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -382,12 +391,15 @@ public class RegistrationDAO {
                     reg.setUserId(rs.getInt("user_id"));
                     reg.setEventId(rs.getInt("event_id"));
                     try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
+                    try { reg.setAttendedAt(rs.getTimestamp("attended_at")); } catch (Exception ignored) {}
                     reg.setStatus(rs.getString("status"));
 
                     reg.setUserName(rs.getString("user_name"));
                     reg.setUserEmail(rs.getString("user_email"));
                     reg.setUserDepartment(rs.getString("user_department"));
                     reg.setUserYear(rs.getString("user_year"));
+                    try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
+                    try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
                     reg.setEventCategory(rs.getString("event_category"));
 
@@ -406,8 +418,9 @@ public class RegistrationDAO {
     public List<Registration> getRegistrationsByEventAndClub(int eventId, String clubName) {
         List<Registration> list = new ArrayList<>();
         if (clubName == null) return list;
-        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
+        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
+                + "u.division AS user_division, u.prn AS user_prn, "
                 + "e.title AS event_title "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -426,12 +439,15 @@ public class RegistrationDAO {
                     reg.setUserId(rs.getInt("user_id"));
                     reg.setEventId(rs.getInt("event_id"));
                     try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
+                    try { reg.setAttendedAt(rs.getTimestamp("attended_at")); } catch (Exception ignored) {}
                     reg.setStatus(rs.getString("status"));
 
                     reg.setUserName(rs.getString("user_name"));
                     reg.setUserEmail(rs.getString("user_email"));
                     reg.setUserDepartment(rs.getString("user_department"));
                     reg.setUserYear(rs.getString("user_year"));
+                    try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
+                    try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
 
                     list.add(reg);
@@ -449,13 +465,14 @@ public class RegistrationDAO {
      */
     public boolean updateAttendanceStatus(int registrationId, String newStatus, String clubName, boolean isAdmin) {
         if (registrationId <= 0 || newStatus == null) return false;
-        String cleanStatus = "ATTENDED".equalsIgnoreCase(newStatus) ? "ATTENDED" : "CONFIRMED";
+        boolean isAttended = "ATTENDED".equalsIgnoreCase(newStatus);
+        String cleanStatus = isAttended ? "ATTENDED" : "CONFIRMED";
 
         String sql;
         if (isAdmin) {
-            sql = "UPDATE registrations SET status = ? WHERE id = ?";
+            sql = "UPDATE registrations SET status = ?, attended_at = ? WHERE id = ?";
         } else {
-            sql = "UPDATE registrations SET status = ? WHERE id = ? AND event_id IN ("
+            sql = "UPDATE registrations SET status = ?, attended_at = ? WHERE id = ? AND event_id IN ("
                     + "  SELECT id FROM events WHERE LOWER(organizer_name) LIKE ?"
                     + ")";
         }
@@ -463,14 +480,109 @@ public class RegistrationDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, cleanStatus);
-            ps.setInt(2, registrationId);
+            if (isAttended) {
+                ps.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
+            } else {
+                ps.setNull(2, java.sql.Types.TIMESTAMP);
+            }
+            ps.setInt(3, registrationId);
             if (!isAdmin) {
-                ps.setString(3, "%" + (clubName != null ? clubName.trim().toLowerCase() : "") + "%");
+                ps.setString(4, "%" + (clubName != null ? clubName.trim().toLowerCase() : "") + "%");
             }
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("[RegistrationDAO.updateAttendanceStatus] " + e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Atomically saves attendance roster in bulk for an entire event.
+     */
+    public boolean saveBulkAttendance(int eventId, List<Integer> attendedRegIds, String clubName, boolean isAdmin) {
+        if (eventId <= 0) return false;
+
+        if (!isAdmin) {
+            String checkSql = "SELECT 1 FROM events WHERE id = ? AND LOWER(organizer_name) LIKE ?";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(checkSql)) {
+                ps.setInt(1, eventId);
+                ps.setString(2, "%" + (clubName != null ? clubName.trim().toLowerCase() : "") + "%");
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) return false;
+                }
+            } catch (SQLException e) {
+                System.err.println("[RegistrationDAO.saveBulkAttendance] Auth check failed: " + e.getMessage());
+                return false;
+            }
+        }
+
+        Connection conn = null;
+        try {
+            conn = DBConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            // 1. Reset all non-cancelled attendees for this event to CONFIRMED
+            String resetSql = "UPDATE registrations SET status = 'CONFIRMED', attended_at = NULL WHERE event_id = ? AND status != 'CANCELLED'";
+            try (PreparedStatement rps = conn.prepareStatement(resetSql)) {
+                rps.setInt(1, eventId);
+                rps.executeUpdate();
+            }
+
+            // 2. Mark specified attendees as ATTENDED with current timestamp
+            if (attendedRegIds != null && !attendedRegIds.isEmpty()) {
+                String markSql = "UPDATE registrations SET status = 'ATTENDED', attended_at = CURRENT_TIMESTAMP WHERE event_id = ? AND id = ? AND status != 'CANCELLED'";
+                try (PreparedStatement mps = conn.prepareStatement(markSql)) {
+                    for (Integer regId : attendedRegIds) {
+                        if (regId != null && regId > 0) {
+                            mps.setInt(1, eventId);
+                            mps.setInt(2, regId);
+                            mps.addBatch();
+                        }
+                    }
+                    mps.executeBatch();
+                }
+            }
+
+            conn.commit();
+            return true;
+        } catch (SQLException e) {
+            if (conn != null) {
+                try { conn.rollback(); } catch (SQLException ignored) {}
+            }
+            System.err.println("[RegistrationDAO.saveBulkAttendance] " + e.getMessage());
+            return false;
+        } finally {
+            if (conn != null) {
+                try {
+                    conn.setAutoCommit(true);
+                    conn.close();
+                } catch (SQLException ignored) {}
+            }
+        }
+    }
+
+    /**
+     * Returns array [totalRegistered, totalAttended] for an event.
+     */
+    public int[] getEventAttendanceCounts(int eventId) {
+        int[] counts = new int[]{0, 0};
+        String sql = "SELECT "
+                + "COUNT(*) AS total_reg, "
+                + "SUM(CASE WHEN status = 'ATTENDED' THEN 1 ELSE 0 END) AS total_att "
+                + "FROM registrations WHERE event_id = ? AND status != 'CANCELLED'";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, eventId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    counts[0] = rs.getInt("total_reg");
+                    counts[1] = rs.getInt("total_att");
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[RegistrationDAO.getEventAttendanceCounts] " + e.getMessage());
+        }
+        return counts;
     }
 }
