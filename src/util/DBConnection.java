@@ -348,6 +348,8 @@ public class DBConnection {
             try { stmt.executeUpdate("UPDATE users SET email = 'admin.ltce@gmail.com' WHERE email = 'admin@gmail.com';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET email = 'student.ltce@gmail.com' WHERE email = 'student@gmail.com';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET email = 'faculty2.ltce@gmail.com' WHERE email = 'faculty2@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'ecell.colead@gmail.com', name = 'Raghvendra K Awasthi', slot_type = 'CO_LEAD' WHERE email = 'ecell.president@gmail.com' AND name = 'Awasthi';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET name = 'Raghvendra K Awasthi' WHERE email = 'ecell.colead@gmail.com';"); } catch (Exception ignored) {}
 
             // Seed standard accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters (Portable ANSI SQL, non-overwriting)
             seedUserIfMissing(conn, "Faculty Coordinator 1 (Super Admin)", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Faculty Administration", "Faculty Admin", null, "SUPER_ADMIN", true);
@@ -366,7 +368,8 @@ public class DBConnection {
             seedUserIfMissing(conn, "Ananya Agarwal", "gdg.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
             seedUserIfMissing(conn, "Aadarsh Pal", "gdg.organizer3@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
             seedUserIfMissing(conn, "Nitish Jha", "gfg.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GFG Chapter", "LEAD", false);
-            seedUserIfMissing(conn, "Awasthi", "ecell.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Mechanical Engineering", "BE - Final Year", "E-CELL", "LEAD", false);
+            seedUserIfMissing(conn, "Pari Tiwari", "ecell.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Mechanical Engineering", "BE - Final Year", "E-CELL", "LEAD", false);
+            seedUserIfMissing(conn, "Raghvendra K Awasthi", "ecell.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Mechanical Engineering", "BE - Final Year", "E-CELL", "CO_LEAD", false);
             seedUserIfMissing(conn, "Nikhilesh Pal", "techvidya.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Electronics & Telecom", "TE - 3rd Year", "Technical Vidya", "LEAD", false);
             seedUserIfMissing(conn, "Anushka Jadhav", "techvidya.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Electronics & Telecom", "TE - 3rd Year", "Technical Vidya", "CO_LEAD", false);
             seedUserIfMissing(conn, "Rutuja Chopdekar", "english.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Information Technology", "SE - 2nd Year", "The English Club", "LEAD", false);

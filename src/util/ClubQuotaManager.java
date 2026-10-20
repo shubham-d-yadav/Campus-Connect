@@ -24,11 +24,11 @@ public class ClubQuotaManager {
         CLUB_QUOTAS.put("csi", 2);
         CLUB_QUOTAS.put("technicalvidya", 2);
         CLUB_QUOTAS.put("techvidya", 2);
+        CLUB_QUOTAS.put("ecell", 2);
 
         // Single-lead chapters (Lead only = 1)
         CLUB_QUOTAS.put("dssa", 1);
         CLUB_QUOTAS.put("gfg", 1);
-        CLUB_QUOTAS.put("ecell", 1);
         CLUB_QUOTAS.put("theenglishclub", 1);
         CLUB_QUOTAS.put("english", 1);
         CLUB_QUOTAS.put("iic", 1);

@@ -437,16 +437,19 @@
             </div>
 
             <!-- Chapter 10: E-CELL LTCE -->
-            <div class="demo-chapter-card" data-search="ecell e-cell awasthi startup entrepreneurship iit bombay">
+            <div class="demo-chapter-card" data-search="ecell e-cell pari tiwari raghvendra k awasthi startup entrepreneurship iit bombay">
                 <div class="demo-chapter-logo-badge">
                     <img src="<%= request.getContextPath() %>/images/clubs/ecell.png" alt="E-CELL" class="demo-chapter-logo-img">
                 </div>
                 <div class="demo-chapter-body">
                     <div class="demo-chapter-name">E-CELL LTCE</div>
-                    <div class="demo-chapter-sub">Entrepreneurship Cell &bull; IIT Bombay Network</div>
+                    <div class="demo-chapter-sub">Entrepreneurship Cell &bull; 2 Presidents</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@gmail.com', 'ltce@2026', 'Lead')">
-                            Awasthi <span class="pill-role">(Lead)</span>
+                        <span class="demo-leader-pill" onclick="pickLeader('ecell', 'E-CELL LTCE', 'Pari Tiwari', 'ecell.president@gmail.com', 'ltce@2026', 'President')">
+                            Pari Tiwari <span class="pill-role">(President)</span>
+                        </span>
+                        <span class="demo-leader-pill" onclick="pickLeader('ecell', 'E-CELL LTCE', 'Raghvendra K Awasthi', 'ecell.colead@gmail.com', 'ltce@2026', 'President')">
+                            Raghvendra K Awasthi <span class="pill-role">(President)</span>
                         </span>
                     </div>
                 </div>
