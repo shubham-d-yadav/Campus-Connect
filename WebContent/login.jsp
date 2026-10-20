@@ -15,17 +15,25 @@
         <!-- Left Brand Pane: Institutional Identity & Campus Highlights -->
         <div class="auth-brand-pane">
             <div class="brand-pane-header">
-                <div class="brand-college-tag">
-                    <span>🏛️</span>
-                    <span>Autonomous Institute &bull; Univ of Mumbai</span>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Logo" style="width:44px; height:44px; object-fit:contain; background:#ffffff; border-radius:10px; padding:3px; box-shadow:0 4px 12px rgba(0,0,0,0.18);">
+                    <div>
+                        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; font-weight:800; color:#93c5fd;">Autonomous Engineering Institute</div>
+                        <div style="font-size:0.725rem; color:#cbd5e1;">Affiliated to University of Mumbai &bull; NAAC Accredited</div>
+                    </div>
                 </div>
                 <h1 class="brand-college-title">Lokmanya Tilak College of Engineering</h1>
-                <p class="brand-college-sub">Sector 4, Vikas Nagar, Koparkhairane, Navi Mumbai &bull; NAAC Accredited</p>
+                <p class="brand-college-sub">Sector 4, Vikas Nagar, Koparkhairane, Navi Mumbai</p>
             </div>
 
             <div class="brand-feature-list">
                 <div class="brand-feature-item">
-                    <div class="brand-feature-icon">🏛️</div>
+                    <div class="brand-feature-icon" style="background: rgba(255,255,255,0.12); color:#93c5fd; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; flex-shrink:0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                        </svg>
+                    </div>
                     <div class="brand-feature-text">
                         <strong>13 Official Student Chapters</strong>
                         <span>Governed by authentic department councils: CESA, AIMSA, DSSA, CSI, GDG, GFG, AWS SBG, E-Cell &amp; more.</span>
@@ -33,7 +41,11 @@
                 </div>
 
                 <div class="brand-feature-item">
-                    <div class="brand-feature-icon">⚡</div>
+                    <div class="brand-feature-icon" style="background: rgba(255,255,255,0.12); color:#fbbf24; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; flex-shrink:0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                    </div>
                     <div class="brand-feature-text">
                         <strong>Verified Activity Duty Leaves</strong>
                         <span>Official attendance recorded for institute duty leave approvals and semester academic moderation.</span>
@@ -41,9 +53,14 @@
                 </div>
 
                 <div class="brand-feature-item">
-                    <div class="brand-feature-icon">📢</div>
+                    <div class="brand-feature-icon" style="background: rgba(37,211,102,0.2); color:#25d366; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; border:1px solid rgba(37,211,102,0.35); flex-shrink:0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.698.077-2.036-.477-1.713-.709-2.825-2.457-2.91-2.57-.086-.114-.689-.917-.689-1.748 0-.832.433-1.242.588-1.401.155-.16.339-.199.452-.199.113 0 .226.001.325.006.103.005.241-.039.377.288.144.348.491 1.202.535 1.29.043.088.072.19.014.305-.058.114-.087.185-.174.286-.087.102-.183.228-.261.306-.088.088-.18.183-.077.36.103.177.458.756.983 1.224.676.602 1.246.789 1.423.876.177.088.281.077.386-.044.105-.121.452-.527.573-.708.12-.18.241-.151.405-.091.164.061 1.042.491 1.221.58.179.088.298.133.342.207.044.075.044.433-.1 1.008z"/>
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.975-1.396A9.956 9.956 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.637 0-3.153-.497-4.42-1.353l-.317-.215-3.048.855.856-2.973-.232-.338C3.896 14.86 3.4 13.483 3.4 12 3.4 7.258 7.258 3.4 12 3.4c4.742 0 8.6 3.858 8.6 8.6 0 4.742-3.858 8.6-8.6 8.6z"/>
+                        </svg>
+                    </div>
                     <div class="brand-feature-text">
-                        <strong>Direct WhatsApp Broadcasts</strong>
+                        <strong>Official WhatsApp Circulars</strong>
                         <span>Real-time notices, hackathons, and certified workshops directly from student chapter leaders.</span>
                     </div>
                 </div>
@@ -102,8 +119,11 @@
                     </button>
 
                     <button type="button" id="tabRolePresident" class="auth-role-tab-btn president-tab" onclick="openClubSelectorModal()">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                        <span id="labelPresidentTab">Club Leadership (13) &darr;</span>
+                        <span id="presTabInner" style="display:inline-flex; align-items:center; gap:7px;">
+                            <svg id="presDefaultIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            <img id="presClubLogo" src="" alt="Club Logo" style="display:none; width:18px; height:18px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid #cbd5e1; padding:1px; flex-shrink:0;">
+                            <span id="labelPresidentTab">Club Leadership (13) &darr;</span>
+                        </span>
                     </button>
 
                     <button type="button" id="tabRoleAdmin" class="auth-role-tab-btn" onclick="selectRoleTab('admin')">
@@ -202,14 +222,20 @@
     <div class="club-modal-card" onclick="event.stopPropagation()">
         
         <div class="club-modal-header">
-            <div>
-                <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-navy); display:flex; align-items:center; gap:8px;">
-                    <span>🏛️</span>
-                    <span>Official Club Leadership Portals</span>
-                </h3>
-                <p style="margin:2px 0 0; font-size:0.8rem; color:#64748b;">
-                    Select an authentic LTCE student chapter to test designated council capabilities.
-                </p>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#2563eb; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-navy);">
+                        Official Student Chapter Leadership
+                    </h3>
+                    <p style="margin:2px 0 0; font-size:0.8rem; color:#64748b;">
+                        Select an authentic LTCE student chapter to test designated council capabilities.
+                    </p>
+                </div>
             </div>
             <button type="button" onclick="closeClubSelectorModal()" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; color:#64748b;">
                 &times;
@@ -478,6 +504,7 @@
 <script>
 // Role Selection Controller
 function selectRoleTab(role) {
+    resetPresidentTabVisuals();
     var tabs = document.querySelectorAll('.auth-role-tab-btn');
     tabs.forEach(function(t) { t.classList.remove('active'); });
 
@@ -543,7 +570,27 @@ function filterClubCards() {
     });
 }
 
-function pickLeader(clubCode, clubTitle, leaderName, email, pass, roleLabel) {
+// Map clubCode to authentic logo filename
+var clubLogoMap = {
+    'cesa': 'cesa.png',
+    'aimsa': 'aimsa.png',
+    'dssa': 'dssa.png',
+    'csiaiml': 'csi.png',
+    'csicesa': 'csi.png',
+    'gdg': 'gdg.png',
+    'gfg': 'gfg.png',
+    'aws': 'aws.png',
+    'awssbg': 'aws.png',
+    'ecell': 'ecell.png',
+    'english': 'english_club.png',
+    'cultural': 'cultural_club.png',
+    'techvidya': 'technical_vidya.png',
+    'technicalvidya': 'technical_vidya.png',
+    'iic': 'iic.png',
+    'tnp': 'tnp.png'
+};
+
+function pickLeader(clubCode, clubTitle, leaderName, email, pass, roleLabel, explicitLogo) {
     document.getElementById('loginEmail').value = email;
     document.getElementById('loginPassword').value = pass;
 
@@ -552,9 +599,19 @@ function pickLeader(clubCode, clubTitle, leaderName, email, pass, roleLabel) {
     var presBtn = document.getElementById('tabRolePresident');
     if (presBtn) presBtn.classList.add('active');
 
+    // Display authentic club logo in tab pill and hide default icon
+    var defaultIcon = document.getElementById('presDefaultIcon');
+    var clubLogoImg = document.getElementById('presClubLogo');
     var tabLabel = document.getElementById('labelPresidentTab');
+    var logoFile = explicitLogo || clubLogoMap[clubCode] || (clubCode + '.png');
+
+    if (defaultIcon) defaultIcon.style.display = 'none';
+    if (clubLogoImg) {
+        clubLogoImg.src = '<%= request.getContextPath() %>/images/clubs/' + logoFile;
+        clubLogoImg.style.display = 'inline-block';
+    }
     if (tabLabel) {
-        tabLabel.innerHTML = '🏛️ ' + clubTitle + ' &check;';
+        tabLabel.innerText = clubTitle + ' ✓';
     }
 
     var chip = document.getElementById('activeProfileChip');
@@ -571,6 +628,15 @@ function pickLeader(clubCode, clubTitle, leaderName, email, pass, roleLabel) {
     setTimeout(function() {
         chip.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }, 50);
+}
+
+function resetPresidentTabVisuals() {
+    var defaultIcon = document.getElementById('presDefaultIcon');
+    var clubLogoImg = document.getElementById('presClubLogo');
+    var tabLabel = document.getElementById('labelPresidentTab');
+    if (defaultIcon) defaultIcon.style.display = 'inline-block';
+    if (clubLogoImg) clubLogoImg.style.display = 'none';
+    if (tabLabel) tabLabel.innerText = 'Club Leadership (13) ↓';
 }
 
 // Password Visibility Toggle

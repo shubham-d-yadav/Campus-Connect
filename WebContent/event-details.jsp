@@ -260,57 +260,96 @@
                 </div>
 
             <% } else { %>
-                <!-- OPTION A: CampusConnect 1-Click Internal Registration Mode -->
+                <!-- OPTION A: CampusConnect Institutional Event Pass & Ticket Mode -->
                 <% if (authUser == null) { %>
                     <% if (event.isPastEvent()) { %>
-                        <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed;">
-                            Registration Closed (Event Ended)
+                        <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed; border-radius:10px;">
+                            Registration Closed (Event Concluded)
                         </button>
                     <% } else { %>
-                        <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-full btn-lg" style="font-weight:700;">
-                            Login to 1-Click Register &rarr;
-                        </a>
-                        <div style="font-size:0.775rem; color:var(--text-muted); text-align:center; margin-top:8px;">
-                            Student account required. Register instantly with zero extra typing!
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1.25rem; margin-bottom:1rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <span style="font-size:0.75rem; font-weight:800; text-transform:uppercase; color:#64748b; letter-spacing:0.05em;">Student Enrollment</span>
+                                <span style="font-size:0.75rem; font-weight:700; color:#059669; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 8px; border-radius:999px;">
+                                    &#10003; Open for Passes
+                                </span>
+                            </div>
+                            <div style="font-size:0.8rem; color:#475569; margin-bottom:12px; line-height:1.45;">
+                                Sign in with your verified college account to instantly claim an official entry pass and record your academic duty leave.
+                            </div>
+                            <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-full btn-lg" style="display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; padding:12px 18px; border-radius:10px; box-shadow:0 4px 14px rgba(37,99,235,0.25);">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+                                <span>Sign In to Claim Student Pass</span>
+                            </a>
                         </div>
                     <% } %>
                 <% } else if (event.isUserRegistered()) { %>
-                    <div style="background:var(--success-bg); border:1px solid var(--success-border); border-radius:var(--radius-sm); padding:1rem; text-align:center; margin-bottom:1rem;">
-                        <div style="color:var(--success); font-weight:800; font-size:1rem; display:flex; align-items:center; justify-content:center; gap:6px;">
-                            <span>&#10003;</span> Registration Confirmed!
+                    <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:1.25rem; text-align:center; margin-bottom:1rem; box-shadow:0 4px 14px rgba(16,185,129,0.08);">
+                        <div style="display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:#dcfce7; color:#15803d; margin-bottom:8px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                         </div>
-                        <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">Registered as <strong><%= util.SecurityUtil.escapeHtml(authUser.getName()) %></strong></div>
-                        <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-secondary btn-sm" style="margin-top:8px; display:inline-block; font-weight:700;">
-                            View My Pass &rarr;
+                        <div style="color:#15803d; font-weight:800; font-size:1.05rem;">
+                            Registration Confirmed
+                        </div>
+                        <div style="font-size:0.8rem; color:#475569; margin-top:4px;">
+                            Pass issued to <strong><%= util.SecurityUtil.escapeHtml(authUser.getName()) %></strong> &bull; Duty Leave eligible
+                        </div>
+                        <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-secondary btn-sm" style="margin-top:10px; display:inline-flex; align-items:center; gap:6px; font-weight:700; border-radius:8px; padding:6px 14px; background:#fff; border-color:#86efac; color:#15803d;">
+                            <span>View Digital Pass</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>
                     </div>
 
                     <% if (!event.isPastEvent()) { %>
-                        <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Are you sure you want to cancel your registration?');">
+                        <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Are you sure you want to cancel your event registration?');" style="margin-top:4px;">
                             <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                             <input type="hidden" name="eventId" value="<%= event.getId() %>">
-                            <button type="submit" class="btn btn-outline btn-full btn-sm" style="color:var(--danger); border-color:var(--danger-border);">
+                            <button type="submit" class="btn btn-outline btn-full btn-sm" style="color:#dc2626; border-color:#fecaca; background:#fff; border-radius:8px; font-weight:600; font-size:0.8rem;">
                                 Cancel Registration
                             </button>
                         </form>
                     <% } %>
                 <% } else if (event.isPastEvent()) { %>
-                    <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed;">
+                    <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.65; cursor:not-allowed; border-radius:10px;">
                         Registration Closed (Event Concluded)
                     </button>
                 <% } else if (event.isRegistrationOpen()) { %>
-                    <form action="<%= request.getContextPath() %>/register-event" method="POST" onsubmit="var b=document.getElementById('btnOneClickReg'); if(b){b.disabled=true; b.innerText='Registering...';} return true;">
-                        <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                        <input type="hidden" name="eventId" value="<%= event.getId() %>">
-                        <button type="submit" id="btnOneClickReg" class="btn btn-primary btn-full btn-lg" style="font-weight:800; padding:12px; font-size:1.05rem; display:flex; align-items:center; justify-content:center; gap:8px;">
-                            <span>&#9889;</span> 1-Click Register Now
-                        </button>
-                    </form>
-                    <div style="font-size:0.775rem; color:var(--text-muted); text-align:center; margin-top:8px;">
-                        Instant enrollment as <strong><%= util.SecurityUtil.escapeHtml(authUser.getName()) %></strong> (<%= util.SecurityUtil.escapeHtml(authUser.getEmail()) %>).
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:1.25rem; margin-bottom:1rem;">
+                        <!-- Student Identity Badge -->
+                        <div style="display:flex; align-items:center; gap:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:9px 12px; margin-bottom:12px;">
+                            <div style="width:34px; height:34px; border-radius:50%; background:#eff6ff; color:#2563eb; font-weight:700; font-size:0.85rem; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                <%= (authUser.getName() != null && authUser.getName().length() > 0) ? authUser.getName().substring(0, 1).toUpperCase() : "S" %>
+                            </div>
+                            <div style="line-height:1.3; overflow:hidden; flex:1;">
+                                <div style="font-size:0.85rem; font-weight:700; color:var(--ltce-navy); white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">
+                                    <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                                </div>
+                                <div style="font-size:0.75rem; color:#64748b; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">
+                                    <%= util.SecurityUtil.escapeHtml(authUser.getEmail()) %>
+                                </div>
+                            </div>
+                            <span style="font-size:0.7rem; font-weight:700; color:#059669; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 7px; border-radius:6px; flex-shrink:0;">
+                                Verified
+                            </span>
+                        </div>
+
+                        <!-- Duty Leave Eligibility -->
+                        <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; color:#059669; font-weight:700; margin-bottom:12px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span>Official Activity Duty Leave Recorded upon Check-in</span>
+                        </div>
+
+                        <form action="<%= request.getContextPath() %>/register-event" method="POST" onsubmit="var b=document.getElementById('btnOneClickReg'); if(b){b.disabled=true; b.innerHTML='<span>Generating Pass...</span>';} return true;">
+                            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                            <input type="hidden" name="eventId" value="<%= event.getId() %>">
+                            <button type="submit" id="btnOneClickReg" class="btn btn-primary btn-full btn-lg" style="display:flex; align-items:center; justify-content:center; gap:9px; font-weight:700; padding:12px 20px; font-size:0.975rem; border-radius:10px; box-shadow:0 4px 14px rgba(37,99,235,0.25);">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+                                <span>Confirm Registration &amp; Claim Pass</span>
+                            </button>
+                        </form>
                     </div>
                 <% } else { %>
-                    <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.6; cursor:not-allowed;">
+                    <button type="button" class="btn btn-secondary btn-full btn-lg" disabled style="opacity:0.6; cursor:not-allowed; border-radius:10px;">
                         Registration Closed
                     </button>
                 <% } %>
@@ -382,8 +421,9 @@
                     <form action="<%= request.getContextPath() %>/register-event" method="POST" style="margin:0;" onsubmit="var b=document.getElementById('btnMobileReg'); if(b){b.disabled=true; b.innerText='Registering...';} return true;">
                         <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
                         <input type="hidden" name="eventId" value="<%= event.getId() %>">
-                        <button type="submit" id="btnMobileReg" class="btn btn-primary btn-sm" style="font-weight:800; padding:9px 18px;">
-                            &#9889; 1-Click Register
+                        <button type="submit" id="btnMobileReg" class="btn btn-primary btn-sm" style="font-weight:700; padding:9px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+                            <span>Claim Pass</span>
                         </button>
                     </form>
                 <% } else { %>
