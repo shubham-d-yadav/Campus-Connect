@@ -430,27 +430,42 @@
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">🌐 Official Web Portal / Site</label>
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                    <span>Official Web Portal / Site</span>
+                </label>
                 <input type="url" id="modalWebsiteUrl" name="websiteUrl" class="form-control" placeholder="https://csi-aiml-ltce.ai.studio/">
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">📸 Instagram Profile URL</label>
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    <span>Instagram Profile URL</span>
+                </label>
                 <input type="url" id="modalInstagramUrl" name="instagramUrl" class="form-control" placeholder="https://www.instagram.com/club_handle">
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">💼 LinkedIn Organization URL</label>
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0a66c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                    <span>LinkedIn Organization URL</span>
+                </label>
                 <input type="url" id="modalLinkedinUrl" name="linkedinUrl" class="form-control" placeholder="https://www.linkedin.com/company/club-name/">
             </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">𝕏 Twitter / X Profile URL</label>
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    <span>Twitter / X Profile URL</span>
+                </label>
                 <input type="url" id="modalTwitterUrl" name="twitterUrl" class="form-control" placeholder="https://x.com/club_handle">
             </div>
 
             <div class="form-group" style="margin-bottom:1.25rem;">
-                <label class="form-label" style="font-weight:700; font-size:0.82rem;">🐙 GitHub Organization URL (Optional)</label>
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    <span>GitHub Organization URL (Optional)</span>
+                </label>
                 <input type="url" id="modalGithubUrl" name="githubUrl" class="form-control" placeholder="https://github.com/organization">
             </div>
 
@@ -460,7 +475,7 @@
                 <a href="<%= cp %>/admin/club-links" style="font-size:0.75rem; color:#64748b; text-decoration:none;">Full Settings &rarr;</a>
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="closeClubLinksModal()">Cancel</button>
-                    <button type="submit" id="modalSaveBtn" class="btn btn-primary btn-sm" style="font-weight:700;">&#128190; Save Changes</button>
+                    <button type="submit" id="modalSaveBtn" class="btn btn-primary btn-sm" style="font-weight:700;">Save Changes</button>
                 </div>
             </div>
         </form>

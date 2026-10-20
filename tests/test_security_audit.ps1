@@ -223,7 +223,7 @@ $tAdminLog = & curl.exe -s -i -b "scratch_adm_tmp.txt" -c "scratch_adm_tmp.txt" 
 $tCreatePage = & curl.exe -s -b "scratch_adm_tmp.txt" "$baseUrl/admin/create-event"
 $tPostCsrf = ([regex]::Match($tCreatePage, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 
-$tCreateResp = & curl.exe -s -i -b "scratch_adm_tmp.txt" `
+$tCreateResp = & curl.exe -s -i -b "scratch_adm_tmp.txt" -c "scratch_adm_tmp.txt" `
     -F "title=Audit Verification Event" `
     -F "eventDate=2026-11-25" `
     -F "venue=Auditorium" `
@@ -235,7 +235,16 @@ $tCreateResp = & curl.exe -s -i -b "scratch_adm_tmp.txt" `
 
 # Find newly created event ID from admin dashboard
 $adminDashHtml = & curl.exe -s -b "scratch_adm_tmp.txt" "$baseUrl/admin/dashboard"
-$dynEventId = ([regex]::Match($adminDashHtml, 'id=(\d+)["'']?>Audit Verification Event')).Groups[1].Value
+
+
+$dashText = [string]($adminDashHtml -join "`n")
+$dynEventId = ([regex]::Match($dashText, '(?s)data-id="(\d+)".*?data-title="Audit Verification Event"')).Groups[1].Value
+if (-not $dynEventId) {
+    $dynEventId = ([regex]::Match($dashText, '(?s)event-details\?id=(\d+)[^>]*>Audit Verification Event')).Groups[1].Value
+}
+if (-not $dynEventId) {
+    $dynEventId = ([regex]::Match($adminDashHtml, 'data-id="(\d+)"[^>]*data-title="Audit Verification Event"')).Groups[1].Value
+}
 if (-not $dynEventId) {
     $dynEventId = ([regex]::Match($adminDashHtml, 'edit-event\?id=(\d+)')).Groups[1].Value
 }

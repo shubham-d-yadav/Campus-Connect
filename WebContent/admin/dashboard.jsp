@@ -107,22 +107,26 @@
                     <div style="display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
                         <% if (clubProfile.getWebsiteUrl() != null && !clubProfile.getWebsiteUrl().trim().isEmpty()) { %>
                             <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getWebsiteUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:<%= themeColor %>; background:#fff; border:1px solid <%= themeColor %>44; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Official Club Portal">
-                                ðŸŒ Portal
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                                <span>Portal</span>
                             </a>
                         <% } %>
                         <% if (clubProfile.getInstagramUrl() != null && !clubProfile.getInstagramUrl().trim().isEmpty()) { %>
                             <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getInstagramUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#e1306c; background:#fff; border:1px solid #fecdd3; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified Instagram">
-                                ðŸ“· Instagram
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                                <span>Instagram</span>
                             </a>
                         <% } %>
                         <% if (clubProfile.getLinkedinUrl() != null && !clubProfile.getLinkedinUrl().trim().isEmpty()) { %>
                             <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getLinkedinUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#0a66c2; background:#fff; border:1px solid #bfdbfe; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified LinkedIn">
-                                ðŸ’¼ LinkedIn
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0a66c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                                <span>LinkedIn</span>
                             </a>
                         <% } %>
                         <% if (clubProfile.getTwitterUrl() != null && !clubProfile.getTwitterUrl().trim().isEmpty()) { %>
                             <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getTwitterUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#0f172a; background:#fff; border:1px solid #cbd5e1; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified X / Twitter">
-                                ð• Twitter
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                <span>Twitter</span>
                             </a>
                         <% } %>
                     </div>
@@ -481,7 +485,7 @@
             %>
                 <div style="background:#fffbeb; border:1px solid #fef3c7; border-left:4px solid #f59e0b; border-radius:8px; padding:0.85rem 1.25rem; margin:1rem 1.5rem 0.5rem; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <span style="font-size:1.25rem;">⏳</span>
+                        <span style="display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:#fef3c7; color:#d97706;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
                         <div>
                             <strong style="color:#92400e; font-size:0.9rem;">Event Publication Approvals Required:</strong>
                             <span style="color:#78350f; font-size:0.85rem;"> <%= pendingEventCount %> event(s) submitted by student club presidents are pending review. They are hidden from students until you confirm &amp; publish them.</span>
@@ -509,9 +513,7 @@
                         %>
                             <tr>
                                 <td>
-                                    <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" style="font-weight: 700; color: var(--ltce-blue-dark); text-decoration:none;">
-                                        <%= util.SecurityUtil.escapeHtml(e.getTitle()) %>
-                                    </a>
+                                    <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" style="font-weight: 700; color: var(--ltce-blue-dark); text-decoration:none;"><%= util.SecurityUtil.escapeHtml(e.getTitle()) %></a>
                                     <div style="font-size:0.75rem; color:#64748b; margin-top:2px;">
                                         Org: <%= util.SecurityUtil.escapeHtml(e.getOrganizerName()) %>
                                     </div>
@@ -529,7 +531,7 @@
                                     <% } else if ("Draft".equalsIgnoreCase(e.getStatus())) { %>
                                         <span class="seat-status-pill closed" style="font-size:0.725rem; background:#f1f5f9; color:#475569;">Draft</span>
                                     <% } else if ("Pending Approval".equalsIgnoreCase(e.getStatus())) { %>
-                                        <span class="seat-status-pill" style="font-size:0.725rem; background:#fef3c7; color:#b45309; border:1px solid #fde68a; font-weight:700;">⏳ Pending Approval</span>
+                                        <span class="seat-status-pill" style="font-size:0.725rem; background:#fef3c7; color:#b45309; border:1px solid #fde68a; font-weight:700; display:inline-flex; align-items:center; gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Pending Approval</span></span>
                                     <% } else if ("Rejected".equalsIgnoreCase(e.getStatus())) { %>
                                         <span class="seat-status-pill closed" style="font-size:0.725rem; background:#fee2e2; color:#b91c1c;">Rejected</span>
                                     <% } else { %>
@@ -556,11 +558,26 @@
                                                 </button>
                                             </form>
                                         <% } else if (adminUser.isClubPresident() && !adminUser.isAdmin() && "Pending Approval".equalsIgnoreCase(e.getStatus())) { %>
-                                            <span style="font-size:0.72rem; color:#b45309; background:#fffbeb; padding:3px 7px; border-radius:4px; border:1px solid #fef3c7; font-weight:600;" title="Awaiting central faculty confirmation before becoming visible to all students">⏳ Under Faculty Review</span>
+                                            <span style="font-size:0.72rem; color:#b45309; background:#fffbeb; padding:3px 7px; border-radius:4px; border:1px solid #fef3c7; font-weight:600; display:inline-flex; align-items:center; gap:4px;" title="Awaiting central faculty confirmation before becoming visible to all students"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Under Faculty Review</span></span>
                                         <% } %>
-                                        <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" target="_blank" class="btn btn-outline btn-xs" style="padding: 4px 8px; border-color:#86efac; color:#15803d; background:#f0fdf4; font-weight:700;" title="View &amp; Broadcast via WhatsApp">
-                                            📢 WhatsApp
-                                        </a>
+                                        <button type="button" class="btn btn-outline btn-xs" 
+                                                data-id="<%= e.getId() %>"
+                                                data-title="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>"
+                                                data-org="<%= util.SecurityUtil.escapeHtml(e.getOrganizerName()) %>"
+                                                data-date="<%= e.getEventDate() != null ? e.getEventDate().toString() : "" %>"
+                                                data-time="<%= e.getStartTime() != null ? util.SecurityUtil.escapeHtml(e.getStartTime()) : "" %>"
+                                                data-venue="<%= e.getVenue() != null ? util.SecurityUtil.escapeHtml(e.getVenue()) : "" %>"
+                                                data-attendance="<%= e.getAttendance() != null ? util.SecurityUtil.escapeHtml(e.getAttendance()) : "" %>"
+                                                data-link="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>"
+                                                onclick="triggerWhatsAppModal(this)"
+                                                style="padding: 4px 9px; border-color:#86efac; color:#15803d; background:#f0fdf4; font-weight:700; display:inline-flex; align-items:center; gap:5px; vertical-align:middle; cursor:pointer; white-space:nowrap;" 
+                                                title="Official WhatsApp Broadcast Circular">
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="#25d366" style="flex-shrink:0;">
+                                                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.698.077-2.036-.477-1.713-.709-2.825-2.457-2.91-2.57-.086-.114-.689-.917-.689-1.748 0-.832.433-1.242.588-1.401.155-.16.339-.199.452-.199.113 0 .226.001.325.006.103.005.241-.039.377.288.144.348.491 1.202.535 1.29.043.088.072.19.014.305-.058.114-.087.185-.174.286-.087.102-.183.228-.261.306-.088.088-.18.183-.077.36.103.177.458.756.983 1.224.676.602 1.246.789 1.423.876.177.088.281.077.386-.044.105-.121.452-.527.573-.708.12-.18.241-.151.405-.091.164.061 1.042.491 1.221.58.179.088.298.133.342.207.044.075.044.433-.1 1.008z"/>
+                                                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.975-1.396A9.956 9.956 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.637 0-3.153-.497-4.42-1.353l-.317-.215-3.048.855.856-2.973-.232-.338C3.896 14.86 3.4 13.483 3.4 12 3.4 7.258 7.258 3.4 12 3.4c4.742 0 8.6 3.858 8.6 8.6 0 4.742-3.858 8.6-8.6 8.6z"/>
+                                            </svg>
+                                            <span>WhatsApp</span>
+                                        </button>
                                         <a href="<%= request.getContextPath() %>/admin/edit-event?id=<%= e.getId() %>" class="btn btn-outline btn-xs" style="padding: 4px 8px;" title="Edit">
                                             &#9998; Edit
                                         </a>
@@ -1565,16 +1582,28 @@ function quickUpdateStatus(eventId, newStatus) {
 
 // WhatsApp Broadcast Modal Controllers
 var currentWaText = '';
+function triggerWhatsAppModal(btn) {
+    var id = btn.getAttribute('data-id');
+    var title = btn.getAttribute('data-title');
+    var organizer = btn.getAttribute('data-org');
+    var date = btn.getAttribute('data-date');
+    var time = btn.getAttribute('data-time');
+    var venue = btn.getAttribute('data-venue');
+    var attendance = btn.getAttribute('data-attendance');
+    var link = btn.getAttribute('data-link');
+    openWhatsAppModal(id, title, organizer, date, time, venue, attendance, link);
+}
+
 function openWhatsAppModal(id, title, organizer, date, time, venue, attendance, link) {
     var fullLink = window.location.origin + link;
-    var text = "ðŸ“¢ *" + title.toUpperCase() + "*\n"
-             + "Organized by *" + organizer + "* â€¢ Lokmanya Tilak College of Engineering\n\n"
-             + "ðŸ“… *Date:* " + date + "\n"
-             + "â° *Time:* " + time + "\n"
-             + "ðŸ“ *Venue:* " + venue + "\n\n"
-             + "ðŸŽ“ *Attendance Policy:* " + attendance + "\n\n"
-             + "ðŸ”— *Register directly via CampusConnect:*\n" + fullLink + "\n\n"
-             + "See you all there! ðŸš€";
+    var text = "*\uD83D\uDCE2 " + title.toUpperCase() + "*\n"
+             + "Organized by *" + organizer + "* \u2022 Lokmanya Tilak College of Engineering\n\n"
+             + "\uD83D\uDCC5 *Date:* " + (date || 'TBA') + "\n"
+             + "\u23F0 *Time:* " + (time || 'TBA') + "\n"
+             + "\uD83D\uDCCD *Venue:* " + (venue || 'LTCE Campus') + "\n\n"
+             + "\uD83C\uDF93 *Attendance Policy:* " + (attendance || 'Official attendance verified by organizing club') + "\n\n"
+             + "\uD83D\uDD17 *Register directly via CampusConnect:*\n" + fullLink + "\n\n"
+             + "See you all there! \uD83D\uDE80";
 
     currentWaText = text;
     document.getElementById('waModalTitle').innerText = title;
@@ -1616,7 +1645,10 @@ function copyWhatsAppText() {
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
             <div>
                 <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#15803d; display:flex; align-items:center; gap:8px;">
-                    <span>ðŸ“¢</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="#25d366">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.698.077-2.036-.477-1.713-.709-2.825-2.457-2.91-2.57-.086-.114-.689-.917-.689-1.748 0-.832.433-1.242.588-1.401.155-.16.339-.199.452-.199.113 0 .226.001.325.006.103.005.241-.039.377.288.144.348.491 1.202.535 1.29.043.088.072.19.014.305-.058.114-.087.185-.174.286-.087.102-.183.228-.261.306-.088.088-.18.183-.077.36.103.177.458.756.983 1.224.676.602 1.246.789 1.423.876.177.088.281.077.386-.044.105-.121.452-.527.573-.708.12-.18.241-.151.405-.091.164.061 1.042.491 1.221.58.179.088.298.133.342.207.044.075.044.433-.1 1.008z"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.975-1.396A9.956 9.956 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.637 0-3.153-.497-4.42-1.353l-.317-.215-3.048.855.856-2.973-.232-.338C3.896 14.86 3.4 13.483 3.4 12 3.4 7.258 7.258 3.4 12 3.4c4.742 0 8.6 3.858 8.6 8.6 0 4.742-3.858 8.6-8.6 8.6z"/>
+                    </svg>
                     <span>WhatsApp Flyer &amp; Circular Broadcast</span>
                 </h3>
                 <span id="waModalTitle" style="font-size:0.8rem; color:#64748b; font-weight:600;">Event Title</span>
@@ -1635,11 +1667,16 @@ function copyWhatsAppText() {
                 &#10003; Circular copied to clipboard!
             </span>
             <div style="display:flex; gap:8px; margin-left:auto;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="copyWhatsAppText()">
-                    ðŸ“‹ Copy Text
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyWhatsAppText()" style="display:inline-flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>Copy Text</span>
                 </button>
                 <a id="waModalShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#25d366; color:#fff; font-weight:700; border:none; display:inline-flex; align-items:center; gap:6px;">
-                    <span>ðŸš€ Share on WhatsApp</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff">
+                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.698.077-2.036-.477-1.713-.709-2.825-2.457-2.91-2.57-.086-.114-.689-.917-.689-1.748 0-.832.433-1.242.588-1.401.155-.16.339-.199.452-.199.113 0 .226.001.325.006.103.005.241-.039.377.288.144.348.491 1.202.535 1.29.043.088.072.19.014.305-.058.114-.087.185-.174.286-.087.102-.183.228-.261.306-.088.088-.18.183-.077.36.103.177.458.756.983 1.224.676.602 1.246.789 1.423.876.177.088.281.077.386-.044.105-.121.452-.527.573-.708.12-.18.241-.151.405-.091.164.061 1.042.491 1.221.58.179.088.298.133.342.207.044.075.044.433-.1 1.008z"/>
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.975-1.396A9.956 9.956 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2c-1.637 0-3.153-.497-4.42-1.353l-.317-.215-3.048.855.856-2.973-.232-.338C3.896 14.86 3.4 13.483 3.4 12 3.4 7.258 7.258 3.4 12 3.4c4.742 0 8.6 3.858 8.6 8.6 0 4.742-3.858 8.6-8.6 8.6z"/>
+                    </svg>
+                    <span>Share on WhatsApp</span>
                 </a>
             </div>
         </div>
