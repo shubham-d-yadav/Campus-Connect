@@ -727,7 +727,7 @@
                         <tbody>
                             <% if (facultyCoordinators != null && !facultyCoordinators.isEmpty()) { 
                                 for (User fc : facultyCoordinators) { 
-                                    boolean isRootAdmin = "admin@campusconnect.com".equalsIgnoreCase(fc.getEmail());
+                                    boolean isRootAdmin = ("admin.ltce@gmail.com".equalsIgnoreCase(fc.getEmail()) || "admin@campusconnect.com".equalsIgnoreCase(fc.getEmail()));
                                     boolean isSelf = fc.getId() == adminUser.getId();
                             %>
                                 <tr>

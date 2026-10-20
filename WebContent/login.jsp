@@ -165,7 +165,7 @@
                             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                         </svg>
                         <input type="email" id="loginEmail" name="email" class="form-control" 
-                               placeholder="e.g. roll_no@ltce.in or student@campusconnect.com" required 
+                               placeholder="e.g. student.ltce@gmail.com or yourname@gmail.com" required 
                                value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
                     </div>
                 </div>
@@ -266,10 +266,10 @@
                     <div class="demo-chapter-name">CESA &bull; Computer Engineering</div>
                     <div class="demo-chapter-sub">Computer Engineering Student Association</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('cesa', 'CESA Computer Engg', 'Ansh Varma', 'cesa.president@gmail.com', 'ltce@2026', 'Lead')">
                             Ansh Varma <span class="pill-role">(Lead)</span>
                         </span>
-                        <span class="demo-leader-pill" onclick="pickLeader('cesa', 'CESA Computer Engg', 'Shivam Ray', 'cesa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('cesa', 'CESA Computer Engg', 'Shivam Ray', 'cesa.colead@gmail.com', 'ltce@2026', 'Co-Lead')">
                             Shivam Ray <span class="pill-role">(Co-Lead)</span>
                         </span>
                     </div>
@@ -285,10 +285,10 @@
                     <div class="demo-chapter-name">AIMSA &bull; CSE (AI &amp; ML)</div>
                     <div class="demo-chapter-sub">Artificial Intelligence &amp; Machine Learning Council</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('aimsa', 'AIMSA (CSE AI & ML)', 'Saniya Pawar', 'aimsa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('aimsa', 'AIMSA (CSE AI & ML)', 'Saniya Pawar', 'aimsa.president@gmail.com', 'ltce@2026', 'Lead')">
                             Saniya Pawar <span class="pill-role">(Lead)</span>
                         </span>
-                        <span class="demo-leader-pill" onclick="pickLeader('aimsa', 'AIMSA (CSE AI & ML)', 'Ved Ringne', 'aimsa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('aimsa', 'AIMSA (CSE AI & ML)', 'Ved Ringne', 'aimsa.colead@gmail.com', 'ltce@2026', 'Co-Lead')">
                             Ved Ringne <span class="pill-role">(Co-Lead)</span>
                         </span>
                     </div>
@@ -304,7 +304,7 @@
                     <div class="demo-chapter-name">DSSA &bull; CSE (Data Science)</div>
                     <div class="demo-chapter-sub">Data Science Student Association</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('dssa', 'DSSA (Data Science)', 'Ankur Singh', 'dssa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('dssa', 'DSSA (Data Science)', 'Ankur Singh', 'dssa.president@gmail.com', 'ltce@2026', 'Lead')">
                             Ankur Singh <span class="pill-role">(Lead)</span>
                         </span>
                     </div>
@@ -320,10 +320,10 @@
                     <div class="demo-chapter-name">CSI AIML Chapter</div>
                     <div class="demo-chapter-sub">Computer Society of India &bull; AI/ML Wing</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('csiaiml', 'CSI AIML Chapter', 'Lucky Wagh', 'csi.aiml.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('csiaiml', 'CSI AIML Chapter', 'Lucky Wagh', 'csi.aiml.president@gmail.com', 'ltce@2026', 'Lead')">
                             Lucky Wagh <span class="pill-role">(Lead)</span>
                         </span>
-                        <span class="demo-leader-pill" onclick="pickLeader('csiaiml', 'CSI AIML Chapter', 'Sujal Chand', 'csi.aiml.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('csiaiml', 'CSI AIML Chapter', 'Sujal Chand', 'csi.aiml.colead@gmail.com', 'ltce@2026', 'Co-Lead')">
                             Sujal Chand <span class="pill-role">(Co-Lead)</span>
                         </span>
                     </div>
@@ -339,10 +339,10 @@
                     <div class="demo-chapter-name">CSI CESA Chapter</div>
                     <div class="demo-chapter-sub">Computer Society of India &bull; CESA Wing</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('csicesa', 'CSI CESA Chapter', 'Harsh Singh', 'csi.cesa.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('csicesa', 'CSI CESA Chapter', 'Harsh Singh', 'csi.cesa.president@gmail.com', 'ltce@2026', 'Lead')">
                             Harsh Singh <span class="pill-role">(Lead)</span>
                         </span>
-                        <span class="demo-leader-pill" onclick="pickLeader('csicesa', 'CSI CESA Chapter', 'Aadarsh Pal', 'csi.cesa.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('csicesa', 'CSI CESA Chapter', 'Aadarsh Pal', 'csi.cesa.colead@gmail.com', 'ltce@2026', 'Co-Lead')">
                             Aadarsh Pal <span class="pill-role">(Co-Lead)</span>
                         </span>
                     </div>
@@ -363,13 +363,13 @@
                     <div class="demo-chapter-name">GDG on Campus LTCE</div>
                     <div class="demo-chapter-sub">Google Developer Groups &bull; 3 Organizers</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@campusconnect.com', 'ltce@2026', 'Organizer')">
+                        <span class="demo-leader-pill" onclick="pickLeader('gdg', 'GDG on Campus LTCE', 'Harsh Singh', 'gdg.president@gmail.com', 'ltce@2026', 'Organizer')">
                             Harsh Singh <span class="pill-role">(Org)</span>
                         </span>
-                        <span class="demo-leader-pill" onclick="pickLeader('gdg', 'GDG on Campus LTCE', 'Ananya Agarwal', 'gdg.colead@campusconnect.com', 'ltce@2026', 'Organizer')">
+                        <span class="demo-leader-pill" onclick="pickLeader('gdg', 'GDG on Campus LTCE', 'Ananya Agarwal', 'gdg.colead@gmail.com', 'ltce@2026', 'Organizer')">
                             Ananya Agarwal <span class="pill-role">(Org)</span>
                         </span>
-                        <span class="demo-leader-pill" onclick="pickLeader('gdg', 'GDG on Campus LTCE', 'Aadarsh Pal', 'gdg.organizer3@campusconnect.com', 'ltce@2026', 'Organizer')">
+                        <span class="demo-leader-pill" onclick="pickLeader('gdg', 'GDG on Campus LTCE', 'Aadarsh Pal', 'gdg.organizer3@gmail.com', 'ltce@2026', 'Organizer')">
                             Aadarsh Pal <span class="pill-role">(Org)</span>
                         </span>
                     </div>
@@ -385,7 +385,7 @@
                     <div class="demo-chapter-name">GFG Student Chapter</div>
                     <div class="demo-chapter-sub">GeeksforGeeks Student Chapter &bull; DSA &amp; CP</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('gfg', 'GFG Student Chapter', 'Nitish Jha', 'gfg.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('gfg', 'GFG Student Chapter', 'Nitish Jha', 'gfg.president@gmail.com', 'ltce@2026', 'Lead')">
                             Nitish Jha <span class="pill-role">(Lead)</span>
                         </span>
                     </div>
@@ -401,10 +401,10 @@
                     <div class="demo-chapter-name">Technical Vidya</div>
                     <div class="demo-chapter-sub">Technical Society &amp; Skill Development</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('techvidya', 'Technical Vidya', 'Nikhilesh Pal', 'techvidya.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('techvidya', 'Technical Vidya', 'Nikhilesh Pal', 'techvidya.president@gmail.com', 'ltce@2026', 'Lead')">
                             Nikhilesh Pal <span class="pill-role">(Lead)</span>
                         </span>
-                        <span class="demo-leader-pill" onclick="pickLeader('techvidya', 'Technical Vidya', 'Anushka Jadhav', 'techvidya.colead@campusconnect.com', 'ltce@2026', 'Co-Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('techvidya', 'Technical Vidya', 'Anushka Jadhav', 'techvidya.colead@gmail.com', 'ltce@2026', 'Co-Lead')">
                             Anushka Jadhav <span class="pill-role">(Co-Lead)</span>
                         </span>
                     </div>
@@ -420,7 +420,7 @@
                     <div class="demo-chapter-name">AWS SBG LTCE</div>
                     <div class="demo-chapter-sub">AWS Student Builder Guild &bull; Cloud &amp; Serverless</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('aws', 'AWS SBG LTCE', 'Meet Vishwakarma', 'aws.president@gmail.com', 'ltce@2026', 'Lead')">
                             Meet Vishwakarma <span class="pill-role">(Lead)</span>
                         </span>
                     </div>
@@ -441,7 +441,7 @@
                     <div class="demo-chapter-name">E-CELL LTCE</div>
                     <div class="demo-chapter-sub">Entrepreneurship Cell &bull; IIT Bombay Network</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('ecell', 'E-CELL LTCE', 'Awasthi', 'ecell.president@gmail.com', 'ltce@2026', 'Lead')">
                             Awasthi <span class="pill-role">(Lead)</span>
                         </span>
                     </div>
@@ -457,7 +457,7 @@
                     <div class="demo-chapter-name">The English Club</div>
                     <div class="demo-chapter-sub">Literary, Debates &amp; Anchoring Society</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('english', 'The English Club', 'Rutuja Chopdekar', 'english.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('english', 'The English Club', 'Rutuja Chopdekar', 'english.president@gmail.com', 'ltce@2026', 'Lead')">
                             Rutuja Chopdekar <span class="pill-role">(Lead)</span>
                         </span>
                     </div>
@@ -473,7 +473,7 @@
                     <div class="demo-chapter-name">IIC LTCE (Innovation Council)</div>
                     <div class="demo-chapter-sub">Institution's Innovation Council &bull; MoE</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('iic', 'IIC LTCE (Innovation Council)', 'Mitali Joshi', 'iic.president@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('iic', 'IIC LTCE (Innovation Council)', 'Mitali Joshi', 'iic.president@gmail.com', 'ltce@2026', 'Lead')">
                             Mitali Joshi <span class="pill-role">(Lead)</span>
                         </span>
                     </div>
@@ -489,7 +489,7 @@
                     <div class="demo-chapter-name">T&amp;P Cell (Central Placement Wing)</div>
                     <div class="demo-chapter-sub">Corporate Relations, Training &amp; Placements</div>
                     <div class="demo-leader-pills">
-                        <span class="demo-leader-pill" onclick="pickLeader('tnp', 'Training & Placement Cell', 'Hemant More', 'tnp.lead@campusconnect.com', 'ltce@2026', 'Lead')">
+                        <span class="demo-leader-pill" onclick="pickLeader('tnp', 'Training & Placement Cell', 'Hemant More', 'tnp.lead@gmail.com', 'ltce@2026', 'Lead')">
                             Hemant More <span class="pill-role">(Lead)</span>
                         </span>
                     </div>
@@ -518,19 +518,19 @@ function selectRoleTab(role) {
     var chipSub = document.getElementById('activeChipSub');
 
     if (role === 'student') {
-        emailInput.value = 'student@campusconnect.com';
+        emailInput.value = 'student.ltce@gmail.com';
         passInput.value = 'student123';
         chip.style.display = 'flex';
         chip.className = 'auth-active-chip';
         chipTitle.innerText = 'Rahul Sharma (Student Account)';
-        chipSub.innerText = 'TE Computer Engineering • student@campusconnect.com';
+        chipSub.innerText = 'TE Computer Engineering • student.ltce@gmail.com';
     } else if (role === 'admin') {
-        emailInput.value = 'admin@campusconnect.com';
+        emailInput.value = 'admin.ltce@gmail.com';
         passInput.value = 'admin123';
         chip.style.display = 'flex';
         chip.className = 'auth-active-chip admin-chip';
         chipTitle.innerText = 'Faculty Coordinator 1 (Super Admin)';
-        chipSub.innerText = 'Central Institutional Admin • admin@campusconnect.com';
+        chipSub.innerText = 'Central Institutional Admin • admin.ltce@gmail.com';
     }
 }
 

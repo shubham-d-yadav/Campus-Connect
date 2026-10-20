@@ -10,7 +10,7 @@
     String error = (String) request.getAttribute("errorMessage");
 
     String displayEmail = currentUser.getEmail();
-    if (displayEmail != null && displayEmail.endsWith("@campusconnect.com")) {
+    if (displayEmail != null && displayEmail.endsWith("@campusconnect.com") || displayEmail.contains("president@") || displayEmail.contains("lead@") || displayEmail.contains("colead@")) {
         displayEmail = ""; // Clear placeholder domain so they can enter their real personal/college email (e.g. @gmail.com or @ltce.in)
     }
 %>

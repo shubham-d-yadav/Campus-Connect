@@ -16,17 +16,35 @@ public class UserDAO {
 
     public static String resolveEmailAlias(String email) {
         if (email == null) return "";
-        String trimmed = email.trim();
-        if ("csi.president@campusconnect.com".equalsIgnoreCase(trimmed)) {
-            return "csi.aiml.president@campusconnect.com";
-        } else if ("csi.colead@campusconnect.com".equalsIgnoreCase(trimmed)) {
-            return "csi.aiml.colead@campusconnect.com";
-        } else if ("gdg.ananya@campusconnect.com".equalsIgnoreCase(trimmed)) {
-            return "gdg.colead@campusconnect.com";
-        } else if ("gdg.adarsh@campusconnect.com".equalsIgnoreCase(trimmed) || "gdg.aadarsh@campusconnect.com".equalsIgnoreCase(trimmed)) {
-            return "gdg.organizer3@campusconnect.com";
-        } else if ("gdg.harsh@campusconnect.com".equalsIgnoreCase(trimmed)) {
-            return "gdg.president@campusconnect.com";
+        String trimmed = email.trim().toLowerCase();
+        // Support shorthand student@gmail.com and admin@gmail.com
+        if ("student@gmail.com".equals(trimmed)) {
+            return "student.ltce@gmail.com";
+        }
+        if ("admin@gmail.com".equals(trimmed)) {
+            return "admin.ltce@gmail.com";
+        }
+        if ("faculty2@gmail.com".equals(trimmed)) {
+            return "faculty2.ltce@gmail.com";
+        }
+        // Backward-compatibility: if user typed @campusconnect.com, map to @gmail.com
+        if (trimmed.endsWith("@campusconnect.com")) {
+            String prefix = trimmed.substring(0, trimmed.length() - "@campusconnect.com".length());
+            if ("student".equals(prefix)) return "student.ltce@gmail.com";
+            if ("admin".equals(prefix)) return "admin.ltce@gmail.com";
+            if ("faculty2".equals(prefix)) return "faculty2.ltce@gmail.com";
+            return prefix + "@gmail.com";
+        }
+        if ("csi.president@gmail.com".equals(trimmed)) {
+            return "csi.aiml.president@gmail.com";
+        } else if ("csi.colead@gmail.com".equals(trimmed)) {
+            return "csi.aiml.colead@gmail.com";
+        } else if ("gdg.ananya@gmail.com".equals(trimmed)) {
+            return "gdg.colead@gmail.com";
+        } else if ("gdg.adarsh@gmail.com".equals(trimmed) || "gdg.aadarsh@gmail.com".equals(trimmed)) {
+            return "gdg.organizer3@gmail.com";
+        } else if ("gdg.harsh@gmail.com".equals(trimmed)) {
+            return "gdg.president@gmail.com";
         }
         return trimmed;
     }
@@ -467,7 +485,7 @@ public class UserDAO {
     public boolean removeFacultyCoordinator(int userId, int requestingAdminId) {
         if (userId <= 0 || userId == requestingAdminId) return false;
         User target = getUserById(userId);
-        if (target == null || "admin@campusconnect.com".equalsIgnoreCase(target.getEmail())) {
+        if (target == null || ("admin.ltce@gmail.com".equalsIgnoreCase(target.getEmail()) || "admin@campusconnect.com".equalsIgnoreCase(target.getEmail()))) {
             return false; // Root super admin cannot be revoked
         }
         String sql = "UPDATE users SET role = 'STUDENT', slot_type = NULL, club_name = NULL WHERE id = ?";

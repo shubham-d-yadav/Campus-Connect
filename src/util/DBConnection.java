@@ -318,34 +318,40 @@ public class DBConnection {
             final String DEFAULT_PRESIDENT_PWD = SecurityUtil.hashPassword("ltce@2026");
 
             // Seamless CSI migration for existing database records
-            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.president@campusconnect.com' WHERE email = 'csi.president@campusconnect.com'"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.colead@campusconnect.com' WHERE email = 'csi.colead@campusconnect.com'"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.president@gmail.com' WHERE email = 'csi.president@gmail.com'"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.colead@gmail.com' WHERE email = 'csi.colead@gmail.com'"); } catch (Exception ignored) {}
+
+            // Live Migration: Automatically migrate existing @campusconnect.com emails to @gmail.com
+            try { stmt.executeUpdate("UPDATE users SET email = REPLACE(email, '@campusconnect.com', '@gmail.com') WHERE email LIKE '%@campusconnect.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'admin.ltce@gmail.com' WHERE email = 'admin@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'student.ltce@gmail.com' WHERE email = 'student@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'faculty2.ltce@gmail.com' WHERE email = 'faculty2@gmail.com';"); } catch (Exception ignored) {}
 
             // Seed / Update standard demo accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters keyed by UNIQUE email
             stmt.executeUpdate("MERGE INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) KEY(email) VALUES "
-                    + "('Faculty Coordinator 1 (Super Admin)', 'admin@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'SUPER_ADMIN', TRUE), "
-                    + "('Rahul Sharma (Student)', 'student@campusconnect.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL, TRUE), "
-                    + "('Faculty Coordinator 2 (Super Admin)', 'faculty2@campusconnect.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'FACULTY_SUPER_ADMIN', TRUE), "
-                    + "('Ansh Varma', 'cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'LEAD', FALSE), "
-                    + "('Shivam Ray', 'cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD', FALSE), "
-                    + "('Saniya Pawar', 'aimsa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD', FALSE), "
-                    + "('Ved Ringne', 'aimsa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'CO_LEAD', FALSE), "
-                    + "('Ankur Singh', 'dssa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (Data Science)', 'TE - 3rd Year', 'DSSA', 'LEAD', FALSE), "
-                    + "('Lucky Wagh', 'csi.aiml.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'LEAD', FALSE), "
-                    + "('Sujal Chand', 'csi.aiml.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'CO_LEAD', FALSE), "
-                    + "('Harsh Singh', 'csi.cesa.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'LEAD', FALSE), "
-                    + "('Aadarsh Pal', 'csi.cesa.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'CO_LEAD', FALSE), "
-                    + "('Harsh Singh', 'gdg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
-                    + "('Ananya Agarwal', 'gdg.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
-                    + "('Aadarsh Pal', 'gdg.organizer3@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
-                    + "('Nitish Jha', 'gfg.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GFG Chapter', 'LEAD', FALSE), "
-                    + "('Awasthi', 'ecell.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Mechanical Engineering', 'BE - Final Year', 'E-CELL', 'LEAD', FALSE), "
-                    + "('Nikhilesh Pal', 'techvidya.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'LEAD', FALSE), "
-                    + "('Anushka Jadhav', 'techvidya.colead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD', FALSE), "
-                    + "('Rutuja Chopdekar', 'english.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Information Technology', 'SE - 2nd Year', 'The English Club', 'LEAD', FALSE), "
-                    + "('Mitali Joshi', 'iic.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'BE - Final Year', 'IIC', 'LEAD', FALSE), "
-                    + "('Meet Vishwakarma', 'aws.president@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'AWS SBG LTCE', 'LEAD', FALSE), "
-                    + "('Hemant More', 'tnp.lead@campusconnect.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'T&P Cell', 'LEAD', FALSE);");
+                    + "('Faculty Coordinator 1 (Super Admin)', 'admin.ltce@gmail.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'SUPER_ADMIN', TRUE), "
+                    + "('Rahul Sharma (Student)', 'student.ltce@gmail.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL, TRUE), "
+                    + "('Faculty Coordinator 2 (Super Admin)', 'faculty2.ltce@gmail.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'FACULTY_SUPER_ADMIN', TRUE), "
+                    + "('Ansh Varma', 'cesa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'LEAD', FALSE), "
+                    + "('Shivam Ray', 'cesa.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD', FALSE), "
+                    + "('Saniya Pawar', 'aimsa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD', FALSE), "
+                    + "('Ved Ringne', 'aimsa.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'CO_LEAD', FALSE), "
+                    + "('Ankur Singh', 'dssa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (Data Science)', 'TE - 3rd Year', 'DSSA', 'LEAD', FALSE), "
+                    + "('Lucky Wagh', 'csi.aiml.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'LEAD', FALSE), "
+                    + "('Sujal Chand', 'csi.aiml.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'CO_LEAD', FALSE), "
+                    + "('Harsh Singh', 'csi.cesa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'LEAD', FALSE), "
+                    + "('Aadarsh Pal', 'csi.cesa.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'CO_LEAD', FALSE), "
+                    + "('Harsh Singh', 'gdg.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
+                    + "('Ananya Agarwal', 'gdg.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
+                    + "('Aadarsh Pal', 'gdg.organizer3@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
+                    + "('Nitish Jha', 'gfg.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GFG Chapter', 'LEAD', FALSE), "
+                    + "('Awasthi', 'ecell.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Mechanical Engineering', 'BE - Final Year', 'E-CELL', 'LEAD', FALSE), "
+                    + "('Nikhilesh Pal', 'techvidya.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'LEAD', FALSE), "
+                    + "('Anushka Jadhav', 'techvidya.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD', FALSE), "
+                    + "('Rutuja Chopdekar', 'english.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Information Technology', 'SE - 2nd Year', 'The English Club', 'LEAD', FALSE), "
+                    + "('Mitali Joshi', 'iic.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'BE - Final Year', 'IIC', 'LEAD', FALSE), "
+                    + "('Meet Vishwakarma', 'aws.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'AWS SBG LTCE', 'LEAD', FALSE), "
+                    + "('Hemant More', 'tnp.lead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'T&P Cell', 'LEAD', FALSE);");
 
             // Ensure unclaimed president passwords use the universal dummy password
             try {

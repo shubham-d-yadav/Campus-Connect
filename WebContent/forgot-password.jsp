@@ -58,7 +58,7 @@
 
                 <div class="form-group">
                     <label class="form-label" for="recoveryEmail">Registered College Email</label>
-                    <input type="email" id="recoveryEmail" name="email" class="form-control" placeholder="e.g. name@campusconnect.com or student@ltce.in" required value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
+                    <input type="email" id="recoveryEmail" name="email" class="form-control" placeholder="e.g. yourname@gmail.com or student@ltce.in" required value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
                     <small style="color:var(--text-muted); font-size:0.775rem; display:block; margin-top:4px;">
                         Enter your registered institutional or student account email address.
                     </small>
