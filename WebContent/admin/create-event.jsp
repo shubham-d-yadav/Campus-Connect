@@ -78,12 +78,14 @@
                     <div class="form-group">
                         <label class="form-label" for="eventDept">Department *</label>
                         <select id="eventDept" name="department" class="form-select" required>
-                            <option value="CSE (AI & ML)">CSE (AI &amp; ML)</option>
-                            <option value="Computer Engineering">Computer Engineering</option>
                             <option value="All Departments">All Departments (College-Wide)</option>
-                            <option value="Information Technology">Information Technology</option>
+                            <option value="Computer Engineering">Computer Engineering</option>
+                            <option value="CSE (AI & ML)">CSE (Artificial Intelligence &amp; Machine Learning)</option>
+                            <option value="CSE (Data Science)">CSE (Data Science)</option>
+                            <option value="CSE (IoT & Cyber Security)">CSE (IoT &amp; Cyber Security)</option>
+                            <option value="Electronics & Telecom">Electronics &amp; Telecommunication (EXTC)</option>
                             <option value="Mechanical Engineering">Mechanical Engineering</option>
-                            <option value="Electronics &amp; Telecom">Electronics &amp; Telecom</option>
+                            <option value="Electrical Engineering">Electrical Engineering</option>
                         </select>
                     </div>
                 </div>

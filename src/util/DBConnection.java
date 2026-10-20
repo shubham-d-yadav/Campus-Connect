@@ -27,6 +27,13 @@ public class DBConnection {
     private static final String DEFAULT_MYSQL_USER = "root";
     private static final String DEFAULT_MYSQL_PASSWORD = "";
 
+    public static boolean isStrictProduction() {
+        String env = System.getenv("CAMPUSCONNECT_ENV");
+        if ("production".equalsIgnoreCase(env) || "prod".equalsIgnoreCase(env)) return true;
+        String strict = System.getenv("REQUIRE_MYSQL");
+        return "true".equalsIgnoreCase(strict);
+    }
+
     public static String getMysqlUrl() {
         String env = System.getenv("MYSQL_URL");
         if (env == null || env.trim().isEmpty()) env = System.getenv("DATABASE_URL");
@@ -102,10 +109,16 @@ public class DBConnection {
                 initialized = true;
                 return;
             } catch (SQLException e) {
+                if (isStrictProduction()) {
+                    throw new RuntimeException("CRITICAL: Failed to connect to production MySQL database. Silent fallback to embedded H2 is strictly disabled in production: " + e.getMessage(), e);
+                }
                 System.out.println("[CampusConnect] Primary database not reachable (" + e.getMessage() + "). Switching to embedded fallback engine.");
                 ds.close();
             }
         } catch (Throwable e) {
+            if (isStrictProduction()) {
+                throw new RuntimeException("CRITICAL: Production MySQL initialization failed. Silent fallback to embedded H2 is strictly disabled in production: " + e.getMessage(), e);
+            }
             System.out.println("[CampusConnect] MySQL Driver or Server unavailable (" + e.getMessage() + "). Switching to embedded fallback engine.");
         }
 
@@ -179,6 +192,11 @@ public class DBConnection {
                     + "role VARCHAR(20) NOT NULL DEFAULT 'STUDENT',"
                     + "department VARCHAR(80),"
                     + "academic_year VARCHAR(50),"
+                    + "club_name VARCHAR(100),"
+                    + "phone VARCHAR(20),"
+                    + "prn VARCHAR(30),"
+                    + "is_profile_claimed BOOLEAN DEFAULT FALSE,"
+                    + "slot_type VARCHAR(20) DEFAULT 'LEAD',"
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                     + ");");
 
@@ -205,6 +223,8 @@ public class DBConnection {
                     + "created_by INT,"
                     + "benefits VARCHAR(500),"
                     + "attendance VARCHAR(120),"
+                    + "registration_mode VARCHAR(30) DEFAULT 'INTERNAL',"
+                    + "external_form_url VARCHAR(500),"
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
                     + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                     + ");");
@@ -292,6 +312,8 @@ public class DBConnection {
                     + "twitter_url VARCHAR(300),"
                     + "github_url VARCHAR(300),"
                     + "discord_url VARCHAR(300),"
+                    + "description TEXT,"
+                    + "tags VARCHAR(300),"
                     + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
                     + "updated_by INT"
                     + ");");
@@ -327,74 +349,67 @@ public class DBConnection {
             try { stmt.executeUpdate("UPDATE users SET email = 'student.ltce@gmail.com' WHERE email = 'student@gmail.com';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET email = 'faculty2.ltce@gmail.com' WHERE email = 'faculty2@gmail.com';"); } catch (Exception ignored) {}
 
-            // Seed / Update standard demo accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters keyed by UNIQUE email
-            stmt.executeUpdate("MERGE INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) KEY(email) VALUES "
-                    + "('Faculty Coordinator 1 (Super Admin)', 'admin.ltce@gmail.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'SUPER_ADMIN', TRUE), "
-                    + "('Rahul Sharma (Student)', 'student.ltce@gmail.com', '" + SecurityUtil.hashPassword("student123") + "', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year', NULL, NULL, TRUE), "
-                    + "('Faculty Coordinator 2 (Super Admin)', 'faculty2.ltce@gmail.com', '" + SecurityUtil.hashPassword("admin123") + "', 'ADMIN', 'Faculty Administration', 'Faculty Admin', NULL, 'FACULTY_SUPER_ADMIN', TRUE), "
-                    + "('Ansh Varma', 'cesa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'LEAD', FALSE), "
-                    + "('Shivam Ray', 'cesa.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CESA', 'CO_LEAD', FALSE), "
-                    + "('Saniya Pawar', 'aimsa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'LEAD', FALSE), "
-                    + "('Ved Ringne', 'aimsa.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'AIMSA', 'CO_LEAD', FALSE), "
-                    + "('Ankur Singh', 'dssa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (Data Science)', 'TE - 3rd Year', 'DSSA', 'LEAD', FALSE), "
-                    + "('Lucky Wagh', 'csi.aiml.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'LEAD', FALSE), "
-                    + "('Sujal Chand', 'csi.aiml.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'CSE (AI & ML)', 'TE - 3rd Year', 'CSI AIML', 'CO_LEAD', FALSE), "
-                    + "('Harsh Singh', 'csi.cesa.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'LEAD', FALSE), "
-                    + "('Aadarsh Pal', 'csi.cesa.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'CSI CESA', 'CO_LEAD', FALSE), "
-                    + "('Harsh Singh', 'gdg.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
-                    + "('Ananya Agarwal', 'gdg.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
-                    + "('Aadarsh Pal', 'gdg.organizer3@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GDG on Campus LTCE', 'ORGANIZER', FALSE), "
-                    + "('Nitish Jha', 'gfg.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'GFG Chapter', 'LEAD', FALSE), "
-                    + "('Awasthi', 'ecell.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Mechanical Engineering', 'BE - Final Year', 'E-CELL', 'LEAD', FALSE), "
-                    + "('Nikhilesh Pal', 'techvidya.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'LEAD', FALSE), "
-                    + "('Anushka Jadhav', 'techvidya.colead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Electronics & Telecom', 'TE - 3rd Year', 'Technical Vidya', 'CO_LEAD', FALSE), "
-                    + "('Rutuja Chopdekar', 'english.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Information Technology', 'SE - 2nd Year', 'The English Club', 'LEAD', FALSE), "
-                    + "('Mitali Joshi', 'iic.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'BE - Final Year', 'IIC', 'LEAD', FALSE), "
-                    + "('Meet Vishwakarma', 'aws.president@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'AWS SBG LTCE', 'LEAD', FALSE), "
-                    + "('Hemant More', 'tnp.lead@gmail.com', '" + DEFAULT_PRESIDENT_PWD + "', 'PRESIDENT', 'Computer Engineering', 'TE - 3rd Year', 'T&P Cell', 'LEAD', FALSE);");
+            // Seed standard accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters (Portable ANSI SQL, non-overwriting)
+            seedUserIfMissing(conn, "Faculty Coordinator 1 (Super Admin)", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Faculty Administration", "Faculty Admin", null, "SUPER_ADMIN", true);
+            seedUserIfMissing(conn, "Rahul Sharma (Student)", "student.ltce@gmail.com", SecurityUtil.hashPassword("student123"), "STUDENT", "Computer Engineering", "TE - 3rd Year", null, null, true);
+            seedUserIfMissing(conn, "Faculty Coordinator 2 (Super Admin)", "faculty2.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Faculty Administration", "Faculty Admin", null, "FACULTY_SUPER_ADMIN", true);
+            seedUserIfMissing(conn, "Ansh Varma", "cesa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "LEAD", false);
+            seedUserIfMissing(conn, "Shivam Ray", "cesa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Saniya Pawar", "aimsa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "AIMSA", "LEAD", false);
+            seedUserIfMissing(conn, "Ved Ringne", "aimsa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "AIMSA", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Ankur Singh", "dssa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (Data Science)", "TE - 3rd Year", "DSSA", "LEAD", false);
+            seedUserIfMissing(conn, "Lucky Wagh", "csi.aiml.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "CSI AIML", "LEAD", false);
+            seedUserIfMissing(conn, "Sujal Chand", "csi.aiml.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "CSI AIML", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Harsh Singh", "csi.cesa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CSI CESA", "LEAD", false);
+            seedUserIfMissing(conn, "Aadarsh Pal", "csi.cesa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CSI CESA", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Harsh Singh", "gdg.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
+            seedUserIfMissing(conn, "Ananya Agarwal", "gdg.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
+            seedUserIfMissing(conn, "Aadarsh Pal", "gdg.organizer3@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
+            seedUserIfMissing(conn, "Nitish Jha", "gfg.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GFG Chapter", "LEAD", false);
+            seedUserIfMissing(conn, "Awasthi", "ecell.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Mechanical Engineering", "BE - Final Year", "E-CELL", "LEAD", false);
+            seedUserIfMissing(conn, "Nikhilesh Pal", "techvidya.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Electronics & Telecom", "TE - 3rd Year", "Technical Vidya", "LEAD", false);
+            seedUserIfMissing(conn, "Anushka Jadhav", "techvidya.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Electronics & Telecom", "TE - 3rd Year", "Technical Vidya", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Rutuja Chopdekar", "english.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Information Technology", "SE - 2nd Year", "The English Club", "LEAD", false);
+            seedUserIfMissing(conn, "Mitali Joshi", "iic.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "BE - Final Year", "IIC", "LEAD", false);
+            seedUserIfMissing(conn, "Meet Vishwakarma", "aws.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "AWS SBG LTCE", "LEAD", false);
+            seedUserIfMissing(conn, "Hemant More", "tnp.lead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "T&P Cell", "LEAD", false);
 
-            // Ensure unclaimed president passwords use the universal dummy password
-            try {
-                stmt.executeUpdate("UPDATE users SET password = '" + DEFAULT_PRESIDENT_PWD + "' WHERE role = 'PRESIDENT' AND (is_profile_claimed IS NULL OR is_profile_claimed = FALSE);");
-            } catch (Exception ignored) {}
+            // Seed Authentic, Official College Events (Portable ANSI SQL, non-overwriting)
+            seedEventIfMissing(conn, 1, "Orientation + GDG x Hacktoberfest HF 2026",
+                    "Kickstart your Open Source journey with GDG on Campus LTCE! Featuring expert guest speakers, Devcon passes worth $99, and exclusive MLH swag.",
+                    "Join the official Orientation of Google Developer Groups (GDG) on Campus Lokmanya Tilak College of Engineering in collaboration with Hacktoberfest 2026!\n\nGuest Speakers:\n• Shankar Warang (Co-founder & Investor @Nothing, Tychee Labs & GRYD)\n• Anurag Pandey (Maintainer & Contributor @IPFS-Meshkit)\n\nLearn how to contribute to Open Source, get mentorship on Git/GitHub, build impactful projects, and discover how to win exclusive Devcon passes, stickers, badges, and limited-edition tech merchandise. Free entry for all LTCE students!",
+                    "Technical", "Computer Engineering", "All Years (FE, SE, TE, BE)", "2026-10-06", "2:00 PM", "4:30 PM", "A510 Auditorium, LTCE Campus", "GDG on Campus LTCE", "gdg@ltce.in | Student Chapter Desk", "2026-10-06", 250, "Open to all branches & years of LTCE", "gdg_hacktoberfest.jpg", "Completed", 1,
+                    "Free Devcon Passes worth $99 for Quiz Winners, Official MLH T-Shirts, Stickers & Badges", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
 
-            // Seed Authentic, Official College Events (Sequentially Arranged by Date, Hyphens only, No AI em-dashes)
-            stmt.executeUpdate("MERGE INTO events (id, title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) KEY(id) VALUES "
-                    + "(1, 'Orientation + GDG x Hacktoberfest HF 2026', "
-                    + "'Kickstart your Open Source journey with GDG on Campus LTCE! Featuring expert guest speakers, Devcon passes worth $99, and exclusive MLH swag.', "
-                    + "'Join the official Orientation of Google Developer Groups (GDG) on Campus Lokmanya Tilak College of Engineering in collaboration with Hacktoberfest 2026!\n\nGuest Speakers:\n• Shankar Warang (Co-founder & Investor @Nothing, Tychee Labs & GRYD)\n• Anurag Pandey (Maintainer & Contributor @IPFS-Meshkit)\n\nLearn how to contribute to Open Source, get mentorship on Git/GitHub, build impactful projects, and discover how to win exclusive Devcon passes, stickers, badges, and limited-edition tech merchandise. Free entry for all LTCE students!', "
-                    + "'Technical', 'Computer Engineering', 'All Years (FE, SE, TE, BE)', '2026-10-06', '2:00 PM', '4:30 PM', 'A510 Auditorium, LTCE Campus', 'GDG on Campus LTCE', 'gdg@ltce.in | Student Chapter Desk', '2026-10-06', 250, 'Open to all branches & years of LTCE', 'gdg_hacktoberfest.jpg', 'Completed', 1, "
-                    + "'Free Devcon Passes worth $99 for Quiz Winners, Official MLH T-Shirts, Stickers & Badges', 'Official Duty Leave (Attendance) Provided', 'INTERNAL', NULL), "
+            seedEventIfMissing(conn, 2, "Poster Making & Presentation Competition: Emerging Tech for Sustainability",
+                    "Organized by Institution Innovation Council (IIC) x AIMSA. Present your ideas on AI, IoT, Robotics, and Renewable Energy for a greener future.",
+                    "Lokmanya Tilak College of Engineering (An Autonomous Institute Affiliated to University of Mumbai) - Institution Innovation Council (IIC) in collaboration with AIMSA presents the Annual Poster Making and Presentation Competition.\n\nTheme: \"Emerging Technology Integration for Environment and Sustainability\"\n\nExplore how AI, IoT, Robotics, Drones, Renewable Energy, Smart Systems & Data Analytics can drive a sustainable future.\n\nCoordinators:\n• Student Coordinators: Bhavishya Chauhan, Haresh Chavan (AIMSA), Vishal Gupta, Mitali Joshi (IIC)\n• Faculty Coordinators: Prof. Arti Ochani, Prof. Megha Khadke, Prof. Ujjwala Pandharkar\n• Leadership: Dr. Snehal Junnarkar (IIC Convener), Dr. Sheeba P.S (IIC VP), Dr. Chaitrali Chaudhari (HOD CSE AI&ML), Dr. Subhash Shinde (Principal & IIC President).\n\nPrizes and Certificates of Merit for Top 3 Presenters!",
+                    "Competition", "CSE (AI & ML)", "SE, TE, BE", "2026-10-05", "1:00 PM", "2:00 PM", "C Building, 4th Floor Quadrangle", "AIMSA", "aimsa@ltce.in | Student Coordination Desk", "2026-10-05", 120, "Teams of 1-3 students from any engineering department", "iic_aimsa_poster.jpg", "Completed", 1,
+                    "Cash Prizes & Certificates of Merit for Top 3 Presenters, Project Mentorship", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
 
-                    + "(2, 'Poster Making & Presentation Competition: Emerging Tech for Sustainability', "
-                    + "'Organized by Institution Innovation Council (IIC) x AIMSA. Present your ideas on AI, IoT, Robotics, and Renewable Energy for a greener future.', "
-                    + "'Lokmanya Tilak College of Engineering (An Autonomous Institute Affiliated to University of Mumbai) - Institution Innovation Council (IIC) in collaboration with AIMSA presents the Annual Poster Making and Presentation Competition.\n\nTheme: \"Emerging Technology Integration for Environment and Sustainability\"\n\nExplore how AI, IoT, Robotics, Drones, Renewable Energy, Smart Systems & Data Analytics can drive a sustainable future.\n\nCoordinators:\n• Student Coordinators: Bhavishya Chauhan, Haresh Chavan (AIMSA), Vishal Gupta, Mitali Joshi (IIC)\n• Faculty Coordinators: Prof. Arti Ochani, Prof. Megha Khadke, Prof. Ujjwala Pandharkar\n• Leadership: Dr. Snehal Junnarkar (IIC Convener), Dr. Sheeba P.S (IIC VP), Dr. Chaitrali Chaudhari (HOD CSE AI&ML), Dr. Subhash Shinde (Principal & IIC President).\n\nPrizes and Certificates of Merit for Top 3 Presenters!', "
-                    + "'Competition', 'CSE (AI & ML)', 'SE, TE, BE', '2026-10-05', '1:00 PM', '2:00 PM', 'C Building, 4th Floor Quadrangle', 'AIMSA', 'aimsa@ltce.in | Student Coordination Desk', '2026-10-05', 120, 'Teams of 1-3 students from any engineering department', 'iic_aimsa_poster.jpg', 'Completed', 1, "
-                    + "'Cash Prizes & Certificates of Merit for Top 3 Presenters, Project Mentorship', 'Official Duty Leave (Attendance) Provided', 'INTERNAL', NULL), "
+            seedEventIfMissing(conn, 3, "Rookery Hackathon - Keep Building!",
+                    "8-Hour open innovation hackathon organized by Department of CSE AI & ML x Dropcode. Build anything, get $20-$30 seed funding, and win $500 AI credits!",
+                    "Department of CSE AI & ML presents ROOKERY HACKATHON - KEEP BUILDING!\n\nGot an idea? Build anything. Get funded. Sell it after.\n\nJoin us for an 8-hour open innovation hackathon with NO fixed problem statement: just your idea, your team, and the freedom to build.\n\nHighlights:\n• $20-$30 seed funding per team\n• 1st Place Prize + Cash Prizes for Top 3\n• $500 worth of AI credits\n• Winning projects can go live on Dropcode and reach real users!\n\nFaculty & Leadership:\n• Dr. Chaitrali Chaudhari (HOD CSE-AIML)\n• Dr. Subhash Shinde (Principal)\n• Student Coordinators: Shreyash Pandey, Aditya Pandey (AIMSA Student Team)\n\nOnline registration portal: https://Rookery.dropcode.in",
+                    "Hackathon", "CSE (AI & ML)", "All Years (FE, SE, TE, BE)", "2026-10-03", "9:00 AM", "5:00 PM", "Lokmanya Tilak College of Engineering Campus", "AIMSA", "aimsa@ltce.in | Event Helpdesk", "2026-10-02", 100, "Teams of 2-4 students. Open Innovation.", "rookery_hackathon.jpg", "Completed", 1,
+                    "$20-$30 Seed Funding per team, $500 AI Credits, Top 3 Cash Prizes, Live App Launch on Dropcode", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
 
-                    + "(3, 'Rookery Hackathon - Keep Building!', "
-                    + "'8-Hour open innovation hackathon organized by Department of CSE AI & ML x Dropcode. Build anything, get $20-$30 seed funding, and win $500 AI credits!', "
-                    + "'Department of CSE AI & ML presents ROOKERY HACKATHON - KEEP BUILDING!\n\nGot an idea? Build anything. Get funded. Sell it after.\n\nJoin us for an 8-hour open innovation hackathon with NO fixed problem statement: just your idea, your team, and the freedom to build.\n\nHighlights:\n• $20-$30 seed funding per team\n• 1st Place Prize + Cash Prizes for Top 3\n• $500 worth of AI credits\n• Winning projects can go live on Dropcode and reach real users!\n\nFaculty & Leadership:\n• Dr. Chaitrali Chaudhari (HOD CSE-AIML)\n• Dr. Subhash Shinde (Principal)\n• Student Coordinators: Shreyash Pandey, Aditya Pandey (AIMSA Student Team)\n\nOnline registration portal: https://Rookery.dropcode.in', "
-                    + "'Hackathon', 'CSE (AI & ML)', 'All Years (FE, SE, TE, BE)', '2026-10-03', '9:00 AM', '5:00 PM', 'Lokmanya Tilak College of Engineering Campus', 'AIMSA', 'aimsa@ltce.in | Event Helpdesk', '2026-10-02', 100, 'Teams of 2-4 students. Open Innovation.', 'rookery_hackathon.jpg', 'Completed', 1, "
-                    + "'$20-$30 Seed Funding per team, $500 AI Credits, Top 3 Cash Prizes, Live App Launch on Dropcode', 'Official Duty Leave (Attendance) Provided', 'INTERNAL', NULL), "
+            seedEventIfMissing(conn, 4, "Hands-on Group Discussion Practice Workshop",
+                    "Interactive placement GD preparation session by Training & Placement Cell under IQAC. Practice live GDs, learn evaluation criteria, and gain confidence.",
+                    "Training & Placement Session Under IQAC: Hands-on Group Discussion Practice Workshop.\n\nKeynote Trainer: Dr. Rashmi Rani (M.A., MPhil, PhD)\n\nStep in. Speak up. Stand out! Remember our GD Orientation Session? You learned the rules, strategies & techniques - now it is time to PUT THEM INTO PRACTICE!\n\nSession Highlights:\n• Participate in live GD simulations\n• Apply learned evaluation strategies\n• Practice teamwork & active listening\n• Build communication & interview confidence\n• Receive personalized feedback from panel mentors\n\nCoordinators & Leadership:\n• Mr. Hemant More (Assistant TPO)\n• Dr. Prerana Shrivastava (Training & Placement Officer)\n• Dr. Subhash K. Shinde (Principal)",
+                    "Workshop", "Computer Engineering", "SE, TE, BE", "2026-10-01", "3:00 PM", "5:30 PM", "C-410 Seminar Hall, LTCE Campus", "CESA", "cesa@ltce.in | Student Association Desk", "2026-09-30", 80, "Open to all engineering branches", "gd_workshop.jpg", "Completed", 1,
+                    "Live GD Simulation Practice, Personalized Panel Feedback, T&P Placement Readiness Kit", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
 
-                    + "(4, 'Hands-on Group Discussion Practice Workshop', "
-                    + "'Interactive placement GD preparation session by Training & Placement Cell under IQAC. Practice live GDs, learn evaluation criteria, and gain confidence.', "
-                    + "'Training & Placement Session Under IQAC: Hands-on Group Discussion Practice Workshop.\n\nKeynote Trainer: Dr. Rashmi Rani (M.A., MPhil, PhD)\n\nStep in. Speak up. Stand out! Remember our GD Orientation Session? You learned the rules, strategies & techniques - now it is time to PUT THEM INTO PRACTICE!\n\nSession Highlights:\n• Participate in live GD simulations\n• Apply learned evaluation strategies\n• Practice teamwork & active listening\n• Build communication & interview confidence\n• Receive personalized feedback from panel mentors\n\nCoordinators & Leadership:\n• Mr. Hemant More (Assistant TPO)\n• Dr. Prerana Shrivastava (Training & Placement Officer)\n• Dr. Subhash K. Shinde (Principal)', "
-                    + "'Workshop', 'Computer Engineering', 'SE, TE, BE', '2026-10-01', '3:00 PM', '5:30 PM', 'C-410 Seminar Hall, LTCE Campus', 'CESA', 'cesa@ltce.in | Student Association Desk', '2026-09-30', 80, 'Open to all engineering branches', 'gd_workshop.jpg', 'Completed', 1, "
-                    + "'Live GD Simulation Practice, Personalized Panel Feedback, T&P Placement Readiness Kit', 'Official Duty Leave (Attendance) Provided', 'INTERNAL', NULL), "
+            seedEventIfMissing(conn, 5, "Orientation on Project Deep Blue Season 12",
+                    "Institution Innovation Council (IIC) invites students to the orientation of Project Deep Blue, a prestigious Mastek industry initiative.",
+                    "The Institution Innovation Council (IIC) of Lokmanya Tilak College of Engineering cordially invites students to attend the official orientation of Project Deep Blue - Season 12 (A Mastek initiative).\n\nSpeaker: Mr. Swapnil Pawar (Senior Executive PMO, Mastek Ltd.)\n\nProject Deep Blue empowers engineering students to solve real-world social and technological challenges through cutting-edge software solutions with direct mentorship from Mastek industry leaders.\n\nLeadership & Organization:\n• Student Coordinators: Mitali Joshi, Vishal Gupta\n• Faculty Coordinators: Prof. Ujjwala Pandharkar, Dr. Snehal Junnarkar\n• Convener: Dr. Nimisha Shirbhate\n• Vice President: Dr. Sheeba P.S\n• President & Principal: Dr. Subhash Shinde",
+                    "Technical", "Computer Engineering", "SE, TE, BE", "2026-09-07", "3:30 PM", "5:00 PM", "Online Session (Virtual Link)", "CESA", "cesa@ltce.in | Innovation Helpdesk", "2026-09-07", 200, "Open to all students of LTCE", "project_deep_blue.jpg", "Completed", 1,
+                    "Direct Industry Mentorship from Mastek Leaders, Social Innovation Project Grants", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
 
-                    + "(5, 'Orientation on Project Deep Blue Season 12', "
-                    + "'Institution Innovation Council (IIC) invites students to the orientation of Project Deep Blue, a prestigious Mastek industry initiative.', "
-                    + "'The Institution Innovation Council (IIC) of Lokmanya Tilak College of Engineering cordially invites students to attend the official orientation of Project Deep Blue - Season 12 (A Mastek initiative).\n\nSpeaker: Mr. Swapnil Pawar (Senior Executive PMO, Mastek Ltd.)\n\nProject Deep Blue empowers engineering students to solve real-world social and technological challenges through cutting-edge software solutions with direct mentorship from Mastek industry leaders.\n\nLeadership & Organization:\n• Student Coordinators: Mitali Joshi, Vishal Gupta\n• Faculty Coordinators: Prof. Ujjwala Pandharkar, Dr. Snehal Junnarkar\n• Convener: Dr. Nimisha Shirbhate\n• Vice President: Dr. Sheeba P.S\n• President & Principal: Dr. Subhash Shinde', "
-                    + "'Technical', 'Computer Engineering', 'SE, TE, BE', '2026-09-07', '3:30 PM', '5:00 PM', 'Online Session (Virtual Link)', 'CESA', 'cesa@ltce.in | Innovation Helpdesk', '2026-09-07', 200, 'Open to all students of LTCE', 'project_deep_blue.jpg', 'Completed', 1, "
-                    + "'Direct Industry Mentorship from Mastek Leaders, Social Innovation Project Grants', 'Official Duty Leave (Attendance) Provided', 'INTERNAL', NULL), "
-
-                    + "(6, 'Navratri Carnival 2026 - Garba, Fun & Festive Vibes', "
-                    + "'Get ready to dance & celebrate! The Cultural Club of AIML Department invites you to an evening full of Garba, Dandiya, and festive beats.', "
-                    + "'✨ NAVRATRI CARNIVAL 2026 ✨\n\nGet ready to dance & celebrate! 💃🪩\nThe Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️\n\n📅 Date: 29th October 2026\n⏰ Time: 3:00 PM onwards\n📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus\n\n💃 Activities & Highlights:\n• Navratri Garba & Dandiya Beats\n• 🎨 Face & Hand Painting Competition\n• 👗 Traditional Dress Code (Come dressed in your festive best!)\n• 🎵 Live Festive Beats & Music by Student DJs\n\nFaculty Incharges & Leadership:\n• Prof. Firdos Patel (Faculty Incharge)\n• Dr. Smita Ganjare (Faculty Incharge)\n• Dr. Chaitrali Chaudhari (HOD - CSE AIML)\n• Dr. Subhash Shinde (Principal)\n\n🌟 Want to be a participant?\nOfficial Registration Form: https://forms.gle/iiM9pCySvKBxKePV7\n\nCome dressed in your festive best and let us make this Navratri unforgettable! ❤️✨\nSee you all on the Garba floor! 💃🔥\n\nRegards,\nCULTURAL CLUB | AIML Dept', "
-                    + "'Cultural', 'CSE (AI & ML)', 'All Years (FE, SE, TE, BE)', '2026-10-29', '3:00 PM', '7:00 PM', 'QUADRANGLE, 4th floor, C Wing', 'AIMSA', 'aimsa@ltce.in | Cultural Council Desk', '2026-10-29', 300, 'Open to all LTCE students. Traditional dress code mandatory.', 'navratri_carnival.jpg', 'Published', 1, "
-                    + "'Student DJ Performances, Face & Hand Painting Prizes, Festive Refreshments', 'Cultural Activity - Attendance Provided for Scheduled Slots', 'EXTERNAL_FORM', 'https://forms.gle/iiM9pCySvKBxKePV7');");
+            seedEventIfMissing(conn, 6, "Navratri Carnival 2026 - Garba, Fun & Festive Vibes",
+                    "Get ready to dance & celebrate! The Cultural Club of AIML Department invites you to an evening full of Garba, Dandiya, and festive beats.",
+                    "✨ NAVRATRI CARNIVAL 2026 ✨\n\nGet ready to dance & celebrate! 💃🪩\nThe Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️\n\n📅 Date: 29th October 2026\n⏰ Time: 3:00 PM onwards\n📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus\n\n💃 Activities & Highlights:\n• Navratri Garba & Dandiya Beats\n• 🎨 Face & Hand Painting Competition\n• 👗 Traditional Dress Code (Come dressed in your festive best!)\n• 🎵 Live Festive Beats & Music by Student DJs\n\nFaculty Incharges & Leadership:\n• Prof. Firdos Patel (Faculty Incharge)\n• Dr. Smita Ganjare (Faculty Incharge)\n• Dr. Chaitrali Chaudhari (HOD - CSE AIML)\n• Dr. Subhash Shinde (Principal)\n\n🌟 Want to be a participant?\nOfficial Registration Form: https://forms.gle/iiM9pCySvKBxKePV7\n\nCome dressed in your festive best and let us make this Navratri unforgettable! ❤️✨\nSee you all on the Garba floor! 💃🔥\n\nRegards,\nCULTURAL CLUB | AIML Dept",
+                    "Cultural", "CSE (AI & ML)", "All Years (FE, SE, TE, BE)", "2026-10-29", "3:00 PM", "7:00 PM", "QUADRANGLE, 4th floor, C Wing", "AIMSA", "aimsa@ltce.in | Cultural Council Desk", "2026-10-29", 300, "Open to all LTCE students. Traditional dress code mandatory.", "navratri_carnival.jpg", "Published", 1,
+                    "Student DJ Performances, Face & Hand Painting Prizes, Festive Refreshments", "Cultural Activity - Attendance Provided for Scheduled Slots", "EXTERNAL_FORM", "https://forms.gle/iiM9pCySvKBxKePV7");
 
             // Maintain published/completed baseline status for standard events
             try {
@@ -417,26 +432,23 @@ public class DBConnection {
                 stmt.executeUpdate("DELETE FROM saved_events WHERE user_id = 2;");
             } catch (Exception ignored) {}
 
-            // Seed Authentic Club Social Profiles and Official Links
-            try {
-                stmt.executeUpdate("MERGE INTO club_profiles (id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_by) KEY(club_name) VALUES "
-                        + "(1, 'CSI', 'CSI LTCE Chapter', 'https://csi-aiml-ltce.ai.studio/', 'https://www.instagram.com/csiaiml.ltce', 'https://www.linkedin.com/company/csi-ltce/', NULL, NULL, NULL, 1), "
-                        + "(2, 'AIMSA', 'AIMSA (CSE AI & ML)', NULL, 'https://www.instagram.com/aimsa_ltce', 'https://www.linkedin.com/company/ltce-aimsa/', NULL, NULL, NULL, 1), "
-                        + "(3, 'DSSA', 'DSSA (CSE Data Science)', NULL, 'https://www.instagram.com/dssa.ltce', 'https://www.linkedin.com/company/data-science-student-s-association-dssa-ltce/', NULL, NULL, NULL, 1), "
-                        + "(4, 'Technical Vidya', 'Technical Vidya', NULL, 'https://www.instagram.com/technicalvidya_ltce/', 'https://www.linkedin.com/company/technicalvidya/', NULL, NULL, NULL, 1), "
-                        + "(5, 'The English Club', 'The English Club', NULL, 'https://www.instagram.com/tec.ltcoe', 'https://www.linkedin.com/company/the-english-club-ltce/', NULL, NULL, NULL, 1), "
-                        + "(6, 'GDG on Campus LTCE', 'GDG on Campus LTCE', NULL, 'https://www.instagram.com/gdg_ltce', 'https://www.linkedin.com/company/gdg-ltcoe/', 'https://x.com/GDG_LTCoE', NULL, NULL, 1), "
-                        + "(7, 'GFG Chapter', 'GFG Student Chapter', NULL, 'https://www.instagram.com/geeksforgeeks_ltcoe', 'https://www.linkedin.com/company/geeksforgeeks-student-chapter-ltce/', NULL, NULL, NULL, 1), "
-                        + "(8, 'CESA', 'CESA (Computer Engineering)', NULL, 'https://www.instagram.com/cesa_ltce', 'https://www.linkedin.com/company/cesa-ltce/', NULL, NULL, NULL, 1), "
-                        + "(9, 'AWS SBG LTCE', 'AWS SBG LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
-                        + "(10, 'E-CELL', 'E-CELL LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
-                        + "(11, 'IIC', 'IIC LTCE', NULL, NULL, NULL, NULL, NULL, NULL, 1), "
-                        + "(12, 'T&P Cell', 'Training & Placement Cell', NULL, NULL, NULL, NULL, NULL, NULL, 1);");
+            // Seed Authentic Club Social Profiles and Official Links (Portable ANSI SQL, non-overwriting)
+            seedClubProfileIfMissing(conn, 1, "CSI", "CSI LTCE Chapter", "https://csi-aiml-ltce.ai.studio/", "https://www.instagram.com/csiaiml.ltce", "https://www.linkedin.com/company/csi-ltce/", null, null, null, 1);
+            seedClubProfileIfMissing(conn, 2, "AIMSA", "AIMSA (CSE AI & ML)", null, "https://www.instagram.com/aimsa_ltce", "https://www.linkedin.com/company/ltce-aimsa/", null, null, null, 1);
+            seedClubProfileIfMissing(conn, 3, "DSSA", "DSSA (CSE Data Science)", null, "https://www.instagram.com/dssa.ltce", "https://www.linkedin.com/company/data-science-student-s-association-dssa-ltce/", null, null, null, 1);
+            seedClubProfileIfMissing(conn, 4, "Technical Vidya", "Technical Vidya", null, "https://www.instagram.com/technicalvidya_ltce/", "https://www.linkedin.com/company/technicalvidya/", null, null, null, 1);
+            seedClubProfileIfMissing(conn, 5, "The English Club", "The English Club", null, "https://www.instagram.com/tec.ltcoe", "https://www.linkedin.com/company/the-english-club-ltce/", null, null, null, 1);
+            seedClubProfileIfMissing(conn, 6, "GDG on Campus LTCE", "GDG on Campus LTCE", null, "https://www.instagram.com/gdg_ltce", "https://www.linkedin.com/company/gdg-ltcoe/", "https://x.com/GDG_LTCoE", null, null, 1);
+            seedClubProfileIfMissing(conn, 7, "GFG Chapter", "GFG Student Chapter", null, "https://www.instagram.com/geeksforgeeks_ltcoe", "https://www.linkedin.com/company/geeksforgeeks-student-chapter-ltce/", null, null, null, 1);
+            seedClubProfileIfMissing(conn, 8, "CESA", "CESA (Computer Engineering)", null, "https://www.instagram.com/cesa_ltce", "https://www.linkedin.com/company/cesa-ltce/", null, null, null, 1);
+            seedClubProfileIfMissing(conn, 9, "AWS SBG LTCE", "AWS SBG LTCE", null, null, null, null, null, null, 1);
+            seedClubProfileIfMissing(conn, 10, "E-CELL", "E-CELL LTCE", null, null, null, null, null, null, 1);
+            seedClubProfileIfMissing(conn, 11, "IIC", "IIC LTCE", null, null, null, null, null, null, 1);
+            seedClubProfileIfMissing(conn, 12, "T&P Cell", "Training & Placement Cell", null, null, null, null, null, null, 1);
 
-                stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa';");
-            } catch (Exception e) {
-                System.err.println("[CampusConnect] Error seeding club_profiles: " + e.getMessage());
-            }
+            try {
+                stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa' AND instagram_url IS NULL;");
+            } catch (Exception ignored) {}
 
             System.out.println("[CampusConnect] Seed data successfully verified.");
         } catch (SQLException e) {
@@ -462,5 +474,97 @@ public class DBConnection {
             }
         } catch (Exception ignored) {}
     }
-}
 
+    private static void seedUserIfMissing(Connection conn, String name, String email, String passwordHash, String role, String department, String academicYear, String clubName, String slotType, boolean isProfileClaimed) {
+        String checkSql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)";
+        try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
+            checkStmt.setString(1, email);
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (!rs.next()) {
+                    String insertSql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement insStmt = conn.prepareStatement(insertSql)) {
+                        insStmt.setString(1, name);
+                        insStmt.setString(2, email);
+                        insStmt.setString(3, passwordHash);
+                        insStmt.setString(4, role);
+                        insStmt.setString(5, department);
+                        insStmt.setString(6, academicYear);
+                        insStmt.setString(7, clubName);
+                        insStmt.setString(8, slotType);
+                        insStmt.setBoolean(9, isProfileClaimed);
+                        insStmt.executeUpdate();
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[CampusConnect Seed User] " + email + ": " + e.getMessage());
+        }
+    }
+
+    private static void seedEventIfMissing(Connection conn, int id, String title, String shortDesc, String desc, String category, String department, String eligibleYear, String eventDate, String startTime, String endTime, String venue, String organizerName, String organizerContact, String regDeadline, int maxParticipants, String eligibility, String image, String status, int createdBy, String benefits, String attendance, String regMode, String extUrl) {
+        String checkSql = "SELECT 1 FROM events WHERE id = ?";
+        try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
+            checkStmt.setInt(1, id);
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (!rs.next()) {
+                    String insertSql = "INSERT INTO events (id, title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement insStmt = conn.prepareStatement(insertSql)) {
+                        insStmt.setInt(1, id);
+                        insStmt.setString(2, title);
+                        insStmt.setString(3, shortDesc);
+                        insStmt.setString(4, desc);
+                        insStmt.setString(5, category);
+                        insStmt.setString(6, department);
+                        insStmt.setString(7, eligibleYear);
+                        insStmt.setDate(8, java.sql.Date.valueOf(eventDate));
+                        insStmt.setString(9, startTime);
+                        insStmt.setString(10, endTime);
+                        insStmt.setString(11, venue);
+                        insStmt.setString(12, organizerName);
+                        insStmt.setString(13, organizerContact);
+                        insStmt.setDate(14, java.sql.Date.valueOf(regDeadline));
+                        insStmt.setInt(15, maxParticipants);
+                        insStmt.setString(16, eligibility);
+                        insStmt.setString(17, image);
+                        insStmt.setString(18, status);
+                        insStmt.setInt(19, createdBy);
+                        insStmt.setString(20, benefits);
+                        insStmt.setString(21, attendance);
+                        insStmt.setString(22, regMode);
+                        insStmt.setString(23, extUrl);
+                        insStmt.executeUpdate();
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[CampusConnect Seed Event] ID " + id + ": " + e.getMessage());
+        }
+    }
+
+    private static void seedClubProfileIfMissing(Connection conn, int id, String clubName, String displayName, String websiteUrl, String instagramUrl, String linkedinUrl, String twitterUrl, String githubUrl, String discordUrl, int updatedBy) {
+        String checkSql = "SELECT 1 FROM club_profiles WHERE LOWER(club_name) = LOWER(?)";
+        try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
+            checkStmt.setString(1, clubName);
+            try (ResultSet rs = checkStmt.executeQuery()) {
+                if (!rs.next()) {
+                    String insertSql = "INSERT INTO club_profiles (id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    try (PreparedStatement insStmt = conn.prepareStatement(insertSql)) {
+                        insStmt.setInt(1, id);
+                        insStmt.setString(2, clubName);
+                        insStmt.setString(3, displayName);
+                        insStmt.setString(4, websiteUrl);
+                        insStmt.setString(5, instagramUrl);
+                        insStmt.setString(6, linkedinUrl);
+                        insStmt.setString(7, twitterUrl);
+                        insStmt.setString(8, githubUrl);
+                        insStmt.setString(9, discordUrl);
+                        insStmt.setInt(10, updatedBy);
+                        insStmt.executeUpdate();
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[CampusConnect Seed ClubProfile] " + clubName + ": " + e.getMessage());
+        }
+    }
+}

@@ -9,6 +9,79 @@
 %>
 <jsp:include page="includes/header.jsp" />
 
+<style>
+/* Scoped Ultra-Premium Registration Styling */
+.auth-split-card {
+    box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.16), 0 8px 16px -6px rgba(15, 23, 42, 0.08) !important;
+    border: 1px solid rgba(226, 232, 240, 0.85) !important;
+}
+.auth-form-pane .form-control {
+    width: 100% !important;
+    height: 44px !important;
+    padding: 10px 14px 10px 42px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    font-size: 0.885rem !important;
+    color: #1e293b !important;
+    background-color: #ffffff !important;
+    transition: all 0.2s ease-in-out !important;
+    box-sizing: border-box !important;
+}
+.auth-form-pane .form-control:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    outline: none !important;
+    background-color: #ffffff !important;
+}
+.auth-form-pane select.form-control {
+    padding-right: 36px !important;
+    cursor: pointer !important;
+}
+.auth-form-pane .input-with-icon {
+    position: relative !important;
+    width: 100% !important;
+}
+.auth-form-pane .input-with-icon .input-icon {
+    position: absolute !important;
+    left: 14px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    color: #94a3b8 !important;
+    pointer-events: none !important;
+    z-index: 2 !important;
+}
+.auth-form-pane .password-toggle-btn {
+    position: absolute !important;
+    right: 10px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    background: none !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    cursor: pointer !important;
+    padding: 6px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 3 !important;
+    border-radius: 6px !important;
+    transition: color 0.15s ease, background-color 0.15s ease !important;
+}
+.auth-form-pane .password-toggle-btn:hover {
+    color: #334155 !important;
+    background: #f1f5f9 !important;
+}
+.auth-form-pane .btn-primary {
+    background: linear-gradient(135deg, #0d4379 0%, #1a5695 100%) !important;
+    border: none !important;
+    transition: all 0.2s ease !important;
+}
+.auth-form-pane .btn-primary:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 20px rgba(13, 67, 121, 0.32) !important;
+}
+</style>
+
 <div class="auth-split-container">
     <div class="auth-split-card">
 
@@ -30,25 +103,28 @@
                 <div class="brand-feature-item">
                     <div class="brand-feature-icon" style="background: rgba(255,255,255,0.12); color:#93c5fd; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; flex-shrink:0;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Instant Event Enrollment</strong>
-                        <span>1-Click registration for college hackathons, technical symposiums, and branch workshops.</span>
+                        <strong>Priority Access to Hackathons &amp; Swags</strong>
+                        <span>First dibs on flagship hackathons, Devcon passes worth $99, cash prize pools, and exclusive tech swag before limited seats vanish.</span>
                     </div>
                 </div>
 
                 <div class="brand-feature-item">
                     <div class="brand-feature-icon" style="background: rgba(255,255,255,0.12); color:#fbbf24; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; flex-shrink:0;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Verified Activity Duty Leaves</strong>
-                        <span>Official attendance recorded for institute duty leave approvals and semester academic moderation.</span>
+                        <strong>Clear Duty Leave &amp; Attendance Status</strong>
+                        <span>Know upfront if an event is eligible for duty leave. Official attendance records &amp; letters are verified and submitted by the organizing club's documentation team.</span>
                     </div>
                 </div>
 
@@ -60,8 +136,8 @@
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Official WhatsApp Circulars</strong>
-                        <span>Real-time event flyers, team formations, and certified passes delivered straight to students.</span>
+                        <strong>Build Winning Squads &amp; Skip Group Spam</strong>
+                        <span>Team up with top departmental coders and seniors across GDG, AIMSA, CESA &amp; CSI. Instant official circulars and passes without chat clutter.</span>
                     </div>
                 </div>
             </div>
@@ -74,9 +150,9 @@
 
         <!-- Right Form Pane: Student Onboarding Hub -->
         <div class="auth-form-pane" style="padding: 2.5rem 2.75rem;">
-            <div class="auth-form-header">
+            <div class="auth-form-header" style="margin-bottom: 1.35rem;">
                 <h2 class="auth-form-title">Student Registration</h2>
-                <p class="auth-form-subtitle">Create your verified student profile to unlock campus events and duty leave tracking.</p>
+                <p class="auth-form-subtitle">Create your verified student profile to unlock exclusive campus opportunities, check attendance policies, and claim entry passes.</p>
             </div>
 
             <% if (error != null) { %>
@@ -86,76 +162,125 @@
                 </div>
             <% } %>
 
-            <form id="studentRegisterForm" action="<%= request.getContextPath() %>/register" method="POST" style="margin-top: 1rem;">
+            <form id="studentRegisterForm" action="<%= request.getContextPath() %>/register" method="POST">
                 <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
 
                 <!-- Full Name -->
-                <div class="auth-input-group">
-                    <label class="auth-input-label" for="regName">Full Name</label>
-                    <div class="auth-input-wrapper">
-                        <svg class="auth-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        <input type="text" id="regName" name="name" class="auth-input-field" placeholder="e.g. Rahul Sharma" required value="<%= enteredName != null ? util.SecurityUtil.escapeHtml(enteredName) : "" %>">
+                <div class="form-group" style="margin-bottom: 1.15rem;">
+                    <label class="form-label" for="regName" style="font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.35rem; display:block;">
+                        Full Name
+                    </label>
+                    <div class="input-with-icon">
+                        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <input type="text" id="regName" name="name" class="form-control" 
+                               placeholder="e.g. Rahul Sharma" required 
+                               value="<%= enteredName != null ? util.SecurityUtil.escapeHtml(enteredName) : "" %>">
                     </div>
                 </div>
 
-                <!-- College Email Address -->
-                <div class="auth-input-group">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label class="auth-input-label" for="regEmail">College Email Address</label>
-                        <button type="button" onclick="appendCollegeDomain()" style="background:none; border:none; color:var(--primary); font-size:0.75rem; font-weight:700; cursor:pointer; padding:0;">
-                            + @ltce.in
-                        </button>
-                    </div>
-                    <div class="auth-input-wrapper">
-                        <svg class="auth-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                        <input type="email" id="regEmail" name="email" class="auth-input-field" placeholder="student@ltce.in" required value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
+                <!-- Email Address -->
+                <div class="form-group" style="margin-bottom: 1.15rem;">
+                    <label class="form-label" for="regEmail" style="font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.35rem; display:block;">
+                        Email Address
+                    </label>
+                    <div class="input-with-icon">
+                        <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                        </svg>
+                        <input type="email" id="regEmail" name="email" class="form-control" 
+                               placeholder="e.g. yourname@gmail.com or student@ltce.in" required 
+                               value="<%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "" %>">
                     </div>
                 </div>
 
                 <!-- Department & Year (2 Columns) -->
-                <div class="form-row" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom: 1.1rem;">
-                    <div>
-                        <label class="auth-input-label" for="regDepartment">Department</label>
-                        <select id="regDepartment" name="department" class="form-select" style="width:100%; padding:10px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.875rem; background:#fff;" required>
-                            <option value="">Select Department</option>
-                            <option value="Computer Engineering" <%= "Computer Engineering".equals(enteredDept) ? "selected" : "" %>>Computer Engineering</option>
-                            <option value="CSE (AI & ML)" <%= "CSE (AI & ML)".equals(enteredDept) ? "selected" : "" %>>CSE (AI & ML)</option>
-                            <option value="Information Technology" <%= "Information Technology".equals(enteredDept) ? "selected" : "" %>>Information Technology</option>
-                            <option value="Mechanical Engineering" <%= "Mechanical Engineering".equals(enteredDept) ? "selected" : "" %>>Mechanical Engineering</option>
-                            <option value="Electronics & Telecom" <%= "Electronics & Telecom".equals(enteredDept) ? "selected" : "" %>>Electronics & Telecom</option>
-                            <option value="Electrical Engineering" <%= "Electrical Engineering".equals(enteredDept) ? "selected" : "" %>>Electrical Engineering</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="auth-input-label" for="regYear">Academic Year</label>
-                        <select id="regYear" name="year" class="form-select" style="width:100%; padding:10px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 0.875rem; background:#fff;" required>
-                            <option value="">Select Year</option>
-                            <option value="FE - 1st Year" <%= "FE - 1st Year".equals(enteredYear) ? "selected" : "" %>>FE (First Year)</option>
-                            <option value="SE - 2nd Year" <%= "SE - 2nd Year".equals(enteredYear) ? "selected" : "" %>>SE (Second Year)</option>
-                            <option value="TE - 3rd Year" <%= "TE - 3rd Year".equals(enteredYear) ? "selected" : "" %>>TE (Third Year)</option>
-                            <option value="BE - 4th Year" <%= "BE - 4th Year".equals(enteredYear) ? "selected" : "" %>>BE (Final Year)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Password & Confirm Password (2 Columns with Eye Toggle) -->
-                <div class="form-row" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom: 0.5rem;">
-                    <div class="auth-input-group" style="margin-bottom:0;">
-                        <label class="auth-input-label" for="regPassword">Password</label>
-                        <div class="auth-input-wrapper">
-                            <svg class="auth-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                            <input type="password" id="regPassword" name="password" class="auth-input-field" placeholder="Min 6 chars" required minlength="6" onkeyup="checkPasswordStrength()">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom: 1.15rem;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="regDepartment" style="font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.35rem; display:block;">
+                            Department
+                        </label>
+                        <div class="input-with-icon">
+                            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                            </svg>
+                            <select id="regDepartment" name="department" class="form-control form-select" required style="padding-left: 42px; cursor: pointer; appearance: auto;">
+                                <option value="">Select Department</option>
+                                <option value="Computer Engineering" <%= "Computer Engineering".equals(enteredDept) ? "selected" : "" %>>Computer Engineering</option>
+                                <option value="CSE (AI & ML)" <%= "CSE (AI & ML)".equals(enteredDept) ? "selected" : "" %>>CSE (Artificial Intelligence &amp; Machine Learning)</option>
+                                <option value="CSE (Data Science)" <%= "CSE (Data Science)".equals(enteredDept) ? "selected" : "" %>>CSE (Data Science)</option>
+                                <option value="CSE (IoT & Cyber Security)" <%= "CSE (IoT & Cyber Security)".equals(enteredDept) ? "selected" : "" %>>CSE (IoT &amp; Cyber Security)</option>
+                                <option value="Electronics & Telecom" <%= "Electronics & Telecom".equals(enteredDept) ? "selected" : "" %>>Electronics &amp; Telecommunication (EXTC)</option>
+                                <option value="Mechanical Engineering" <%= "Mechanical Engineering".equals(enteredDept) ? "selected" : "" %>>Mechanical Engineering</option>
+                                <option value="Electrical Engineering" <%= "Electrical Engineering".equals(enteredDept) ? "selected" : "" %>>Electrical Engineering</option>
+                            </select>
                         </div>
                     </div>
 
-                    <div class="auth-input-group" style="margin-bottom:0;">
-                        <label class="auth-input-label" for="regConfirmPassword">Confirm Password</label>
-                        <div class="auth-input-wrapper">
-                            <svg class="auth-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                            <input type="password" id="regConfirmPassword" name="confirmPassword" class="auth-input-field" placeholder="Re-type password" required minlength="6">
-                            <button type="button" class="auth-password-toggle-btn" onclick="togglePasswordFields()" title="Show/Hide passwords">
-                                <svg id="regEyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="regYear" style="font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.35rem; display:block;">
+                            Academic Year
+                        </label>
+                        <div class="input-with-icon">
+                            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <select id="regYear" name="year" class="form-control form-select" required style="padding-left: 42px; cursor: pointer; appearance: auto;">
+                                <option value="">Select Year</option>
+                                <option value="FE - 1st Year" <%= "FE - 1st Year".equals(enteredYear) ? "selected" : "" %>>FE (First Year)</option>
+                                <option value="SE - 2nd Year" <%= "SE - 2nd Year".equals(enteredYear) ? "selected" : "" %>>SE (Second Year)</option>
+                                <option value="TE - 3rd Year" <%= "TE - 3rd Year".equals(enteredYear) ? "selected" : "" %>>TE (Third Year)</option>
+                                <option value="BE - 4th Year" <%= "BE - 4th Year".equals(enteredYear) ? "selected" : "" %>>BE (Final Year)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password & Confirm Password (2 Columns with Inside Eye Toggle) -->
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom: 0.5rem;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="regPassword" style="font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.35rem; display:block;">
+                            Password
+                        </label>
+                        <div class="input-with-icon">
+                            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <input type="password" id="regPassword" name="password" class="form-control" 
+                                   placeholder="Min 6 chars" required minlength="6" onkeyup="checkPasswordStrength()" style="padding-right: 42px;">
+                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('regPassword', this)" title="Show/Hide password">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="regConfirmPassword" style="font-weight:700; font-size:0.85rem; color:#334155; margin-bottom:0.35rem; display:block;">
+                            Confirm Password
+                        </label>
+                        <div class="input-with-icon">
+                            <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <input type="password" id="regConfirmPassword" name="confirmPassword" class="form-control" 
+                                   placeholder="Re-type password" required minlength="6" style="padding-right: 42px;">
+                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('regConfirmPassword', this)" title="Show/Hide password">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -163,22 +288,30 @@
 
                 <!-- Password Strength Visual Indicator -->
                 <div style="margin-bottom: 1.25rem;">
-                    <div style="height: 4px; width: 100%; background: #e2e8f0; border-radius: 2px; overflow: hidden; margin-top: 6px;">
+                    <div style="height: 4px; width: 100%; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px;">
                         <div id="pwdStrengthBar" style="height: 100%; width: 0%; transition: width 0.3s ease, background-color 0.3s ease; background: #ef4444;"></div>
                     </div>
-                    <div id="pwdStrengthLabel" style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px; text-align: right;">Password strength</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 4px;">
+                        <span style="font-size: 0.72rem; color: #94a3b8;">Use 6+ characters with a mix of letters and numbers</span>
+                        <span id="pwdStrengthLabel" style="font-size: 0.72rem; font-weight:600; color: #94a3b8;">Password strength</span>
+                    </div>
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="auth-submit-btn" style="margin-top: 0.5rem;">
+                <button type="submit" class="btn btn-primary btn-full" style="padding: 12px; font-size: 0.95rem; font-weight: 700; border-radius: 10px; display:flex; align-items:center; justify-content:center; gap:8px; margin-top: 0.75rem; box-shadow: 0 4px 14px rgba(13, 67, 121, 0.25); cursor:pointer;">
                     <span>Create Student Account</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
                 </button>
             </form>
 
-            <div class="auth-form-footer" style="margin-top: 1.5rem;">
+            <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: #64748b;">
                 Already have an account? 
-                <a href="<%= request.getContextPath() %>/login">Sign in to Account &rarr;</a>
+                <a href="<%= request.getContextPath() %>/login" style="font-weight: 700; color: var(--ltce-blue);">
+                    Sign in to Account &rarr;
+                </a>
             </div>
         </div>
 
@@ -186,34 +319,16 @@
 </div>
 
 <script>
-function appendCollegeDomain() {
-    var emailInput = document.getElementById('regEmail');
-    if (emailInput) {
-        var val = emailInput.value.trim();
-        if (val.indexOf('@') === -1 && val.length > 0) {
-            emailInput.value = val + '@ltce.in';
-        } else if (val.length === 0) {
-            emailInput.value = '@ltce.in';
-            emailInput.setSelectionRange(0, 0);
-        }
-        emailInput.focus();
-    }
-}
-
-function togglePasswordFields() {
-    var p1 = document.getElementById('regPassword');
-    var p2 = document.getElementById('regConfirmPassword');
-    var icon = document.getElementById('regEyeIcon');
-    if (p1 && p2) {
-        var isPwd = p1.type === 'password';
-        p1.type = isPwd ? 'text' : 'password';
-        p2.type = isPwd ? 'text' : 'password';
-        if (icon) {
-            if (isPwd) {
-                icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
-            } else {
-                icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
-            }
+function togglePasswordVisibility(fieldId, btn) {
+    var field = document.getElementById(fieldId);
+    if (!field) return;
+    var isPwd = field.type === 'password';
+    field.type = isPwd ? 'text' : 'password';
+    if (btn) {
+        if (isPwd) {
+            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" x2="22" y1="2" y2="22"></line></svg>';
+        } else {
+            btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
         }
     }
 }
@@ -225,6 +340,7 @@ function checkPasswordStrength() {
     if (!pwd) {
         bar.style.width = '0%';
         label.innerText = 'Password strength';
+        label.style.color = '#94a3b8';
         return;
     }
     var score = 0;

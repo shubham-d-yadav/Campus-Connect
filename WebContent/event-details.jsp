@@ -18,7 +18,7 @@
             &larr; Back to Events Discovery
         </a>
         <div style="font-size:0.85rem; color:var(--text-muted);">
-            CampusConnect &bull; <%= event.getDepartment() %>
+            CampusConnect &bull; <%= util.SecurityUtil.escapeHtml(event.getDepartment()) %>
         </div>
     </div>
 
@@ -27,7 +27,7 @@
         <div class="alert alert-success">
             <span>&#10003;</span>
             <div>
-                <strong>Registration Confirmed!</strong> You have successfully registered for <%= event.getTitle() %>. You can view your confirmation under <a href="<%= request.getContextPath() %>/my-registrations" style="text-decoration:underline; font-weight:700;">My Registrations</a>.
+                <strong>Registration Confirmed!</strong> You have successfully registered for <%= util.SecurityUtil.escapeHtml(event.getTitle()) %>. You can view your confirmation under <a href="<%= request.getContextPath() %>/my-registrations" style="text-decoration:underline; font-weight:700;">My Registrations</a>.
             </div>
         </div>
     <% } else if ("already_registered".equals(status)) { %>
@@ -76,9 +76,9 @@
             </div>
 
             <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem;">
-                <span class="cat-pill active"><%= event.getCategory() %></span>
-                <span class="cat-pill" style="cursor:default;"><%= event.getDepartment() %></span>
-                <span class="cat-pill" style="cursor:default;">Eligible: <%= event.getEligibleYear() %></span>
+                <span class="cat-pill active"><%= util.SecurityUtil.escapeHtml(event.getCategory()) %></span>
+                <span class="cat-pill" style="cursor:default;"><%= util.SecurityUtil.escapeHtml(event.getDepartment()) %></span>
+                <span class="cat-pill" style="cursor:default;">Eligible: <%= util.SecurityUtil.escapeHtml(event.getEligibleYear()) %></span>
             </div>
 
             <% if (event.isPastEvent()) { %>
@@ -91,7 +91,7 @@
                 </div>
             <% } %>
 
-            <h1 class="details-title"><%= event.getTitle() %></h1>
+            <h1 class="details-title"><%= util.SecurityUtil.escapeHtml(event.getTitle()) %></h1>
 
             <!-- Quick Info Strip -->
             <div class="details-quick-strip">
@@ -105,11 +105,11 @@
                 </div>
                 <div class="strip-item">
                     <div class="strip-label">&#128205; Venue</div>
-                    <div class="strip-val"><%= event.getVenue() %></div>
+                    <div class="strip-val"><%= util.SecurityUtil.escapeHtml(event.getVenue()) %></div>
                 </div>
                 <div class="strip-item">
                     <div class="strip-label">&#127979; Organized By</div>
-                    <div class="strip-val" style="color:var(--primary); font-weight:700;"><%= event.getOrganizerName() %></div>
+                    <div class="strip-val" style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %></div>
                 </div>
             </div>
 
@@ -119,13 +119,13 @@
                     <span style="font-size:1.4rem; line-height:1;"><%= event.isDutyLeaveProvided() ? "&#127891;" : "&#8505;" %></span>
                     <div>
                         <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "#475569" %>; font-size:0.95rem;">
-                            Attendance Policy: <%= event.isDutyLeaveProvided() ? "Students Get Attendance" : "Attendance Not Provided" %>
+                            Attendance Status: <%= event.isDutyLeaveProvided() ? "Attendance / Duty Leave Eligible" : "Attendance Not Applicable" %>
                         </div>
                         <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "#64748b" %>; line-height:1.4;">
                             <% if (event.isDutyLeaveProvided()) { %>
-                                College attendance will be officially recorded by the department for all participating students.
+                                Official attendance &amp; duty leave records are compiled and submitted to respective departments directly by the organizing club's documentation team.
                             <% } else { %>
-                                College attendance is not provided for this activity (session held outside academic hours or optional participation).
+                                College attendance / duty leave is not provided for this activity (held outside academic hours or optional participation).
                             <% } %>
                         </p>
                     </div>
@@ -275,7 +275,7 @@
                                 </span>
                             </div>
                             <div style="font-size:0.8rem; color:#475569; margin-bottom:12px; line-height:1.45;">
-                                Sign in with your verified college account to instantly claim an official entry pass and record your academic duty leave.
+                                Sign in with your verified student account to claim your entry pass and check duty leave eligibility.
                             </div>
                             <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-full btn-lg" style="display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; padding:12px 18px; border-radius:10px; box-shadow:0 4px 14px rgba(37,99,235,0.25);">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
@@ -292,7 +292,7 @@
                             Registration Confirmed
                         </div>
                         <div style="font-size:0.8rem; color:#475569; margin-top:4px;">
-                            Pass issued to <strong><%= util.SecurityUtil.escapeHtml(authUser.getName()) %></strong> &bull; Duty Leave eligible
+                            Pass issued to <strong><%= util.SecurityUtil.escapeHtml(authUser.getName()) %></strong> &bull; Attendance Status: Handled by Club Documentation Team
                         </div>
                         <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-secondary btn-sm" style="margin-top:10px; display:inline-flex; align-items:center; gap:6px; font-weight:700; border-radius:8px; padding:6px 14px; background:#fff; border-color:#86efac; color:#15803d;">
                             <span>View Digital Pass</span>
@@ -336,7 +336,7 @@
                         <!-- Duty Leave Eligibility -->
                         <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; color:#059669; font-weight:700; margin-bottom:12px;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            <span>Official Activity Duty Leave Recorded upon Check-in</span>
+                            <span><%= event.isDutyLeaveProvided() ? "Duty Leave eligible: Submitted by Club Documentation Team" : "Attendance not provided for this activity" %></span>
                         </div>
 
                         <form action="<%= request.getContextPath() %>/register-event" method="POST" onsubmit="var b=document.getElementById('btnOneClickReg'); if(b){b.disabled=true; b.innerHTML='<span>Generating Pass...</span>';} return true;">
@@ -371,12 +371,12 @@
                     <img src="<%= request.getContextPath() %>/images/clubs/<%= event.getClubLogo() %>?v=3.0" alt="<%= event.getOrganizerName() %> logo" style="width:42px; height:42px; border-radius:8px; object-fit:contain; background:#ffffff; box-shadow:0 1px 3px rgba(0,0,0,0.1); padding:2px;" onerror="this.src='<%= request.getContextPath() %>/images/clubs/ltce.svg'">
                     <div>
                         <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Organized By</div>
-                        <div style="font-size:0.95rem; font-weight:700; color:var(--secondary);"><%= event.getOrganizerName() %></div>
+                        <div style="font-size:0.95rem; font-weight:700; color:var(--secondary);"><%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %></div>
                     </div>
                 </div>
                 <div style="font-size:0.825rem; color:var(--text-muted); margin-top:8px; line-height:1.4;">
-                    <div><strong>Department:</strong> <%= event.getDepartment() %></div>
-                    <div><strong>Contact:</strong> <%= event.getOrganizerContact() %></div>
+                    <div><strong>Department:</strong> <%= util.SecurityUtil.escapeHtml(event.getDepartment()) %></div>
+                    <div><strong>Contact:</strong> <%= util.SecurityUtil.escapeHtml(event.getOrganizerContact()) %></div>
                 </div>
             </div>
 
@@ -443,8 +443,8 @@
     <div class="poster-lightbox-content">
         <div class="poster-lightbox-header">
             <div class="poster-lightbox-title-box">
-                <span class="poster-lightbox-kicker"><%= event.getOrganizerName() %> &bull; Official Event Poster</span>
-                <h3 class="poster-lightbox-title"><%= event.getTitle() %></h3>
+                <span class="poster-lightbox-kicker"><%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %> &bull; Official Event Poster</span>
+                <h3 class="poster-lightbox-title"><%= util.SecurityUtil.escapeHtml(event.getTitle()) %></h3>
             </div>
             <div class="poster-lightbox-actions">
                 <a href="<%= request.getContextPath() %>/images/<%= event.getImage() %>" target="_blank" download class="btn-lightbox-action" title="Open original image or download">

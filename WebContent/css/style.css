@@ -6091,7 +6091,8 @@ input.search-input,
     pointer-events: none;
 }
 
-.input-with-icon input {
+.input-with-icon input,
+.input-with-icon select {
     padding-left: 42px !important;
 }
 

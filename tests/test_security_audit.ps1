@@ -40,7 +40,7 @@ $csrfToken = if ($csrfMatch.Success) { $csrfMatch.Groups[1].Value } else { "" }
 Write-Host " Extracted CSRF token: $csrfToken" -ForegroundColor Gray
 
 # Perform login with student credentials
-$loginResp = & curl.exe -s -i -b "scratch_cookies.txt" -c "scratch_cookies.txt" -d "email=student@campusconnect.com&password=student123&csrfToken=$csrfToken" "$baseUrl/login"
+$loginResp = & curl.exe -s -i -b "scratch_cookies.txt" -c "scratch_cookies.txt" -d "email=student.ltce@gmail.com&password=student123&csrfToken=$csrfToken" "$baseUrl/login"
 $loginStatus = ($loginResp | Select-String "HTTP/1.1 (\d+)").Matches.Groups[1].Value
 $loginRedirect = ($loginResp | Select-String "Location: (.*)").Matches.Groups[1].Value
 
@@ -107,7 +107,7 @@ if ($dashHtml -notmatch "<script>alert\('XSS-TEST'\)</script>" -and $dashHtml -m
 # TEST 6: Open Redirect Validation
 # ----------------------------------------------------------------------
 Write-Host "`n[TEST 6] Open Redirect Validation with Malicious Destination" -ForegroundColor Yellow
-$openRedirResp = & curl.exe -s -i -b "scratch_cookies.txt" -d "email=student@campusconnect.com&password=student123&redirect=https://evil.attacker.com&csrfToken=$csrfToken" "$baseUrl/login"
+$openRedirResp = & curl.exe -s -i -b "scratch_cookies.txt" -d "email=student.ltce@gmail.com&password=student123&redirect=https://evil.attacker.com&csrfToken=$csrfToken" "$baseUrl/login"
 $redirLoc = ($openRedirResp | Select-String "Location: (.*)").Matches.Groups[1].Value
 
 if ($redirLoc -notmatch "evil\.attacker\.com" -and ($redirLoc -match "/dashboard" -or $redirLoc -match "/CampusConnect")) {
@@ -219,7 +219,7 @@ Write-Host "`n[TEST 12] Authenticated 1-Click Registration & Double-Click Guard"
 $tAdminInit = & curl.exe -s -i -c "scratch_adm_tmp.txt" "$baseUrl/login"
 $tAdminCsrf = ([regex]::Match($tAdminInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 $tAdminLog = & curl.exe -s -i -b "scratch_adm_tmp.txt" -c "scratch_adm_tmp.txt" `
-    -d "email=admin@campusconnect.com&password=admin123&csrfToken=$tAdminCsrf" "$baseUrl/login"
+    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$tAdminCsrf" "$baseUrl/login"
 $tCreatePage = & curl.exe -s -b "scratch_adm_tmp.txt" "$baseUrl/admin/create-event"
 $tPostCsrf = ([regex]::Match($tCreatePage, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 
@@ -242,7 +242,7 @@ if (-not $dynEventId) {
 
 $eventDetailsHtml = & curl.exe -s -b "scratch_student_cookies.txt" "$baseUrl/event-details?id=$dynEventId"
 $clickCsrf = ([regex]::Match($eventDetailsHtml, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
-$hasOneClickBtn = $eventDetailsHtml -match "1-Click Register Now"
+$hasOneClickBtn = $eventDetailsHtml -match "btnOneClickReg|Claim Pass|Confirm Registration"
 
 # First 1-Click Registration
 $clickResp1 = & curl.exe -s -i -b "scratch_student_cookies.txt" -c "scratch_student_cookies.txt" -d "eventId=$dynEventId&csrfToken=$clickCsrf" "$baseUrl/register-event"
@@ -271,7 +271,17 @@ Write-Host "`n[TEST 13] Club President Scoped Authorization & IDOR Cross-Club Bo
 $gdgInit = & curl.exe -s -i -c "scratch_gdg_cookies.txt" "$baseUrl/login"
 $gdgCsrf = ([regex]::Match($gdgInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 $gdgLogin = & curl.exe -s -i -b "scratch_gdg_cookies.txt" -c "scratch_gdg_cookies.txt" `
-    -d "email=gdg.president@campusconnect.com&password=gdg123&csrfToken=$gdgCsrf" "$baseUrl/login"
+    -d "email=gdg.president@gmail.com&password=ltce@2026&csrfToken=$gdgCsrf" "$baseUrl/login"
+
+# Handle first-time mandatory profile claim if pending
+$gdgDashPre = & curl.exe -s -i -b "scratch_gdg_cookies.txt" "$baseUrl/admin/dashboard"
+if ($gdgDashPre -match "claim-profile") {
+    $claimPage = & curl.exe -s -b "scratch_gdg_cookies.txt" "$baseUrl/president/claim-profile"
+    $claimCsrf = ([regex]::Match($claimPage, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
+    $null = & curl.exe -s -i -b "scratch_gdg_cookies.txt" -c "scratch_gdg_cookies.txt" `
+        -d "name=Harsh+Singh&email=gdg.president@gmail.com&phone=9876543210&prn=LTCE2026GDG&newPassword=ltce@2026&confirmPassword=ltce@2026&csrfToken=$claimCsrf" `
+        "$baseUrl/president/claim-profile"
+}
 
 # GDG President dashboard access
 $gdgDash = & curl.exe -s -b "scratch_gdg_cookies.txt" "$baseUrl/admin/dashboard"
@@ -300,7 +310,7 @@ Write-Host "`n[TEST 14] External Google Form Registration Mode & Strict URL Whit
 $adminInit = & curl.exe -s -i -c "scratch_admin_cookies.txt" "$baseUrl/login"
 $adminCsrf = ([regex]::Match($adminInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 $adminLogin = & curl.exe -s -i -b "scratch_admin_cookies.txt" -c "scratch_admin_cookies.txt" `
-    -d "email=admin@campusconnect.com&password=admin123&csrfToken=$adminCsrf" "$baseUrl/login"
+    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$adminCsrf" "$baseUrl/login"
 
 # Extract post-login CSRF from create-event page
 $createHtml = & curl.exe -s -b "scratch_admin_cookies.txt" "$baseUrl/admin/create-event"

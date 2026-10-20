@@ -157,15 +157,35 @@ The relational database (`campusconnect_db`) is normalized to 3NF with foreign k
 
 ---
 
-## 8. Pre-Configured Demo Credentials (For Viva / Evaluation)
+## 8. Environment Configuration & Evaluation Accounts
 
-| Role | Name | Email | Password | Access Level |
-| :--- | :--- | :--- | :--- | :--- |
-| **Administrator** | Chief Administrator (LTCE) | `admin@campusconnect.com` | `admin123` | Institutional Control & College Analytics |
-| **Student** | Rahul Sharma (Student) | `student@campusconnect.com` | `student123` | Event Discovery, 1-Click Passes, Bookmarks |
-| **Club President** | Haresh Chavan (AIMSA Lead) | `aimsa.president@campusconnect.com` | `aimsa123` | Scoped to CSE (AI & ML) Department Events |
-| **Club President** | Aarav Patel (GDG Lead) | `gdg.president@campusconnect.com` | `gdg123` | Scoped to GDG on Campus LTCE Events |
-| **Club President** | Tanmay Rane (CESA Lead) | `cesa.president@campusconnect.com` | `cesa123` | Scoped to Computer Engineering Association Events |
+### Production Environment Variables
+To run in production mode with a remote MySQL database and real email delivery, configure the following environment variables:
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `CAMPUSCONNECT_ENV` | Environment mode (`production` enforces strict MySQL; disables fallback) | `production` |
+| `REQUIRE_MYSQL` | Strict database enforcement (`true` prevents fallback to embedded H2) | `true` |
+| `MYSQL_URL` / `DATABASE_URL` | JDBC connection string to MySQL 8.x database | `jdbc:mysql://host:3306/campusconnect_db` |
+| `MYSQL_USER` | MySQL database username | `campus_admin` |
+| `MYSQL_PASSWORD` | MySQL database password | `[REDACTED_SECRET]` |
+| `SMTP_HOST` | Outbound SMTP host for OTPs & alerts | `smtp.gmail.com` |
+| `SMTP_PORT` | Outbound SMTP port | `587` |
+| `SMTP_USER` | Notification sender email address | `institutional.desk@gmail.com` |
+| `SMTP_PASS` | SMTP application-specific password | `[REDACTED_APP_KEY]` |
+
+### Development & Viva Evaluation Accounts
+For local offline presentations and academic evaluations, the application automatically provisions initial baseline accounts if they do not already exist in the database:
+
+| Role | Initial Email | Access Scope | Password Lifecycle |
+| :--- | :--- | :--- | :--- |
+| **Faculty Super Admin** | `admin.ltce@gmail.com` | Institutional Control & College Analytics | Initialized with default salt hash; update upon initial deployment |
+| **Student Representative** | `student.ltce@gmail.com` | Event Discovery, Verified 1-Click Passes | Default test student pass holder |
+| **AIMSA President** | `aimsa.president@gmail.com` | Scoped to CSE (AI & ML) Department Events | Requires mandatory profile claim & private password setup on first login |
+| **GDG Lead** | `gdg.president@gmail.com` | Scoped to GDG on Campus LTCE Events | Requires mandatory profile claim & private password setup on first login |
+| **CESA President** | `cesa.president@gmail.com` | Scoped to Computer Engineering Association Events | Requires mandatory profile claim & private password setup on first login |
+
+> **Security Note:** In strict production (`CAMPUSCONNECT_ENV=production`), password recovery simulation is automatically disabled, OTPs are redacted from server logs, and mandatory identity claiming is enforced for all club leadership accounts.
 
 ---
 

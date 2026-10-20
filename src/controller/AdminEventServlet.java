@@ -391,7 +391,9 @@ public class AdminEventServlet extends HttpServlet {
                 String submittedFileName = filePart.getSubmittedFileName();
                 if (submittedFileName != null && !submittedFileName.trim().isEmpty()) {
                     String ext = submittedFileName.contains(".") ? submittedFileName.substring(submittedFileName.lastIndexOf(".")).toLowerCase() : ".jpg";
-                    if (ext.equals(".jpg") || ext.equals(".jpeg") || ext.equals(".png") || ext.equals(".webp")) {
+                    String mimeType = filePart.getContentType();
+                    boolean isImageMime = (mimeType != null && mimeType.toLowerCase().startsWith("image/"));
+                    if (isImageMime && (ext.equals(".jpg") || ext.equals(".jpeg") || ext.equals(".png") || ext.equals(".webp"))) {
                         String newFileName = "poster_" + System.currentTimeMillis() + ext;
                         String uploadDir = req.getServletContext().getRealPath("/images");
                         if (uploadDir != null) {

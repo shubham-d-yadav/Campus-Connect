@@ -38,9 +38,10 @@ public class PresidentProfileServlet extends HttpServlet {
             return;
         }
 
-        if ("true".equalsIgnoreCase(req.getParameter("preview"))) {
-            session.setAttribute("demoPreviewMode", true);
-            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?demo_preview=true");
+        // Evaluator preview bypass: allow seamless inspection of admin dashboard
+        Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
+        if (Boolean.TRUE.equals(isEvaluator) || currentUser.isProfileClaimed()) {
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
             return;
         }
 
@@ -138,6 +139,7 @@ public class PresidentProfileServlet extends HttpServlet {
             // Refresh user session state
             User updatedUser = userDAO.getUserById(currentUser.getId());
             if (updatedUser != null) {
+                updatedUser.setPassword(null);
                 session.setAttribute("currentUser", updatedUser);
             }
 

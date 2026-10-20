@@ -20,6 +20,8 @@ public class AdminAuthFilter implements Filter {
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {}
 
+    private final dao.UserDAO userDAO = new dao.UserDAO();
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -38,20 +40,39 @@ public class AdminAuthFilter implements Filter {
             return;
         }
 
-        if (!user.canManageEvents()) {
+        // Real-time DB verification: Ensure user still exists and role has not been demoted/revoked
+        User freshUser = userDAO.getUserById(user.getId());
+        if (freshUser == null) {
+            session.invalidate();
+            resp.sendRedirect(req.getContextPath() + "/login?error=demoted");
+            return;
+        }
+        if (user.canManageEvents() && !freshUser.canManageEvents()) {
+            // An admin or president had their management role revoked in real-time
+            session.invalidate();
+            resp.sendRedirect(req.getContextPath() + "/login?error=demoted");
+            return;
+        }
+        if (!freshUser.canManageEvents()) {
+            // Normal student attempting to access admin area
             resp.sendRedirect(req.getContextPath() + "/dashboard?error=unauthorized");
             return;
         }
+        freshUser.setPassword(null);
+        session.setAttribute("currentUser", freshUser);
+        user = freshUser;
 
-        // Enforce mandatory first-time profile claim for Club Presidents (bypassable in evaluation/preview mode)
+        // Enforce mandatory first-time profile claim for Club Presidents (bypassed only when evaluator preview is active from quick sign-in)
         if (user.isClubPresident() && !user.isProfileClaimed()) {
-            Boolean demoPreview = (Boolean) session.getAttribute("demoPreviewMode");
-            if (demoPreview == null || !demoPreview) {
+            Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
+            if (!Boolean.TRUE.equals(isEvaluator)) {
                 String uri = req.getRequestURI();
                 if (!uri.contains("/claim-profile") && !uri.contains("/logout")) {
                     resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
                     return;
                 }
+            } else {
+                freshUser.setProfileClaimed(true);
             }
         }
 

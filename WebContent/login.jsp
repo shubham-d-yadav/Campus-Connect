@@ -30,25 +30,28 @@
                 <div class="brand-feature-item">
                     <div class="brand-feature-icon" style="background: rgba(255,255,255,0.12); color:#93c5fd; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; flex-shrink:0;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>13 Official Student Chapters</strong>
-                        <span>Governed by authentic department councils: CESA, AIMSA, DSSA, CSI, GDG, GFG, AWS SBG, E-Cell &amp; more.</span>
+                        <strong>Priority Access to Hackathons &amp; Swags</strong>
+                        <span>First dibs on flagship hackathons, Devcon passes worth $99, cash prize pools, and exclusive tech swag before limited seats vanish.</span>
                     </div>
                 </div>
 
                 <div class="brand-feature-item">
                     <div class="brand-feature-icon" style="background: rgba(255,255,255,0.12); color:#fbbf24; display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; flex-shrink:0;">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Verified Activity Duty Leaves</strong>
-                        <span>Official attendance recorded for institute duty leave approvals and semester academic moderation.</span>
+                        <strong>Clear Duty Leave &amp; Attendance Status</strong>
+                        <span>Know upfront if an event is eligible for duty leave. Official attendance records &amp; letters are verified and submitted by the organizing club's documentation team.</span>
                     </div>
                 </div>
 
@@ -60,8 +63,8 @@
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Official WhatsApp Circulars</strong>
-                        <span>Real-time notices, hackathons, and certified workshops directly from student chapter leaders.</span>
+                        <strong>Build Winning Squads &amp; Skip Group Spam</strong>
+                        <span>Team up with top departmental coders and seniors across GDG, AIMSA, CESA &amp; CSI. Instant official circulars and passes without chat clutter.</span>
                     </div>
                 </div>
             </div>
@@ -141,7 +144,7 @@
                             <span id="activeChipSub" style="font-size:0.75rem; opacity:0.9;">Credentials ready</span>
                         </div>
                     </div>
-                    <button type="button" onclick="document.getElementById('loginForm').submit()" class="btn btn-primary btn-sm" style="font-size:0.75rem; padding:4px 12px; font-weight:700; border-radius:6px; cursor:pointer;">
+                    <button type="button" onclick="submitQuickDemoLogin()" class="btn btn-primary btn-sm" style="font-size:0.75rem; padding:4px 12px; font-weight:700; border-radius:6px; cursor:pointer;" title="Direct Sign In to President Portal without Activation Form">
                         Sign In Now &rarr;
                     </button>
                 </div>
@@ -151,6 +154,7 @@
             <!-- Manual Sign-In Form -->
             <form id="loginForm" action="<%= request.getContextPath() %>/login" method="POST">
                 <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                <input type="hidden" id="evaluatorPreviewInput" name="evaluatorPreview" value="false">
                 <% if (redirect != null) { %>
                     <input type="hidden" name="redirect" value="<%= util.SecurityUtil.escapeHtml(redirect) %>">
                 <% } %>
@@ -503,6 +507,16 @@
 
 <script>
 // Role Selection Controller
+function submitQuickDemoLogin() {
+    var input = document.getElementById('evaluatorPreviewInput');
+    if (input) input.value = 'true';
+    var redirectInput = document.querySelector('#loginForm input[name="redirect"]');
+    if (redirectInput) {
+        redirectInput.value = '';
+    }
+    document.getElementById('loginForm').submit();
+}
+
 function selectRoleTab(role) {
     resetPresidentTabVisuals();
     var tabs = document.querySelectorAll('.auth-role-tab-btn');

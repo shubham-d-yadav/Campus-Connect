@@ -81,7 +81,7 @@
 
                 <div class="form-group">
                     <label class="form-label" for="otpInput">6-Digit Security Code</label>
-                    <input type="text" id="otpInput" name="otp" class="form-control" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required style="letter-spacing: 4px; font-weight: 700; font-family: monospace; font-size: 1.15rem; text-align: center;" value="<%= simulatedOtp != null ? simulatedOtp : "" %>">
+                    <input type="text" id="otpInput" name="otp" class="form-control" placeholder="123456" maxlength="6" pattern="[0-9]{6}" required style="letter-spacing: 4px; font-weight: 700; font-family: monospace; font-size: 1.15rem; text-align: center;" value="">
                 </div>
 
                 <div class="form-group">

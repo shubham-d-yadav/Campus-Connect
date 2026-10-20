@@ -32,6 +32,11 @@ public class SecurityHeadersFilter implements Filter {
                 }
             }
 
+            // HSTS: Enforce HTTPS when deployed over TLS or behind TLS-terminating reverse proxy
+            if (req.isSecure() || "https".equalsIgnoreCase(req.getHeader("X-Forwarded-Proto"))) {
+                res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+            }
+
             // Prevent MIME-type sniffing
             res.setHeader("X-Content-Type-Options", "nosniff");
 

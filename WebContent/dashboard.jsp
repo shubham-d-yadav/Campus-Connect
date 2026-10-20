@@ -142,10 +142,12 @@
                     <select id="clientDeptSelect" name="department" class="form-select" onchange="document.getElementById('searchFilterForm').submit()">
                         <option value="All" <%= (curDept == null || "All".equalsIgnoreCase(curDept)) ? "selected" : "" %>>All Departments</option>
                         <option value="Computer Engineering" <%= "Computer Engineering".equalsIgnoreCase(curDept) ? "selected" : "" %>>Computer Engineering</option>
-                        <option value="CSE (AI & ML)" <%= "CSE (AI & ML)".equalsIgnoreCase(curDept) ? "selected" : "" %>>CSE (AI & ML)</option>
-                        <option value="Information Technology" <%= "Information Technology".equalsIgnoreCase(curDept) ? "selected" : "" %>>Information Technology</option>
+                        <option value="CSE (AI & ML)" <%= "CSE (AI & ML)".equalsIgnoreCase(curDept) ? "selected" : "" %>>CSE (Artificial Intelligence &amp; Machine Learning)</option>
+                        <option value="CSE (Data Science)" <%= "CSE (Data Science)".equalsIgnoreCase(curDept) ? "selected" : "" %>>CSE (Data Science)</option>
+                        <option value="CSE (IoT & Cyber Security)" <%= "CSE (IoT & Cyber Security)".equalsIgnoreCase(curDept) ? "selected" : "" %>>CSE (IoT &amp; Cyber Security)</option>
+                        <option value="Electronics & Telecom" <%= "Electronics & Telecom".equalsIgnoreCase(curDept) ? "selected" : "" %>>Electronics &amp; Telecommunication (EXTC)</option>
                         <option value="Mechanical Engineering" <%= "Mechanical Engineering".equalsIgnoreCase(curDept) ? "selected" : "" %>>Mechanical Engineering</option>
-                        <option value="Electronics & Telecom" <%= "Electronics & Telecom".equalsIgnoreCase(curDept) ? "selected" : "" %>>Electronics & Telecom</option>
+                        <option value="Electrical Engineering" <%= "Electrical Engineering".equalsIgnoreCase(curDept) ? "selected" : "" %>>Electrical Engineering</option>
                     </select>
                 </div>
 

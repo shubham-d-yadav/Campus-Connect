@@ -43,10 +43,12 @@ public class ForgotPasswordServlet extends HttpServlet {
         }
         if (email != null) {
             req.setAttribute("enteredEmail", email.trim().toLowerCase());
-            // Check if simulated OTP is available for offline / viva presentation fallback
-            String simulatedOtp = EmailService.getLatestSimulatedOtp(email.trim());
-            if (simulatedOtp != null) {
-                req.setAttribute("simulatedOtp", simulatedOtp);
+            // Simulated OTP is strictly restricted to non-production offline demo mode when SMTP is not configured
+            if (!util.DBConnection.isStrictProduction() && !util.EmailService.isSmtpConfigured()) {
+                String simulatedOtp = EmailService.getLatestSimulatedOtp(email.trim());
+                if (simulatedOtp != null) {
+                    req.setAttribute("simulatedOtp", simulatedOtp);
+                }
             }
         }
 

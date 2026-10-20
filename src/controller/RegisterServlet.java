@@ -131,6 +131,7 @@ public class RegisterServlet extends HttpServlet {
                 oldSession.invalidate();
             }
             HttpSession session = req.getSession(true);
+            newUser.setPassword(null); // Never retain password hash in in-memory session
             session.setAttribute("currentUser", newUser);
             util.SecurityUtil.getOrCreateCsrfToken(session);
             resp.sendRedirect(req.getContextPath() + "/dashboard?registered=true");

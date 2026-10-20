@@ -45,7 +45,11 @@ public class EmailService {
         System.out.println("[CampusConnect Email Dispatcher]");
         System.out.println("TO: " + toEmail);
         System.out.println("SUBJECT: " + subject);
-        System.out.println("SECURITY OTP: " + otpCode);
+        if (!DBConnection.isStrictProduction()) {
+            System.out.println("SECURITY OTP: " + otpCode);
+        } else {
+            System.out.println("SECURITY OTP: [REDACTED IN PRODUCTION]");
+        }
         System.out.println("STATUS: Dispatched (Simulation + SMTP Active: " + isSmtpConfigured() + ")");
         System.out.println("==========================================================");
 
@@ -89,7 +93,7 @@ public class EmailService {
      * Essential for offline evaluation and viva presentations.
      */
     public static String getLatestSimulatedOtp(String email) {
-        if (email == null) return null;
+        if (email == null || DBConnection.isStrictProduction() || isSmtpConfigured()) return null;
         String[] data = simulatedOtps.get(email.trim().toLowerCase());
         if (data != null) {
             long generatedAt = Long.parseLong(data[1]);
