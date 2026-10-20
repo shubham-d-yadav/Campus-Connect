@@ -531,13 +531,19 @@
                                             <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="display:inline-flex; align-items:center; gap:3px; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:6px; text-decoration:none;" title="View registered students">
                                                 <span>&#128101;</span> <strong><%= e.getRegisteredCount() %></strong> Reg
                                             </a>
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="display:inline-flex; align-items:center; gap:3px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:6px; text-decoration:none;" title="View attended students">
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>&status=ATTENDED" style="display:inline-flex; align-items:center; gap:3px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:6px; text-decoration:none;" title="View attended students">
                                                 <span>&#10003;</span> <strong><%= e.getAttendedCount() %></strong> Attended
                                             </a>
                                         </div>
-                                        <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="font-size:0.7rem; color:#2563eb; font-weight:700; text-decoration:underline;">
-                                            Take Attendance &rarr;
-                                        </a>
+                                        <% if (adminUser.isAdmin()) { %>
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="font-size:0.72rem; color:#1e40af; font-weight:700; text-decoration:none;">
+                                                View Roster &amp; Attendance &rarr;
+                                            </a>
+                                        <% } else { %>
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="font-size:0.72rem; color:#2563eb; font-weight:700; text-decoration:underline;">
+                                                Take Attendance &rarr;
+                                            </a>
+                                        <% } %>
                                     </div>
                                 </td>
                                 <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></td>
@@ -1025,17 +1031,58 @@
                         <span>Export All (CSV)</span>
                     </a>
                     <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-primary btn-sm" style="font-size:0.8rem; font-weight:600; background:<%= themeColor %>; border-color:<%= themeColor %>;">
-                        Full Checklist &amp; Roster &rarr;
+                        <%= adminUser.isAdmin() ? "Full Roster &amp; Attendance &rarr;" : "Full Checklist &amp; Roster &rarr;" %>
                     </a>
                 </div>
             </div>
 
-            <!-- Event-wise Attendance & Roster Cards Grid (Mam's Requirement: Quick Event Stats) -->
+            <!-- Quick Audit Event Selector Bar for Admin (Requested: Select event -> click Registered or Attended) -->
+            <% if (adminUser.isAdmin() && events != null && !events.isEmpty()) { %>
+                <div style="padding: 0.85rem 1.5rem; background: #f0f9ff; border-bottom: 1px solid #bae6fd; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="font-size: 0.75rem; font-weight: 800; color: #0369a1; text-transform: uppercase; letter-spacing: 0.04em;">Quick Event Audit:</span>
+                        <select id="quickEventSelect" style="padding: 6px 12px; font-size: 0.85rem; font-weight: 600; border: 1px solid #93c5fd; border-radius: 6px; background: #fff; min-width: 280px; max-width: 440px;" onchange="updateQuickEventButtons(this.value)">
+                            <% for (Event ev : events) { %>
+                                <option value="<%= ev.getId() %>" <%= ev.getId() == 2 ? "selected" : "" %>>
+                                    <%= util.SecurityUtil.escapeHtml(ev.getTitle()) %> (<%= ev.getRegisteredCount() %> Reg / <%= ev.getAttendedCount() %> Attended)
+                                </option>
+                            <% } %>
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <a id="btnQuickRegistered" href="<%= request.getContextPath() %>/admin/registrations?eventId=2" class="btn btn-outline btn-sm" style="font-size: 0.8rem; font-weight: 700; border-color: #93c5fd; color: #1e40af; background: #fff;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+                            <span>View Registered Students</span>
+                        </a>
+                        <a id="btnQuickAttended" href="<%= request.getContextPath() %>/admin/registrations?eventId=2&status=ATTENDED" class="btn btn-sm" style="font-size: 0.8rem; font-weight: 700; background: #16a34a; border-color: #16a34a; color: #fff;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>View Attended (Duty Leave)</span>
+                        </a>
+                    </div>
+                </div>
+                <script>
+                function updateQuickEventButtons(eventId) {
+                    var rBtn = document.getElementById('btnQuickRegistered');
+                    var aBtn = document.getElementById('btnQuickAttended');
+                    if (!eventId) {
+                        if (rBtn) rBtn.href = '<%= request.getContextPath() %>/admin/registrations';
+                        if (aBtn) aBtn.href = '<%= request.getContextPath() %>/admin/registrations?status=ATTENDED';
+                    } else {
+                        if (rBtn) rBtn.href = '<%= request.getContextPath() %>/admin/registrations?eventId=' + eventId;
+                        if (aBtn) aBtn.href = '<%= request.getContextPath() %>/admin/registrations?eventId=' + eventId + '&status=ATTENDED';
+                    }
+                }
+                </script>
+            <% } %>
+
+            <!-- Event-wise Attendance & Roster Cards Grid (Quick Event Stats) -->
             <% if (events != null && !events.isEmpty()) { %>
                 <div style="padding: 1rem 1.5rem 0.75rem; background: #f8fafc; border-bottom: 1px solid var(--border-color);">
                     <div style="font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; display:flex; align-items:center; justify-content:space-between;">
                         <span>Event-Wise Attendance Overview (<%= events.size() %> Events)</span>
-                        <span style="font-size: 0.72rem; color: #64748b; font-weight:600;">Click any event to take attendance or download attended students</span>
+                        <span style="font-size: 0.72rem; color: #64748b; font-weight:600;">
+                            <%= adminUser.isAdmin() ? "Select event to inspect registered students or download duty leave records" : "Click any event to take attendance or download attended students" %>
+                        </span>
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 0.25rem;">
                         <% for (Event evCard : events) { %>
@@ -1057,9 +1104,20 @@
                                             <%= evCard.getAttendedCount() %> Attended
                                         </span>
                                     </div>
-                                    <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-color: #93c5fd; color: #1d4ed8; background: #fff;">
-                                        Take Attendance &rarr;
-                                    </a>
+                                    <% if (adminUser.isAdmin()) { %>
+                                        <div style="display: flex; gap: 4px;">
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-color: #cbd5e1; color: #334155; background: #fff;" title="View registered students">
+                                                Registered
+                                            </a>
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>&status=ATTENDED" class="btn btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border: 1px solid #86efac; color: #15803d; background: #f0fdf4;" title="View attended students for duty leave">
+                                                &#10003; Attended
+                                            </a>
+                                        </div>
+                                    <% } else { %>
+                                        <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-color: #93c5fd; color: #1d4ed8; background: #fff;">
+                                            Take Attendance &rarr;
+                                        </a>
+                                    <% } %>
                                 </div>
                             </div>
                         <% } %>

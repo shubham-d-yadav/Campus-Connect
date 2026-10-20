@@ -51,10 +51,10 @@
                 </span>
             </div>
             <h1 class="page-title" style="margin: 0; font-size: 1.65rem; font-weight: 800; color: var(--ltce-blue-dark);">
-                <%= event != null ? "Attendance & Roster: " + util.SecurityUtil.escapeHtml(event.getTitle()) : (adminUser.isAdmin() ? "All Event Registrations" : (adminUser.getClubName() + " Registrations")) %>
+                <%= event != null ? (adminUser.isAdmin() ? "Registrations & Attendance: " : "Attendance Checklist: ") + util.SecurityUtil.escapeHtml(event.getTitle()) : (adminUser.isAdmin() ? "Central Registrations & Attendance Audit" : (adminUser.getClubName() + " Attendance Checklist")) %>
             </h1>
             <p class="page-subtitle" style="margin: 3px 0 0; font-size: 0.85rem; color: var(--text-muted);">
-                <%= event != null ? (event.getOrganizerName() + " &bull; " + event.getFormattedDate() + " &bull; " + event.getVenue()) : "Central registration logs and duty leave attendance management." %>
+                <%= event != null ? (event.getOrganizerName() + " &bull; " + event.getFormattedDate() + " &bull; " + event.getVenue()) : (adminUser.isAdmin() ? "Inspect student rosters, verify PRNs, and audit duty leave records." : "Central registration logs and duty leave attendance management.") %>
             </p>
         </div>
 
@@ -196,24 +196,38 @@
                         </select>
                     </div>
 
-                    <!-- Take Attendance Bulk Action Buttons -->
-                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-outline btn-xs" onclick="toggleAllVisibleCheckboxes(true)" style="font-size:0.75rem; padding:5px 10px; font-weight:700; border-color:#cbd5e1;">
-                            &#10003; Select All
-                        </button>
-                        <button type="button" class="btn btn-outline btn-xs" onclick="toggleAllVisibleCheckboxes(false)" style="font-size:0.75rem; padding:5px 10px; font-weight:700; border-color:#cbd5e1;">
-                            Clear All
-                        </button>
-                        <span id="checkedCountPill" style="font-size:0.75rem; font-weight:800; background:#dcfce7; color:#15803d; padding:4px 10px; border-radius:20px; border:1px solid #bbf7d0;">
-                            <strong><%= attendedCount %></strong> Marked Present
-                        </span>
-                        <% if (event != null) { %>
-                            <button type="submit" id="btnSubmitBulkAttendance" class="btn btn-primary btn-sm" style="background:#059669; border-color:#059669; color:#fff; font-weight:700; padding:6px 14px; display:inline-flex; align-items:center; gap:6px;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                                <span>Save Attendance</span>
+                    <% if (adminUser.isAdmin()) { %>
+                        <!-- Admin Action Switcher: Registered Students vs Attended Students -->
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="btnAdminAll" onclick="setAdminView('ALL')" class="btn btn-sm btn-primary" style="font-weight:700; padding:6px 14px; display:inline-flex; align-items:center; gap:6px; background:#1e3a8a; border-color:#1e3a8a;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+                                <span>Registered Students (<%= totalCount %>)</span>
                             </button>
-                        <% } %>
-                    </div>
+                            <button type="button" id="btnAdminAttended" onclick="setAdminView('ATTENDED')" class="btn btn-sm btn-outline" style="font-weight:700; padding:6px 14px; display:inline-flex; align-items:center; gap:6px; border-color:#86efac; color:#15803d; background:#f0fdf4;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Attended Students (<%= attendedCount %>)</span>
+                            </button>
+                        </div>
+                    <% } else { %>
+                        <!-- President Take Attendance Bulk Action Buttons -->
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-xs" onclick="toggleAllVisibleCheckboxes(true)" style="font-size:0.75rem; padding:5px 10px; font-weight:700; border-color:#cbd5e1;">
+                                &#10003; Select All
+                            </button>
+                            <button type="button" class="btn btn-outline btn-xs" onclick="toggleAllVisibleCheckboxes(false)" style="font-size:0.75rem; padding:5px 10px; font-weight:700; border-color:#cbd5e1;">
+                                Clear All
+                            </button>
+                            <span id="checkedCountPill" style="font-size:0.75rem; font-weight:800; background:#dcfce7; color:#15803d; padding:4px 10px; border-radius:20px; border:1px solid #bbf7d0;">
+                                <strong><%= attendedCount %></strong> Marked Present
+                            </span>
+                            <% if (event != null) { %>
+                                <button type="submit" id="btnSubmitBulkAttendance" class="btn btn-primary btn-sm" style="background:#059669; border-color:#059669; color:#fff; font-weight:700; padding:6px 14px; display:inline-flex; align-items:center; gap:6px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                    <span>Save Attendance</span>
+                                </button>
+                            <% } %>
+                        </div>
+                    <% } %>
                 </div>
 
                 <!-- Filter Row 2: Year Segregation Tabs -->
@@ -233,9 +247,11 @@
                 <table class="admin-table" id="attendeesTable">
                     <thead>
                         <tr>
-                            <th style="width: 44px; text-align:center;">
-                                <input type="checkbox" id="masterCheckbox" onclick="masterCheckboxToggle(this.checked)" title="Select/Deselect All Visible">
-                            </th>
+                            <% if (!adminUser.isAdmin()) { %>
+                                <th style="width: 44px; text-align:center;">
+                                    <input type="checkbox" id="masterCheckbox" onclick="masterCheckboxToggle(this.checked)" title="Select/Deselect All Visible">
+                                </th>
+                            <% } %>
                             <th style="width: 50px;">#</th>
                             <th style="min-width: 170px;">Student Name &amp; PRN</th>
                             <th style="min-width: 180px;">College Email</th>
@@ -245,7 +261,9 @@
                             <th style="min-width: 160px;">Event Title</th>
                             <th style="min-width: 130px;">Registered At</th>
                             <th style="min-width: 150px;">Attendance Status</th>
-                            <th style="text-align:right; min-width: 110px;">Quick Toggle</th>
+                            <% if (!adminUser.isAdmin()) { %>
+                                <th style="text-align:right; min-width: 110px;">Quick Toggle</th>
+                            <% } %>
                         </tr>
                     </thead>
                     <tbody id="attendeesTableBody">
@@ -264,9 +282,11 @@
                                 data-year="<%= util.SecurityUtil.escapeHtml(reg.getUserYear() != null ? reg.getUserYear() : "").toUpperCase() %>"
                                 data-status="<%= reg.getStatus() %>">
                                 
-                                <td style="text-align:center;">
-                                    <input type="checkbox" name="attendedRegIds" value="<%= reg.getId() %>" class="attendee-checkbox" <%= isAttended ? "checked" : "" %> onchange="updateCheckedCounter()">
-                                </td>
+                                <% if (!adminUser.isAdmin()) { %>
+                                    <td style="text-align:center;">
+                                        <input type="checkbox" name="attendedRegIds" value="<%= reg.getId() %>" class="attendee-checkbox" <%= isAttended ? "checked" : "" %> onchange="updateCheckedCounter()">
+                                    </td>
+                                <% } %>
                                 <td><%= idx++ %></td>
                                 <td>
                                     <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
@@ -305,22 +325,24 @@
                                         </span>
                                     <% } %>
                                 </td>
-                                <td style="text-align:right;">
-                                    <% if (isAttended) { %>
-                                        <button type="button" class="btn btn-outline btn-xs" style="font-size:0.75rem; padding:3px 10px; border-color:#cbd5e1; color:#64748b;" onclick="toggleAttendanceSingle(<%= reg.getId() %>, 'CONFIRMED', this)" title="Undo attendance check-in">
-                                            Undo
-                                        </button>
-                                    <% } else { %>
-                                        <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendanceSingle(<%= reg.getId() %>, 'ATTENDED', this)" title="Grant verified duty leave attendance">
-                                            &#10003; Present
-                                        </button>
-                                    <% } %>
-                                </td>
+                                <% if (!adminUser.isAdmin()) { %>
+                                    <td style="text-align:right;">
+                                        <% if (isAttended) { %>
+                                            <button type="button" class="btn btn-outline btn-xs" style="font-size:0.75rem; padding:3px 10px; border-color:#cbd5e1; color:#64748b;" onclick="toggleAttendanceSingle(<%= reg.getId() %>, 'CONFIRMED', this)" title="Undo attendance check-in">
+                                                Undo
+                                            </button>
+                                        <% } else { %>
+                                            <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendanceSingle(<%= reg.getId() %>, 'ATTENDED', this)" title="Grant verified duty leave attendance">
+                                                &#10003; Present
+                                            </button>
+                                        <% } %>
+                                    </td>
+                                <% } %>
                             </tr>
                         <%  } 
                            } else { %>
                             <tr>
-                                <td colspan="11" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
+                                <td colspan="<%= adminUser.isAdmin() ? 9 : 11 %>" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
                                     <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:380px; margin:0 auto;">
                                         <div style="width:48px; height:48px; border-radius:50%; background:#f8fafc; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8; margin-bottom:0.75rem;">
                                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
@@ -458,6 +480,51 @@ function toggleAttendanceSingle(regId, newStatus, btn) {
         window.location.reload();
     });
 }
+
+function setAdminView(mode) {
+    var btnAll = document.getElementById('btnAdminAll');
+    var btnAtt = document.getElementById('btnAdminAttended');
+    var filterStatus = document.getElementById('filterStatus');
+
+    if (mode === 'ATTENDED') {
+        if (btnAll) {
+            btnAll.className = 'btn btn-sm btn-outline';
+            btnAll.style.background = '#fff';
+            btnAll.style.color = '#1e3a8a';
+            btnAll.style.borderColor = '#cbd5e1';
+        }
+        if (btnAtt) {
+            btnAtt.className = 'btn btn-sm btn-primary';
+            btnAtt.style.background = '#16a34a';
+            btnAtt.style.color = '#fff';
+            btnAtt.style.borderColor = '#16a34a';
+        }
+        if (filterStatus) filterStatus.value = 'ATTENDED';
+    } else {
+        if (btnAll) {
+            btnAll.className = 'btn btn-sm btn-primary';
+            btnAll.style.background = '#1e3a8a';
+            btnAll.style.color = '#fff';
+            btnAll.style.borderColor = '#1e3a8a';
+        }
+        if (btnAtt) {
+            btnAtt.className = 'btn btn-sm btn-outline';
+            btnAtt.style.background = '#f0fdf4';
+            btnAtt.style.color = '#15803d';
+            btnAtt.style.borderColor = '#86efac';
+        }
+        if (filterStatus) filterStatus.value = '';
+    }
+    applyRosterFilters();
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    var urlParams = new URLSearchParams(window.location.search);
+    var initStatus = urlParams.get('status') || '<%= request.getAttribute("initialStatus") != null ? request.getAttribute("initialStatus") : "" %>';
+    if (initStatus === 'ATTENDED') {
+        setAdminView('ATTENDED');
+    }
+});
 </script>
 
 <jsp:include page="../includes/footer.jsp" />

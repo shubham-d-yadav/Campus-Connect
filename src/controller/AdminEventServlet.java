@@ -157,6 +157,10 @@ public class AdminEventServlet extends HttpServlet {
                 }
                 req.setAttribute("attendees", attendees);
             }
+            String statusParam = req.getParameter("status");
+            if (statusParam != null && !statusParam.trim().isEmpty()) {
+                req.setAttribute("initialStatus", statusParam.trim());
+            }
             req.getRequestDispatcher("/admin/registrations.jsp").forward(req, resp);
 
         } else if ("/admin/export-registrations".equals(path)) {

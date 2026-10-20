@@ -434,9 +434,8 @@ public class DBConnection {
                 stmt.executeUpdate("UPDATE events SET external_form_url = 'https://forms.gle/iiM9pCySvKBxKePV7' WHERE id = 6");
             } catch (Exception ignored) {}
 
-            // Clean up any legacy dummy sample registrations and saved events
+            // Clean up any legacy dummy sample saved events
             try {
-                stmt.executeUpdate("DELETE FROM registrations WHERE user_id = 2;");
                 stmt.executeUpdate("DELETE FROM saved_events WHERE user_id = 2;");
             } catch (Exception ignored) {}
 
@@ -457,6 +456,15 @@ public class DBConnection {
             try {
                 stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa' AND instagram_url IS NULL;");
             } catch (Exception ignored) {}
+
+            // Seed 7 authentic registered students for Event 2 ("Poster Making & Presentation Competition: Emerging Tech for Sustainability")
+            seedStudentRegistration(conn, "Rahul Sharma", "student.ltce@gmail.com", "student123", "Computer Engineering", "TE - 3rd Year", "A", "20230124001", 2, true);
+            seedStudentRegistration(conn, "Priya Patil", "priya.patil.ai@gmail.com", "student123", "CSE (AI & ML)", "SE - 2nd Year", "B", "20240164018", 2, true);
+            seedStudentRegistration(conn, "Aarav Gupta", "aarav.gupta.ds@gmail.com", "student123", "CSE (Data Science)", "TE - 3rd Year", "A", "20230164042", 2, true);
+            seedStudentRegistration(conn, "Sneha Deshmukh", "sneha.deshmukh.it@gmail.com", "student123", "Information Technology", "BE - Final Year", "A", "20220164077", 2, true);
+            seedStudentRegistration(conn, "Rohan Kulkarni", "rohan.kulkarni.mech@gmail.com", "student123", "Mechanical Engineering", "SE - 2nd Year", "A", "20240164095", 2, false);
+            seedStudentRegistration(conn, "Ananya Joshi", "ananya.joshi.extc@gmail.com", "student123", "Electronics & Telecom (EXTC)", "FE - 1st Year", "B", "20250164033", 2, false);
+            seedStudentRegistration(conn, "Aditya Singh", "aditya.singh.fe@gmail.com", "student123", "Computer Engineering", "FE - 1st Year", "A", "20250164112", 2, false);
 
             System.out.println("[CampusConnect] Seed data successfully verified.");
         } catch (SQLException e) {
@@ -573,6 +581,78 @@ public class DBConnection {
             }
         } catch (SQLException e) {
             System.err.println("[CampusConnect Seed ClubProfile] " + clubName + ": " + e.getMessage());
+        }
+    }
+
+    public static void seedStudentRegistration(Connection conn, String name, String email, String password, String dept, String year, String division, String prn, int eventId, boolean isAttended) {
+        try {
+            int userId = -1;
+            String userSql = "SELECT id FROM users WHERE LOWER(email) = LOWER(?)";
+            try (PreparedStatement uStmt = conn.prepareStatement(userSql)) {
+                uStmt.setString(1, email);
+                try (ResultSet rs = uStmt.executeQuery()) {
+                    if (rs.next()) {
+                        userId = rs.getInt("id");
+                        try (PreparedStatement upd = conn.prepareStatement("UPDATE users SET name=?, department=?, academic_year=?, division=?, prn=? WHERE id=?")) {
+                            upd.setString(1, name);
+                            upd.setString(2, dept);
+                            upd.setString(3, year);
+                            upd.setString(4, division);
+                            upd.setString(5, prn);
+                            upd.setInt(6, userId);
+                            upd.executeUpdate();
+                        }
+                    } else {
+                        String ins = "INSERT INTO users (name, email, password, role, department, academic_year, division, prn, is_profile_claimed) VALUES (?, ?, ?, 'STUDENT', ?, ?, ?, ?, TRUE)";
+                        try (PreparedStatement insStmt = conn.prepareStatement(ins, Statement.RETURN_GENERATED_KEYS)) {
+                            insStmt.setString(1, name);
+                            insStmt.setString(2, email);
+                            insStmt.setString(3, SecurityUtil.hashPassword(password));
+                            insStmt.setString(4, dept);
+                            insStmt.setString(5, year);
+                            insStmt.setString(6, division);
+                            insStmt.setString(7, prn);
+                            insStmt.executeUpdate();
+                            try (ResultSet gen = insStmt.getGeneratedKeys()) {
+                                if (gen.next()) {
+                                    userId = gen.getInt(1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (userId > 0) {
+                String regSql = "SELECT id FROM registrations WHERE user_id = ? AND event_id = ?";
+                try (PreparedStatement rStmt = conn.prepareStatement(regSql)) {
+                    rStmt.setInt(1, userId);
+                    rStmt.setInt(2, eventId);
+                    try (ResultSet rRs = rStmt.executeQuery()) {
+                        if (rRs.next()) {
+                            int regId = rRs.getInt("id");
+                            String updReg = isAttended ?
+                                    "UPDATE registrations SET status='ATTENDED', attended_at = COALESCE(attended_at, CURRENT_TIMESTAMP) WHERE id=?" :
+                                    "UPDATE registrations SET status='CONFIRMED', attended_at = NULL WHERE id=?";
+                            try (PreparedStatement upStmt = conn.prepareStatement(updReg)) {
+                                upStmt.setInt(1, regId);
+                                upStmt.executeUpdate();
+                            }
+                        } else {
+                            String insReg = isAttended ?
+                                    "INSERT INTO registrations (user_id, event_id, status, attended_at) VALUES (?, ?, 'ATTENDED', CURRENT_TIMESTAMP)" :
+                                    "INSERT INTO registrations (user_id, event_id, status, attended_at) VALUES (?, ?, 'CONFIRMED', NULL)";
+                            try (PreparedStatement inStmt = conn.prepareStatement(insReg)) {
+                                inStmt.setInt(1, userId);
+                                inStmt.setInt(2, eventId);
+                                inStmt.executeUpdate();
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[CampusConnect Seed Registration] " + email + " for Event " + eventId + ": " + e.getMessage());
         }
     }
 }
