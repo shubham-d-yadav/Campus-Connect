@@ -10,6 +10,7 @@ $csrfToken = ([regex]::Match($loginInit, 'name="csrfToken"\s+value="([^"]+)"')).
     --data-urlencode "email=admin.ltce@gmail.com" `
     --data-urlencode "password=admin123" `
     --data-urlencode "csrfToken=$csrfToken" `
+    --data-urlencode "evaluatorPreview=true" `
     "$baseUrl/login" | Out-Null
 
 # 3. Fetch Event 2 registrations page (Overall Event)

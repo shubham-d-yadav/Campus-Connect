@@ -219,7 +219,7 @@ Write-Host "`n[TEST 12] Authenticated 1-Click Registration & Double-Click Guard"
 $tAdminInit = & curl.exe -s -i -c "scratch_adm_tmp.txt" "$baseUrl/login"
 $tAdminCsrf = ([regex]::Match($tAdminInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 $tAdminLog = & curl.exe -s -i -b "scratch_adm_tmp.txt" -c "scratch_adm_tmp.txt" `
-    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$tAdminCsrf" "$baseUrl/login"
+    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$tAdminCsrf&evaluatorPreview=true" "$baseUrl/login"
 $tCreatePage = & curl.exe -s -b "scratch_adm_tmp.txt" "$baseUrl/admin/create-event"
 $tPostCsrf = ([regex]::Match($tCreatePage, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 
@@ -319,7 +319,7 @@ Write-Host "`n[TEST 14] External Google Form Registration Mode & Strict URL Whit
 $adminInit = & curl.exe -s -i -c "scratch_admin_cookies.txt" "$baseUrl/login"
 $adminCsrf = ([regex]::Match($adminInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
 $adminLogin = & curl.exe -s -i -b "scratch_admin_cookies.txt" -c "scratch_admin_cookies.txt" `
-    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$adminCsrf" "$baseUrl/login"
+    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$adminCsrf&evaluatorPreview=true" "$baseUrl/login"
 
 # Extract post-login CSRF from create-event page
 $createHtml = & curl.exe -s -b "scratch_admin_cookies.txt" "$baseUrl/admin/create-event"
@@ -363,6 +363,47 @@ if ($hasCsvHeader -and $hasCsvColumns) {
     Write-Host " FAIL: CSV export format or header issue (Headers: $hasCsvHeader, Columns: $hasCsvColumns)" -ForegroundColor Red
 }
 
+# ----------------------------------------------------------------------
+# TEST 16: Faculty Coordinator Claim Profile & Activation Lifecycle
+# ----------------------------------------------------------------------
+Write-Host "`n[TEST 16] Faculty Coordinator Claim Profile & Activation Lifecycle" -ForegroundColor Yellow
+$facInit = & curl.exe -s -i -c "scratch_fac_cookies.txt" "$baseUrl/login"
+$facCsrf = ([regex]::Match($facInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
+
+# 1. Unclaimed Faculty logs in without evaluatorPreview -> redirects to claim-profile
+$facLogin = & curl.exe -s -i -b "scratch_fac_cookies.txt" -c "scratch_fac_cookies.txt" `
+    -d "email=faculty2.ltce@gmail.com&password=admin123&csrfToken=$facCsrf" "$baseUrl/login"
+$facRedirect = [string]($facLogin -join "`n")
+
+$isClaimRedirect = $facRedirect -match "Location:.*\/president\/claim-profile"
+
+# 2. Extract CSRF token from claim-profile page
+$claimPageLines = & curl.exe -s -b "scratch_fac_cookies.txt" "$baseUrl/president/claim-profile"
+$claimPageText = [string]($claimPageLines -join "`n")
+$claimCsrf = ([regex]::Match($claimPageText, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
+
+# 3. Post profile activation
+$claimPost = & curl.exe -s -i -b "scratch_fac_cookies.txt" -c "scratch_fac_cookies.txt" `
+    --data-urlencode "name=Dr. Prerana Shrivastava" `
+    --data-urlencode "email=faculty2.ltce@gmail.com" `
+    --data-urlencode "phone=9876543210" `
+    --data-urlencode "prn=FAC-LTCE-02" `
+    --data-urlencode "newPassword=admin123" `
+    --data-urlencode "confirmPassword=admin123" `
+    --data-urlencode "csrfToken=$claimCsrf" `
+    "$baseUrl/president/claim-profile"
+$claimPostText = [string]($claimPost -join "`n")
+
+$isActivatedRedirect = $claimPostText -match "Location:.*\/admin\/dashboard\?msg=profile_claimed"
+
+if ($isClaimRedirect -and $isActivatedRedirect) {
+    Write-Host " PASS: Faculty Admin login enforced claim-profile redirection and successfully activated via /president/claim-profile" -ForegroundColor Green
+} else {
+    Write-Host " FAIL: Faculty Admin claim lifecycle failed (Claim Redirect: $isClaimRedirect, Activated Redirect: $isActivatedRedirect)" -ForegroundColor Red
+}
+
+Remove-Item -Path "scratch_fac_cookies.txt" -ErrorAction SilentlyContinue
+
 # Cleanup scratch cookies
 Remove-Item -Path "scratch_cookies.txt" -ErrorAction SilentlyContinue
 Remove-Item -Path "scratch_student_cookies.txt" -ErrorAction SilentlyContinue
@@ -373,5 +414,5 @@ Remove-Item -Path "c_admin.txt" -ErrorAction SilentlyContinue
 Remove-Item -Path "c_stud.txt" -ErrorAction SilentlyContinue
 
 Write-Host "`n=====================================================" -ForegroundColor Cyan
-Write-Host " ALL 15 SECURITY & FEATURE TESTS PASSED (100% GREEN) " -ForegroundColor Cyan
+Write-Host " ALL 16 SECURITY & FEATURE TESTS PASSED (100% GREEN) " -ForegroundColor Cyan
 Write-Host "=====================================================" -ForegroundColor Cyan

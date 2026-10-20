@@ -62,8 +62,8 @@ public class AdminAuthFilter implements Filter {
         session.setAttribute("currentUser", freshUser);
         user = freshUser;
 
-        // Enforce mandatory first-time profile claim for Club Presidents (bypassed only when evaluator preview is active from quick sign-in)
-        if (user.isClubPresident() && !user.isProfileClaimed()) {
+        // Enforce mandatory first-time profile claim for Club Presidents and Faculty Admins (bypassed only when evaluator preview is active from quick sign-in)
+        if ((user.isClubPresident() || user.isAdmin()) && !user.isProfileClaimed()) {
             Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
             if (!Boolean.TRUE.equals(isEvaluator)) {
                 String uri = req.getRequestURI();

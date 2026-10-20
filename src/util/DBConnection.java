@@ -360,10 +360,12 @@ public class DBConnection {
             try { stmt.executeUpdate("UPDATE users SET email = 'ecell.colead@gmail.com', name = 'Raghvendra K Awasthi', slot_type = 'CO_LEAD' WHERE email = 'ecell.president@gmail.com' AND name = 'Awasthi';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET name = 'Raghvendra K Awasthi' WHERE email = 'ecell.colead@gmail.com';"); } catch (Exception ignored) {}
 
+            try { stmt.executeUpdate("UPDATE users SET is_profile_claimed = FALSE WHERE email IN ('admin.ltce@gmail.com', 'faculty2.ltce@gmail.com');"); } catch (Exception ignored) {}
+
             // Seed standard accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters (Portable ANSI SQL, non-overwriting)
-            seedUserIfMissing(conn, "Faculty Coordinator 1 (Super Admin)", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Faculty Administration", "Faculty Admin", null, "SUPER_ADMIN", true);
+            seedUserIfMissing(conn, "Dr. Subhash K. Shinde (Faculty Coordinator 1)", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Faculty Administration", "Faculty Admin", null, "SUPER_ADMIN", false);
             seedUserIfMissing(conn, "Rahul Sharma (Student)", "student.ltce@gmail.com", SecurityUtil.hashPassword("student123"), "STUDENT", "Computer Engineering", "TE - 3rd Year", null, null, true);
-            seedUserIfMissing(conn, "Faculty Coordinator 2 (Super Admin)", "faculty2.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Faculty Administration", "Faculty Admin", null, "FACULTY_SUPER_ADMIN", true);
+            seedUserIfMissing(conn, "Dr. Prerana Shrivastava (Faculty Coordinator 2)", "faculty2.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Training, Placements & IQAC", "Faculty Admin", null, "FACULTY_SUPER_ADMIN", false);
             seedUserIfMissing(conn, "Ansh Varma", "cesa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "LEAD", false);
             seedUserIfMissing(conn, "Shivam Ray", "cesa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "CO_LEAD", false);
             seedUserIfMissing(conn, "Saniya Pawar", "aimsa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "AIMSA", "LEAD", false);

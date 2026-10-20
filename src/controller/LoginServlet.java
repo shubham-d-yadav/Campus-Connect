@@ -44,10 +44,8 @@ public class LoginServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         if (session != null && session.getAttribute("currentUser") != null) {
             User user = (User) session.getAttribute("currentUser");
-            if (user.isAdmin()) {
-                resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
-            } else if (user.isClubPresident()) {
-                Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
+            Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
+            if (user.isAdmin() || user.isClubPresident()) {
                 if (Boolean.TRUE.equals(isEvaluator) || user.isProfileClaimed()) {
                     resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
                 } else {
@@ -144,6 +142,11 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("currentUser", user);
             util.SecurityUtil.getOrCreateCsrfToken(session);
 
+            // Generate browser session key to detect browser close / restore
+            String sessionBrowserKey = java.util.UUID.randomUUID().toString();
+            session.setAttribute("sessionBrowserKey", sessionBrowserKey);
+            session.setAttribute("justLoggedIn", true);
+
             // Check if login was initiated from top evaluator preview chip ("Sign In Now ->")
             String evaluatorPreview = req.getParameter("evaluatorPreview");
             boolean isEvaluator = "true".equalsIgnoreCase(evaluatorPreview);
@@ -165,9 +168,7 @@ public class LoginServlet extends HttpServlet {
                 }
             }
 
-            if (user.isAdmin()) {
-                resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
-            } else if (user.isClubPresident()) {
+            if (user.isAdmin() || user.isClubPresident()) {
                 if (isEvaluator || user.isProfileClaimed()) {
                     resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
                 } else {

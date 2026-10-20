@@ -41,9 +41,69 @@
     <!-- Primary Stylesheet with bumped version to ensure instant browser refresh -->
     <link rel="stylesheet" href="<%= cp %>/css/style.css?v=8.0">
     
+    <% if (authUser != null) { 
+        String sBrowserKey = (String) session.getAttribute("sessionBrowserKey");
+        if (sBrowserKey == null) {
+            sBrowserKey = java.util.UUID.randomUUID().toString();
+            session.setAttribute("sessionBrowserKey", sBrowserKey);
+        }
+        boolean justLoggedIn = Boolean.TRUE.equals(session.getAttribute("justLoggedIn"));
+        if (justLoggedIn) {
+            session.removeAttribute("justLoggedIn");
+        }
+    %>
+    <!-- Client-Side Browser-Close & Tab Lifecycle Guard: Ensures closed browsers require re-login -->
+    <script>
+    (function() {
+        var serverSessionKey = '<%= sBrowserKey %>';
+        var isJustIn = <%= justLoggedIn %>;
+        var channel = ('BroadcastChannel' in window) ? new BroadcastChannel('cc_auth_sync') : null;
+
+        if (isJustIn) {
+            try { sessionStorage.setItem('cc_session_key', serverSessionKey); } catch(e){}
+            if (channel) {
+                channel.postMessage({ type: 'sync_key', key: serverSessionKey });
+            }
+        } else {
+            var localKey = null;
+            try { localKey = sessionStorage.getItem('cc_session_key'); } catch(e){}
+            
+            if (!localKey || localKey !== serverSessionKey) {
+                if (channel) {
+                    var responded = false;
+                    channel.onmessage = function(ev) {
+                        if (ev.data && ev.data.type === 'key_response' && ev.data.key === serverSessionKey) {
+                            responded = true;
+                            try { sessionStorage.setItem('cc_session_key', serverSessionKey); } catch(e){}
+                        }
+                    };
+                    channel.postMessage({ type: 'request_key' });
+                    setTimeout(function() {
+                        if (!responded) {
+                            window.location.replace('<%= cp %>/logout?msg=browser_closed');
+                        }
+                    }, 250);
+                } else {
+                    window.location.replace('<%= cp %>/logout?msg=browser_closed');
+                }
+            } else if (channel) {
+                channel.onmessage = function(ev) {
+                    if (ev.data && ev.data.type === 'request_key') {
+                        channel.postMessage({ type: 'key_response', key: serverSessionKey });
+                    }
+                };
+            }
+        }
+    })();
+    </script>
+    <% } %>
+
     <script>
         var contextPath = "<%= cp %>";
         var csrfToken = "<%= activeCsrfToken %>";
+        function purgeClientSession() {
+            try { sessionStorage.removeItem('cc_session_key'); } catch(e){}
+        }
         function closeMobileMenu() {
             var d = document.getElementById('mobileNavDrawer');
             var o = document.getElementById('mobileDrawerOverlay');
@@ -187,7 +247,7 @@
                                 <% } %>
                             </span>
                         </div>
-                        <a href="<%= cp %>/logout" class="user-pill-logout" title="Sign Out Securely" style="display:inline-flex; align-items:center; justify-content:center;">
+                        <a href="<%= cp %>/logout" onclick="purgeClientSession()" class="user-pill-logout" title="Sign Out Securely" style="display:inline-flex; align-items:center; justify-content:center;">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                         </a>
                     </div>
@@ -302,7 +362,7 @@
                             <% } %>
                         </div>
                     </div>
-                    <a href="<%= cp %>/logout" class="btn-logout" title="Sign Out" style="color:#f87171; display:inline-flex; align-items:center; justify-content:center;">
+                    <a href="<%= cp %>/logout" onclick="purgeClientSession()" class="btn-logout" title="Sign Out" style="color:#f87171; display:inline-flex; align-items:center; justify-content:center;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                     </a>
                 </div>
@@ -376,7 +436,7 @@
                         <span class="mobile-bottom-label">Passes</span>
                     </a>
                 <% } %>
-                <a href="<%= cp %>/logout" class="mobile-bottom-link" title="Sign Out (<%= authUser.getName() %>)">
+                <a href="<%= cp %>/logout" onclick="purgeClientSession()" class="mobile-bottom-link" title="Sign Out (<%= authUser.getName() %>)">
                     <span class="mobile-bottom-avatar"><%= authUser.getName().substring(0, 1).toUpperCase() %></span>
                     <span class="mobile-bottom-label"><%= authUser.getName().split(" ")[0] %></span>
                 </a>

@@ -33,7 +33,7 @@ public class PresidentProfileServlet extends HttpServlet {
             return;
         }
 
-        if (!currentUser.isClubPresident()) {
+        if (!currentUser.isClubPresident() && !currentUser.isAdmin()) {
             resp.sendRedirect(req.getContextPath() + "/dashboard");
             return;
         }
@@ -54,7 +54,7 @@ public class PresidentProfileServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         User currentUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
 
-        if (currentUser == null || !currentUser.isClubPresident()) {
+        if (currentUser == null || (!currentUser.isClubPresident() && !currentUser.isAdmin())) {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
@@ -129,11 +129,13 @@ public class PresidentProfileServlet extends HttpServlet {
 
         if (success) {
             String clientIp = SecurityUtil.getClientIp(req);
-            AuditDAO.log(currentUser.getId(), "PRESIDENT_PROFILE_CLAIMED",
-                    "Claimed identity: " + name.trim() + " (" + normalizedEmail + ") for club: " + currentUser.getClubName(), clientIp);
+            String actionType = currentUser.isAdmin() ? "FACULTY_PROFILE_CLAIMED" : "PRESIDENT_PROFILE_CLAIMED";
+            String orgLabel = currentUser.isAdmin() ? "Central Faculty Administration" : currentUser.getClubName();
+            AuditDAO.log(currentUser.getId(), actionType,
+                    "Claimed identity: " + name.trim() + " (" + normalizedEmail + ") for: " + orgLabel, clientIp);
 
-            EmailService.sendSecurityAlert(normalizedEmail, "Club President Profile Activated",
-                    "Congratulations! Your official student leadership profile for " + currentUser.getClubName()
+            EmailService.sendSecurityAlert(normalizedEmail, (currentUser.isAdmin() ? "Faculty Coordinator" : "Club President") + " Profile Activated",
+                    "Congratulations! Your official profile for " + orgLabel
                             + " has been successfully claimed and secured on CampusConnect LTCE.");
 
             // Refresh user session state

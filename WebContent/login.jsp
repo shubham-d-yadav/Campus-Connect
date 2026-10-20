@@ -96,6 +96,13 @@
                 </div>
             <% } %>
 
+            <% if ("browser_closed".equals(msg)) { %>
+                <div class="alert alert-info" style="display:flex; align-items:center; gap:8px; margin-bottom:1.25rem;">
+                    <span>🔒</span>
+                    <span><strong>Session Terminated:</strong> For your security, your session was signed out because the browser was closed. Please sign in again.</span>
+                </div>
+            <% } %>
+
             <% if ("pwd_reset_success".equals(msg)) { %>
                 <div class="alert alert-success" style="display:flex; align-items:center; gap:8px; margin-bottom:1.25rem;">
                     <span>&#10003;</span>
@@ -129,9 +136,11 @@
                         </span>
                     </button>
 
-                    <button type="button" id="tabRoleAdmin" class="auth-role-tab-btn" onclick="selectRoleTab('admin')">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
-                        <span>Admin</span>
+                    <button type="button" id="tabRoleAdmin" class="auth-role-tab-btn" onclick="openFacultySelectorModal()">
+                        <span id="facultyTabInner" style="display:inline-flex; align-items:center; gap:7px;">
+                            <svg id="facultyDefaultIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                            <span id="labelAdminTab">Faculty Leadership (2) &darr;</span>
+                        </span>
                     </button>
                 </div>
 
@@ -508,6 +517,71 @@
     </div>
 </div>
 
+<!-- ========================================================================================= -->
+<!-- INTERACTIVE FACULTY LEADERSHIP PORTAL MODAL (2 OFFICIAL FACULTY COORDINATORS)             -->
+<!-- ========================================================================================= -->
+<div id="facultyLeadershipModal" class="club-modal-overlay" style="display:none;" onclick="handleFacultyModalBackdrop(event)">
+    <div class="club-modal-card" style="max-width: 580px;" onclick="event.stopPropagation()">
+        
+        <div class="club-modal-header">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#1e40af; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-navy);">
+                        Central Faculty Administration (2)
+                    </h3>
+                    <p style="margin:2px 0 0; font-size:0.8rem; color:#64748b;">
+                        Select a designated institutional administrator to test central coordination capabilities.
+                    </p>
+                </div>
+            </div>
+            <button type="button" onclick="closeFacultySelectorModal()" style="background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; color:#64748b;">
+                &times;
+            </button>
+        </div>
+
+        <div class="club-modal-body" style="padding: 1.25rem 1.5rem; display:flex; flex-direction:column; gap:12px;">
+            
+            <!-- Faculty 1 Card -->
+            <div class="demo-chapter-card" style="border: 1.5px solid #bfdbfe; background: #f8fafc; border-radius: 10px; padding: 12px 14px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.2s ease;" onclick="pickFaculty('admin1', 'Faculty Coordinator 1', 'Dr. Subhash K. Shinde', 'admin.ltce@gmail.com', 'admin123', 'Principal & Chief Admin')">
+                <div style="width:48px; height:48px; border-radius:10px; background:#fff; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:3px;">
+                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Logo" style="width:100%; height:100%; object-fit:contain;">
+                </div>
+                <div style="flex:1;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                        <span style="font-weight:800; font-size:0.9rem; color:#082c50;">Faculty Admin 1 &bull; Super Admin</span>
+                        <span style="font-size:0.7rem; font-weight:800; background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:12px;">Chief Admin</span>
+                    </div>
+                    <div style="font-size:0.825rem; font-weight:700; color:#1e293b;">Dr. Subhash K. Shinde</div>
+                    <div style="font-size:0.75rem; color:#64748b; margin-top:1px;">admin.ltce@gmail.com &bull; Pass: admin123</div>
+                </div>
+                <div style="font-size:0.85rem; font-weight:800; color:#2563eb;">&rarr;</div>
+            </div>
+
+            <!-- Faculty 2 Card -->
+            <div class="demo-chapter-card" style="border: 1.5px solid #bbf7d0; background: #f8fafc; border-radius: 10px; padding: 12px 14px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.2s ease;" onclick="pickFaculty('admin2', 'Faculty Coordinator 2', 'Dr. Prerana Shrivastava', 'faculty2.ltce@gmail.com', 'admin123', 'Faculty Convener')">
+                <div style="width:48px; height:48px; border-radius:10px; background:#fff; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:3px;">
+                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Logo" style="width:100%; height:100%; object-fit:contain;">
+                </div>
+                <div style="flex:1;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
+                        <span style="font-weight:800; font-size:0.9rem; color:#082c50;">Faculty Admin 2 &bull; Super Admin</span>
+                        <span style="font-size:0.7rem; font-weight:800; background:#dcfce7; color:#166534; padding:2px 8px; border-radius:12px;">Convener</span>
+                    </div>
+                    <div style="font-size:0.825rem; font-weight:700; color:#1e293b;">Dr. Prerana Shrivastava</div>
+                    <div style="font-size:0.75rem; color:#64748b; margin-top:1px;">faculty2.ltce@gmail.com &bull; Pass: admin123</div>
+                </div>
+                <div style="font-size:0.85rem; font-weight:800; color:#16a34a;">&rarr;</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
 <script>
 // Role Selection Controller
 function submitQuickDemoLogin() {
@@ -522,6 +596,7 @@ function submitQuickDemoLogin() {
 
 function selectRoleTab(role) {
     resetPresidentTabVisuals();
+    resetFacultyTabVisuals();
     var tabs = document.querySelectorAll('.auth-role-tab-btn');
     tabs.forEach(function(t) { t.classList.remove('active'); });
 
@@ -542,13 +617,66 @@ function selectRoleTab(role) {
         chipTitle.innerText = 'Rahul Sharma (Student Account)';
         chipSub.innerText = 'TE Computer Engineering • student.ltce@gmail.com';
     } else if (role === 'admin') {
-        emailInput.value = 'admin.ltce@gmail.com';
-        passInput.value = 'admin123';
-        chip.style.display = 'flex';
-        chip.className = 'auth-active-chip admin-chip';
-        chipTitle.innerText = 'Faculty Coordinator 1 (Super Admin)';
-        chipSub.innerText = 'Central Institutional Admin • admin.ltce@gmail.com';
+        pickFaculty('admin1', 'Faculty Coordinator 1', 'Dr. Subhash K. Shinde', 'admin.ltce@gmail.com', 'admin123', 'Principal & Chief Admin');
     }
+}
+
+// Modal Controllers for Faculty Leadership
+function openFacultySelectorModal() {
+    var modal = document.getElementById('facultyLeadershipModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeFacultySelectorModal() {
+    var modal = document.getElementById('facultyLeadershipModal');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+}
+
+function handleFacultyModalBackdrop(e) {
+    if (e.target.id === 'facultyLeadershipModal') {
+        closeFacultySelectorModal();
+    }
+}
+
+function pickFaculty(facCode, facTitle, leaderName, email, pass, roleLabel) {
+    document.getElementById('loginEmail').value = email;
+    document.getElementById('loginPassword').value = pass;
+
+    resetPresidentTabVisuals();
+    var tabs = document.querySelectorAll('.auth-role-tab-btn');
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    var adminBtn = document.getElementById('tabRoleAdmin');
+    if (adminBtn) adminBtn.classList.add('active');
+
+    var tabLabel = document.getElementById('labelAdminTab');
+    if (tabLabel) {
+        tabLabel.innerText = leaderName.replace('Dr. ', '') + ' ✓';
+    }
+
+    var chip = document.getElementById('activeProfileChip');
+    var chipTitle = document.getElementById('activeChipTitle');
+    var chipSub = document.getElementById('activeChipSub');
+    chip.style.display = 'flex';
+    chip.className = 'auth-active-chip admin-chip';
+    chipTitle.innerText = leaderName + ' (' + facTitle + ')';
+    chipSub.innerText = email + ' • Pass: ' + pass;
+
+    closeFacultySelectorModal();
+
+    setTimeout(function() {
+        chip.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+}
+
+function resetFacultyTabVisuals() {
+    var tabLabel = document.getElementById('labelAdminTab');
+    if (tabLabel) tabLabel.innerText = 'Faculty Leadership (2) ↓';
 }
 
 // Modal Controllers for Club Leadership
@@ -611,6 +739,7 @@ function pickLeader(clubCode, clubTitle, leaderName, email, pass, roleLabel, exp
     document.getElementById('loginEmail').value = email;
     document.getElementById('loginPassword').value = pass;
 
+    resetFacultyTabVisuals();
     var tabs = document.querySelectorAll('.auth-role-tab-btn');
     tabs.forEach(function(t) { t.classList.remove('active'); });
     var presBtn = document.getElementById('tabRolePresident');

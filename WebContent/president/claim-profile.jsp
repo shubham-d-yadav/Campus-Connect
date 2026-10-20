@@ -2,15 +2,16 @@
 <%@ page import="model.User" %>
 <%
     User currentUser = (User) session.getAttribute("currentUser");
-    if (currentUser == null || !currentUser.isClubPresident()) {
+    if (currentUser == null || (!currentUser.isClubPresident() && !currentUser.isAdmin())) {
         response.sendRedirect(request.getContextPath() + "/login");
         return;
     }
-    request.setAttribute("pageTitle", "Complete President Profile");
+    boolean isAdminFaculty = currentUser.isAdmin();
+    request.setAttribute("pageTitle", isAdminFaculty ? "Complete Faculty Administrator Profile" : "Complete President Profile");
     String error = (String) request.getAttribute("errorMessage");
 
     String displayEmail = currentUser.getEmail();
-    if (displayEmail != null && displayEmail.endsWith("@campusconnect.com") || displayEmail.contains("president@") || displayEmail.contains("lead@") || displayEmail.contains("colead@")) {
+    if (displayEmail != null && (displayEmail.endsWith("@campusconnect.com") || displayEmail.contains("president@") || displayEmail.contains("lead@") || displayEmail.contains("colead@"))) {
         displayEmail = ""; // Clear placeholder domain so they can enter their real personal/college email (e.g. @gmail.com or @ltce.in)
     }
 %>
@@ -20,16 +21,29 @@
     <div class="card auth-page-card" style="padding: 2.25rem 2.25rem;">
         
         <div style="text-align: center; margin-bottom: 1.75rem;">
-            <img src="<%= request.getContextPath() %>/images/clubs/<%= currentUser.getClubLogo() %>" alt="<%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %>" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= currentUser.getClubThemeColor() %>; background: #fff; padding: 4px; box-shadow: 0 6px 18px <%= currentUser.getClubThemeColor() %>30; margin: 0 auto 12px; display: block;">
-            <span class="role-tag president" style="font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase; background: #fff; border: 1px solid <%= currentUser.getClubThemeColor() %>44; color: <%= currentUser.getClubThemeColor() %>; font-weight:700;">
-                <%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %> &bull; <%= "ORGANIZER".equalsIgnoreCase(currentUser.getSlotType()) ? "Organizer" : (currentUser.isCoLead() ? "Co-Lead" : "Lead") %>
-            </span>
-            <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--ltce-blue-dark); letter-spacing: -0.02em; margin-top: 8px;">
-                Claim Your President Profile
-            </h2>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
-                Welcome to CampusConnect LTCE! Before managing events, please verify your official student credentials and establish your confidential password.
-            </p>
+            <% if (isAdminFaculty) { %>
+                <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Central Administration" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid #082c50; background: #fff; padding: 4px; box-shadow: 0 6px 18px rgba(8,44,80,0.25); margin: 0 auto 12px; display: block;">
+                <span class="role-tag" style="font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-weight:700;">
+                    Central Faculty Administration &bull; <%= currentUser.getSlotType() != null && currentUser.getSlotType().contains("2") ? "Faculty Coordinator 2" : "Faculty Coordinator 1 (Super Admin)" %>
+                </span>
+                <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--ltce-blue-dark); letter-spacing: -0.02em; margin-top: 8px;">
+                    Claim Your Faculty Administrator Profile
+                </h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
+                    Welcome to CampusConnect LTCE! Before managing institutional events, please verify your official faculty credentials and establish your confidential password.
+                </p>
+            <% } else { %>
+                <img src="<%= request.getContextPath() %>/images/clubs/<%= currentUser.getClubLogo() %>" alt="<%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %>" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= currentUser.getClubThemeColor() %>; background: #fff; padding: 4px; box-shadow: 0 6px 18px <%= currentUser.getClubThemeColor() %>30; margin: 0 auto 12px; display: block;">
+                <span class="role-tag president" style="font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase; background: #fff; border: 1px solid <%= currentUser.getClubThemeColor() %>44; color: <%= currentUser.getClubThemeColor() %>; font-weight:700;">
+                    <%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %> &bull; <%= "ORGANIZER".equalsIgnoreCase(currentUser.getSlotType()) ? "Organizer" : (currentUser.isCoLead() ? "Co-Lead" : "Lead") %>
+                </span>
+                <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--ltce-blue-dark); letter-spacing: -0.02em; margin-top: 8px;">
+                    Claim Your President Profile
+                </h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
+                    Welcome to CampusConnect LTCE! Before managing events, please verify your official student credentials and establish your confidential password.
+                </p>
+            <% } %>
         </div>
 
         <% if (error != null) { %>
@@ -44,7 +58,11 @@
                 </svg>
             </div>
             <div>
-                <strong>Institutional Governance Note:</strong> Your name and email will be linked to events published for <strong><%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %></strong>.
+                <% if (isAdminFaculty) { %>
+                    <strong>Institutional Governance Note:</strong> Your name and institutional email will be recorded for central event approvals and official document generation across LTCE.
+                <% } else { %>
+                    <strong>Institutional Governance Note:</strong> Your name and email will be linked to events published for <strong><%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %></strong>.
+                <% } %>
             </div>
         </div>
 
@@ -53,12 +71,12 @@
 
             <div class="form-group">
                 <label class="form-label" for="presName">Full Legal Name</label>
-                <input type="text" id="presName" name="name" class="form-control" placeholder="e.g. Saniya Pawar or Ved Ringne" required value="<%= currentUser.getName() != null ? util.SecurityUtil.escapeHtml(currentUser.getName()) : "" %>">
+                <input type="text" id="presName" name="name" class="form-control" placeholder="<%= isAdminFaculty ? "e.g. Dr. Subhash K. Shinde" : "e.g. Saniya Pawar or Ved Ringne" %>" required value="<%= currentUser.getName() != null ? util.SecurityUtil.escapeHtml(currentUser.getName()) : "" %>">
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="presEmail">Official / Personal Email Address (Gmail or College)</label>
-                <input type="email" id="presEmail" name="email" class="form-control" placeholder="e.g. president.aimsa@gmail.com or yourname@gmail.com" required value="<%= displayEmail != null ? util.SecurityUtil.escapeHtml(displayEmail) : "" %>">
+                <input type="email" id="presEmail" name="email" class="form-control" placeholder="<%= isAdminFaculty ? "e.g. admin.ltce@gmail.com or faculty@ltce.in" : "e.g. president.aimsa@gmail.com or yourname@gmail.com" %>" required value="<%= displayEmail != null ? util.SecurityUtil.escapeHtml(displayEmail) : "" %>">
                 <small style="color:var(--text-muted); font-size:0.75rem; display:block; margin-top:3px;">
                     Enter your active Gmail or LTCE email. This will become your primary confidential login username.
                 </small>
@@ -70,8 +88,8 @@
                     <input type="tel" id="presPhone" name="phone" class="form-control" placeholder="10-digit number (e.g. 9876543210)" pattern="[0-9]{10}" required value="<%= currentUser.getPhone() != null ? util.SecurityUtil.escapeHtml(currentUser.getPhone()) : "" %>">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="presPrn">College Roll No. / Student ID</label>
-                    <input type="text" id="presPrn" name="prn" class="form-control" placeholder="e.g. AIMLA160, COMA102, or 20220164..." required value="<%= currentUser.getPrn() != null ? util.SecurityUtil.escapeHtml(currentUser.getPrn()) : "" %>">
+                    <label class="form-label" for="presPrn"><%= isAdminFaculty ? "Faculty Employee ID / Cabin No." : "College Roll No. / Student ID" %></label>
+                    <input type="text" id="presPrn" name="prn" class="form-control" placeholder="<%= isAdminFaculty ? "e.g. FAC-LTCE-01 or CAB-302" : "e.g. AIMLA160, COMA102, or 20220164..." %>" required value="<%= currentUser.getPrn() != null ? util.SecurityUtil.escapeHtml(currentUser.getPrn()) : (isAdminFaculty ? (currentUser.getSlotType() != null && currentUser.getSlotType().contains("2") ? "FAC-LTCE-02" : "FAC-LTCE-01") : "") %>">
                 </div>
             </div>
 
@@ -97,7 +115,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1.25rem; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; padding:12px; border-radius:10px;">
-                <span>Activate &amp; Secure President Portal</span>
+                <span><%= isAdminFaculty ? "Activate & Secure Faculty Admin Portal" : "Activate & Secure President Portal" %></span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="9 18 15 12 9 6"></polyline>
                 </svg>
