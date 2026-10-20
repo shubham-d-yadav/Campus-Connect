@@ -70,6 +70,10 @@ public class DBConnection {
     private static boolean initialized = false;
 
     static {
+        // Enforce Indian Standard Time (IST - Asia/Kolkata) across the application
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
+        } catch (Exception ignored) {}
         initializeDatabase();
         // Register JVM shutdown hook for clean connection pool drainage
         Runtime.getRuntime().addShutdownHook(new Thread(DBConnection::shutdown, "HikariPool-Shutdown-Hook"));

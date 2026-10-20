@@ -78,6 +78,11 @@
     }
     int pendingCount = totalCount - attendedCount;
     String feedbackMsg = request.getParameter("msg");
+
+    // Standard Indian Standard Time (IST - Asia/Kolkata) timestamp for official college documentation
+    java.text.SimpleDateFormat istFormat = new java.text.SimpleDateFormat("dd/MM/yyyy, hh:mm a");
+    istFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
+    String istGeneratedTime = istFormat.format(new java.util.Date());
 %>
 <jsp:include page="../includes/header.jsp" />
 
@@ -107,7 +112,7 @@
                 <div style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing:0.5px;">Official Document</div>
                 <div style="font-size: 13px; font-weight: 900; color: #1e3a8a; margin-top: 1px;">CAMPUSCONNECT</div>
                 <div style="font-size: 9.5px; color: #475569; margin-top: 2px;">
-                    Generated: <%= new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date()) %>
+                    Generated: <span id="printGeneratedTime"><%= istGeneratedTime %></span>
                 </div>
             </div>
         </div>
@@ -984,13 +989,33 @@ function setAdminView(mode) {
     applyRosterFilters();
 }
 
+function updatePrintTime() {
+    try {
+        var now = new Date();
+        var pad = function(n) { return (n < 10 ? '0' : '') + n; };
+        var d = pad(now.getDate());
+        var m = pad(now.getMonth() + 1);
+        var y = now.getFullYear();
+        var h = now.getHours();
+        var min = pad(now.getMinutes());
+        var ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12;
+        h = h ? h : 12;
+        var formatted = d + '/' + m + '/' + y + ', ' + pad(h) + ':' + min + ' ' + ampm;
+        var el = document.getElementById('printGeneratedTime');
+        if (el) el.textContent = formatted;
+    } catch (e) {}
+}
+
 window.addEventListener('DOMContentLoaded', function() {
+    updatePrintTime();
     var urlParams = new URLSearchParams(window.location.search);
     var initStatus = urlParams.get('status') || '<%= request.getAttribute("initialStatus") != null ? request.getAttribute("initialStatus") : "" %>';
     if (initStatus === 'ATTENDED') {
         setAdminView('ATTENDED');
     }
 });
+window.addEventListener('beforeprint', updatePrintTime);
 </script>
 
 <jsp:include page="../includes/footer.jsp" />

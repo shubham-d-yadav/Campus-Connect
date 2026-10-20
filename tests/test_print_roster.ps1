@@ -14,6 +14,11 @@ $csrfToken = ([regex]::Match($loginInit, 'name="csrfToken"\s+value="([^"]+)"')).
 $regLines = & curl.exe -s -b $cookieFile "$baseUrl/admin/registrations?eventId=2"
 $regHtml = [string]($regLines -join "`n")
 
+$timeMatch = [regex]::Match($regHtml, 'id="printGeneratedTime">([^<]+)<')
+if ($timeMatch.Success) {
+    Write-Host "Found Server Rendered IST Timestamp: $($timeMatch.Groups[1].Value)" -ForegroundColor Cyan
+}
+
 # 4. Cleanup cookies
 if (Test-Path $cookieFile) { Remove-Item $cookieFile }
 
@@ -30,7 +35,8 @@ $checks = @(
     @{ Name = "Faculty In-Charge Sign block"; Result = $regHtml.Contains("Faculty In-Charge / Convener") },
     @{ Name = "HOD / Principal Sign block"; Result = $regHtml.Contains("Head of Department / Principal") },
     @{ Name = "@media print styles defined"; Result = $regHtml.Contains("@media print") },
-    @{ Name = "Suppresses .app-header in print"; Result = $regHtml.Contains(".app-header,") }
+    @{ Name = "Suppresses .app-header in print"; Result = $regHtml.Contains(".app-header,") },
+    @{ Name = "Dynamic IST Print Time element present"; Result = $regHtml.Contains('id="printGeneratedTime"') }
 )
 
 $allPassed = $true
