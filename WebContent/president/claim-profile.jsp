@@ -71,7 +71,7 @@
 
             <div class="form-group">
                 <label class="form-label" for="presName">Full Legal Name</label>
-                <input type="text" id="presName" name="name" class="form-control" placeholder="<%= isAdminFaculty ? "e.g. Dr. Subhash K. Shinde" : "e.g. Saniya Pawar or Ved Ringne" %>" required value="<%= currentUser.getName() != null ? util.SecurityUtil.escapeHtml(currentUser.getName()) : "" %>">
+                <input type="text" id="presName" name="name" class="form-control" placeholder="<%= isAdminFaculty ? "e.g. Dr. Sheeba P.S. or Dr. Chaitrali Chaudhari" : "e.g. Saniya Pawar or Ved Ringne" %>" required value="<%= currentUser.getName() != null ? util.SecurityUtil.escapeHtml(currentUser.getName()) : "" %>">
             </div>
 
             <div class="form-group">

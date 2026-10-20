@@ -384,7 +384,7 @@ $claimCsrf = ([regex]::Match($claimPageText, 'name="csrfToken"\s+value="([^"]+)"
 
 # 3. Post profile activation
 $claimPost = & curl.exe -s -i -b "scratch_fac_cookies.txt" -c "scratch_fac_cookies.txt" `
-    --data-urlencode "name=Dr. Prerana Shrivastava" `
+    --data-urlencode "name=Dr. Chaitrali Chaudhari" `
     --data-urlencode "email=faculty2.ltce@gmail.com" `
     --data-urlencode "phone=9876543210" `
     --data-urlencode "prn=FAC-LTCE-02" `

@@ -219,7 +219,7 @@
                     Download All (CSV)
                 </a>
             <% } %>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border-color:#082c50; box-shadow: 0 2px 4px rgba(8,44,80,0.2);" title="Print clean official attendance roster">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="prepareAndPrintRoster()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border-color:#082c50; box-shadow: 0 2px 4px rgba(8,44,80,0.2);" title="Print clean official attendance roster">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                 <span>Print Official Roster</span>
             </button>
@@ -726,6 +726,16 @@
         margin: 8mm 8mm 10mm 8mm;
     }
 
+    html, body {
+        overflow: visible !important;
+        overflow-x: visible !important;
+        overflow-y: visible !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+    }
+
     body {
         background: #fff !important;
         color: #000 !important;
@@ -821,6 +831,7 @@
         font-size: 8pt !important;
         color: #000 !important;
         box-sizing: border-box !important;
+        page-break-inside: auto !important;
     }
 
     #attendeesTable th {
@@ -1017,6 +1028,36 @@ function setAdminView(mode) {
         if (filterStatus) filterStatus.value = '';
     }
     applyRosterFilters();
+}
+
+function prepareAndPrintRoster() {
+    updatePrintTime();
+    window.scrollTo(0, 0);
+
+    // Ensure all letterhead images are decoded before browser initiates print rendering
+    var logos = document.querySelectorAll('.print-official-header img');
+    var decodePromises = [];
+    logos.forEach(function(img) {
+        if (img.complete) {
+            decodePromises.push(Promise.resolve());
+        } else if (img.decode) {
+            decodePromises.push(img.decode().catch(function() {}));
+        }
+    });
+
+    var executePrint = function() {
+        requestAnimationFrame(function() {
+            setTimeout(function() {
+                window.print();
+            }, 150);
+        });
+    };
+
+    if (decodePromises.length > 0) {
+        Promise.all(decodePromises).then(executePrint).catch(executePrint);
+    } else {
+        executePrint();
+    }
 }
 
 function updatePrintTime() {

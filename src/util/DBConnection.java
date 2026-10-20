@@ -361,11 +361,13 @@ public class DBConnection {
             try { stmt.executeUpdate("UPDATE users SET name = 'Raghvendra K Awasthi' WHERE email = 'ecell.colead@gmail.com';"); } catch (Exception ignored) {}
 
             try { stmt.executeUpdate("UPDATE users SET is_profile_claimed = FALSE WHERE email IN ('admin.ltce@gmail.com', 'faculty2.ltce@gmail.com');"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Sheeba P.S. (Faculty Coordinator 1)', department = 'Computer Engineering' WHERE email = 'admin.ltce@gmail.com' AND (is_profile_claimed = FALSE OR name LIKE '%Subhash%');"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Chaitrali Chaudhari (Faculty Coordinator 2)', department = 'CSE (AI & ML)' WHERE email = 'faculty2.ltce@gmail.com' AND (is_profile_claimed = FALSE OR name LIKE '%Prerana%');"); } catch (Exception ignored) {}
 
             // Seed standard accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters (Portable ANSI SQL, non-overwriting)
-            seedUserIfMissing(conn, "Dr. Subhash K. Shinde (Faculty Coordinator 1)", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Faculty Administration", "Faculty Admin", null, "SUPER_ADMIN", false);
+            seedUserIfMissing(conn, "Dr. Sheeba P.S. (Faculty Coordinator 1)", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Computer Engineering", "Faculty Admin", null, "SUPER_ADMIN", false);
             seedUserIfMissing(conn, "Rahul Sharma (Student)", "student.ltce@gmail.com", SecurityUtil.hashPassword("student123"), "STUDENT", "Computer Engineering", "TE - 3rd Year", null, null, true);
-            seedUserIfMissing(conn, "Dr. Prerana Shrivastava (Faculty Coordinator 2)", "faculty2.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Training, Placements & IQAC", "Faculty Admin", null, "FACULTY_SUPER_ADMIN", false);
+            seedUserIfMissing(conn, "Dr. Chaitrali Chaudhari (Faculty Coordinator 2)", "faculty2.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "CSE (AI & ML)", "Faculty Admin", null, "FACULTY_SUPER_ADMIN", false);
             seedUserIfMissing(conn, "Ansh Varma", "cesa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "LEAD", false);
             seedUserIfMissing(conn, "Shivam Ray", "cesa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "CO_LEAD", false);
             seedUserIfMissing(conn, "Saniya Pawar", "aimsa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "AIMSA", "LEAD", false);
@@ -421,14 +423,18 @@ public class DBConnection {
 
             seedEventIfMissing(conn, 6, "Navratri Carnival 2026 - Garba, Fun & Festive Vibes",
                     "Get ready to dance & celebrate! The Cultural Club of AIML Department invites you to an evening full of Garba, Dandiya, and festive beats.",
-                    "✨ NAVRATRI CARNIVAL 2026 ✨\n\nGet ready to dance & celebrate! 💃🪩\nThe Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️\n\n📅 Date: 29th October 2026\n⏰ Time: 3:00 PM onwards\n📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus\n\n💃 Activities & Highlights:\n• Navratri Garba & Dandiya Beats\n• 🎨 Face & Hand Painting Competition\n• 👗 Traditional Dress Code (Come dressed in your festive best!)\n• 🎵 Live Festive Beats & Music by Student DJs\n\nFaculty Incharges & Leadership:\n• Prof. Firdos Patel (Faculty Incharge)\n• Dr. Smita Ganjare (Faculty Incharge)\n• Dr. Chaitrali Chaudhari (HOD - CSE AIML)\n• Dr. Subhash Shinde (Principal)\n\n🌟 Want to be a participant?\nOfficial Registration Form: https://forms.gle/iiM9pCySvKBxKePV7\n\nCome dressed in your festive best and let us make this Navratri unforgettable! ❤️✨\nSee you all on the Garba floor! 💃🔥\n\nRegards,\nCULTURAL CLUB | AIML Dept",
-                    "Cultural", "CSE (AI & ML)", "All Years (FE, SE, TE, BE)", "2026-10-29", "3:00 PM", "7:00 PM", "QUADRANGLE, 4th floor, C Wing", "AIMSA", "aimsa@ltce.in | Cultural Council Desk", "2026-10-29", 300, "Open to all LTCE students. Traditional dress code mandatory.", "navratri_carnival.jpg", "Published", 1,
+                    "✨ NAVRATRI CARNIVAL 2026 ✨\n\nGet ready to dance & celebrate! 💃🪩\nThe Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️\n\n📅 Date: 13th October 2026\n⏰ Time: 3:00 PM onwards\n📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus\n\n💃 Activities & Highlights:\n• Navratri Garba & Dandiya Beats\n• 🎨 Face & Hand Painting Competition\n• 👗 Traditional Dress Code (Come dressed in your festive best!)\n• 🎵 Live Festive Beats & Music by Student DJs\n\nFaculty Incharges & Leadership:\n• Prof. Firdos Patel (Faculty Incharge)\n• Dr. Smita Ganjare (Faculty Incharge)\n• Dr. Chaitrali Chaudhari (HOD - CSE AIML)\n• Dr. Subhash Shinde (Principal)\n\n🌟 Want to be a participant?\nOfficial Registration Form: https://forms.gle/iiM9pCySvKBxKePV7\n\nCome dressed in your festive best and let us make this Navratri unforgettable! ❤️✨\nSee you all on the Garba floor! 💃🔥\n\nRegards,\nCULTURAL CLUB | AIML Dept",
+                    "Cultural", "CSE (AI & ML)", "All Years (FE, SE, TE, BE)", "2026-10-13", "3:00 PM", "7:00 PM", "QUADRANGLE, 4th floor, C Wing", "AIMSA", "aimsa@ltce.in | Cultural Council Desk", "2026-10-13", 300, "Open to all LTCE students. Traditional dress code mandatory.", "navratri_carnival.jpg", "Published", 1,
                     "Student DJ Performances, Face & Hand Painting Prizes, Festive Refreshments", "Cultural Activity - Attendance Provided for Scheduled Slots", "EXTERNAL_FORM", "https://forms.gle/iiM9pCySvKBxKePV7");
 
             // Maintain published/completed baseline status for standard events
             try {
                 stmt.executeUpdate("UPDATE events SET status = 'Published' WHERE id IN (6);");
                 stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE id IN (1, 2, 3, 4, 5);");
+                stmt.executeUpdate("UPDATE events SET event_date = '2026-10-13', registration_deadline = '2026-10-13', " +
+                        "description = REPLACE(description, '29th October', '13th October'), " +
+                        "short_description = REPLACE(short_description, '29th October', '13th October') " +
+                        "WHERE id = 6;");
             } catch (Exception ignored) {}
 
             // Sanitize all existing event titles and descriptions: strip out em-dashes and literal escaped newlines
