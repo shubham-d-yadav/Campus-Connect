@@ -472,17 +472,25 @@ public class DBConnection {
                 stmt.executeUpdate("UPDATE users SET prn = 'MECHA095', division = 'A' WHERE email = 'rohan.kulkarni.mech@gmail.com';");
                 stmt.executeUpdate("UPDATE users SET prn = 'EXTCB033', division = 'B' WHERE email = 'ananya.joshi.extc@gmail.com';");
                 stmt.executeUpdate("UPDATE users SET prn = 'CSEA173', division = 'A' WHERE email = 'aditya.singh.fe@gmail.com';");
+                stmt.executeUpdate("UPDATE events SET department = 'All Departments' WHERE id = 2;");
+                stmt.executeUpdate("UPDATE users SET phone = '9820145812' WHERE email = 'student.ltce@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9819263014' WHERE email = 'priya.patil.aiml@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9833417920' WHERE email = 'aarav.gupta.ds@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9769082451' WHERE email = 'sneha.deshmukh.iot@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9920371589' WHERE email = 'rohan.kulkarni.mech@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9821436290' WHERE email = 'ananya.joshi.extc@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9870249135' WHERE email = 'aditya.singh.fe@gmail.com';");
             } catch (Exception ignored) {}
 
             // Seed 7 authentic registered students for Event 2 ("Poster Making & Presentation Competition: Emerging Tech for Sustainability")
             // Roll No pattern strictly adheres to authentic LTCE pattern: [BRANCH][DIV][ROLLNO] (e.g. AIMLA160, CSEA173, CSEA045)
-            seedStudentRegistration(conn, "Rahul Sharma", "student.ltce@gmail.com", "student123", "Computer Engineering", "TE - 3rd Year", "A", "CSEA045", 2, true);
-            seedStudentRegistration(conn, "Priya Patil", "priya.patil.aiml@gmail.com", "student123", "CSE (AI & ML)", "SE - 2nd Year", "A", "AIMLA160", 2, true);
-            seedStudentRegistration(conn, "Aarav Gupta", "aarav.gupta.ds@gmail.com", "student123", "CSE (Data Science)", "TE - 3rd Year", "A", "CSDSA042", 2, true);
-            seedStudentRegistration(conn, "Sneha Deshmukh", "sneha.deshmukh.iot@gmail.com", "student123", "CSE (IoT & Cyber Security)", "BE - Final Year", "A", "IOTA077", 2, true);
-            seedStudentRegistration(conn, "Rohan Kulkarni", "rohan.kulkarni.mech@gmail.com", "student123", "Mechanical Engineering", "SE - 2nd Year", "A", "MECHA095", 2, false);
-            seedStudentRegistration(conn, "Ananya Joshi", "ananya.joshi.extc@gmail.com", "student123", "Electronics & Telecom (EXTC)", "FE - 1st Year", "B", "EXTCB033", 2, false);
-            seedStudentRegistration(conn, "Aditya Singh", "aditya.singh.fe@gmail.com", "student123", "Computer Engineering", "FE - 1st Year", "A", "CSEA173", 2, false);
+            seedStudentRegistration(conn, "Rahul Sharma", "student.ltce@gmail.com", "student123", "Computer Engineering", "TE - 3rd Year", "A", "CSEA045", "9820145812", 2, true);
+            seedStudentRegistration(conn, "Priya Patil", "priya.patil.aiml@gmail.com", "student123", "CSE (AI & ML)", "SE - 2nd Year", "A", "AIMLA160", "9819263014", 2, true);
+            seedStudentRegistration(conn, "Aarav Gupta", "aarav.gupta.ds@gmail.com", "student123", "CSE (Data Science)", "TE - 3rd Year", "A", "CSDSA042", "9833417920", 2, true);
+            seedStudentRegistration(conn, "Sneha Deshmukh", "sneha.deshmukh.iot@gmail.com", "student123", "CSE (IoT & Cyber Security)", "BE - Final Year", "A", "IOTA077", "9769082451", 2, true);
+            seedStudentRegistration(conn, "Rohan Kulkarni", "rohan.kulkarni.mech@gmail.com", "student123", "Mechanical Engineering", "SE - 2nd Year", "A", "MECHA095", "9920371589", 2, false);
+            seedStudentRegistration(conn, "Ananya Joshi", "ananya.joshi.extc@gmail.com", "student123", "Electronics & Telecom (EXTC)", "FE - 1st Year", "B", "EXTCB033", "9821436290", 2, false);
+            seedStudentRegistration(conn, "Aditya Singh", "aditya.singh.fe@gmail.com", "student123", "Computer Engineering", "FE - 1st Year", "A", "CSEA173", "9870249135", 2, false);
 
             System.out.println("[CampusConnect] Seed data successfully verified.");
         } catch (SQLException e) {
@@ -603,6 +611,10 @@ public class DBConnection {
     }
 
     public static void seedStudentRegistration(Connection conn, String name, String email, String password, String dept, String year, String division, String prn, int eventId, boolean isAttended) {
+        seedStudentRegistration(conn, name, email, password, dept, year, division, prn, "", eventId, isAttended);
+    }
+
+    public static void seedStudentRegistration(Connection conn, String name, String email, String password, String dept, String year, String division, String prn, String phone, int eventId, boolean isAttended) {
         try {
             int userId = -1;
             String userSql = "SELECT id FROM users WHERE LOWER(email) = LOWER(?)";
@@ -611,17 +623,18 @@ public class DBConnection {
                 try (ResultSet rs = uStmt.executeQuery()) {
                     if (rs.next()) {
                         userId = rs.getInt("id");
-                        try (PreparedStatement upd = conn.prepareStatement("UPDATE users SET name=?, department=?, academic_year=?, division=?, prn=? WHERE id=?")) {
+                        try (PreparedStatement upd = conn.prepareStatement("UPDATE users SET name=?, department=?, academic_year=?, division=?, prn=?, phone=? WHERE id=?")) {
                             upd.setString(1, name);
                             upd.setString(2, dept);
                             upd.setString(3, year);
                             upd.setString(4, division);
                             upd.setString(5, prn);
-                            upd.setInt(6, userId);
+                            upd.setString(6, phone);
+                            upd.setInt(7, userId);
                             upd.executeUpdate();
                         }
                     } else {
-                        String ins = "INSERT INTO users (name, email, password, role, department, academic_year, division, prn, is_profile_claimed) VALUES (?, ?, ?, 'STUDENT', ?, ?, ?, ?, TRUE)";
+                        String ins = "INSERT INTO users (name, email, password, role, department, academic_year, division, prn, phone, is_profile_claimed) VALUES (?, ?, ?, 'STUDENT', ?, ?, ?, ?, ?, TRUE)";
                         try (PreparedStatement insStmt = conn.prepareStatement(ins, Statement.RETURN_GENERATED_KEYS)) {
                             insStmt.setString(1, name);
                             insStmt.setString(2, email);
@@ -630,6 +643,7 @@ public class DBConnection {
                             insStmt.setString(5, year);
                             insStmt.setString(6, division);
                             insStmt.setString(7, prn);
+                            insStmt.setString(8, phone);
                             insStmt.executeUpdate();
                             try (ResultSet gen = insStmt.getGeneratedKeys()) {
                                 if (gen.next()) {

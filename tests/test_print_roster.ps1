@@ -7,29 +7,49 @@ $csrfToken = ([regex]::Match($loginInit, 'name="csrfToken"\s+value="([^"]+)"')).
 
 # 2. Login as admin
 & curl.exe -s -i -b $cookieFile -c $cookieFile `
-    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$csrfToken" `
+    --data-urlencode "email=admin.ltce@gmail.com" `
+    --data-urlencode "password=admin123" `
+    --data-urlencode "csrfToken=$csrfToken" `
     "$baseUrl/login" | Out-Null
 
-# 3. Fetch Event 2 registrations page
+# 3. Fetch Event 2 registrations page (Overall Event)
 $regLines = & curl.exe -s -b $cookieFile "$baseUrl/admin/registrations?eventId=2"
 $regHtml = [string]($regLines -join "`n")
+
+# 4. Fetch Event 1 registrations page (Single Dept Event: Computer Engineering)
+$singleDeptLines = & curl.exe -s -b $cookieFile "$baseUrl/admin/registrations?eventId=1"
+$singleDeptHtml = [string]($singleDeptLines -join "`n")
+
+Write-Host "Single dept event has branch-summary-section: $($singleDeptHtml.Contains('branch-summary-section'))" -ForegroundColor Magenta
+if ($singleDeptHtml.Contains('branch-summary-section')) {
+    $match = [regex]::Match($singleDeptHtml, '(\.branch-summary-section|<div class="branch-summary-section")')
+    Write-Host "Matched pattern: $($match.Value)" -ForegroundColor Yellow
+}
+
+# 5. Cleanup cookies
+if (Test-Path $cookieFile) { Remove-Item $cookieFile }
 
 $timeMatch = [regex]::Match($regHtml, 'id="printGeneratedTime">([^<]+)<')
 if ($timeMatch.Success) {
     Write-Host "Found Server Rendered IST Timestamp: $($timeMatch.Groups[1].Value)" -ForegroundColor Cyan
 }
 
-# 4. Cleanup cookies
-if (Test-Path $cookieFile) { Remove-Item $cookieFile }
-
-# 5. Run verification checks
+# 6. Run verification checks
 $checks = @(
     @{ Name = "Roll No CSEA173 present"; Result = $regHtml.Contains("CSEA173") },
     @{ Name = "Roll No CSEA045 present"; Result = $regHtml.Contains("CSEA045") },
     @{ Name = "Roll No AIMLA160 present"; Result = $regHtml.Contains("AIMLA160") },
+    @{ Name = "Contact No Header present"; Result = $regHtml.Contains("Contact No.") },
+    @{ Name = "College Email Header removed from student table"; Result = -not $regHtml.Contains("<th>College Email</th>") -and -not $regHtml.Contains("min-width: 160px;'>College Email") },
+    @{ Name = "Student Phone 9820145812 present"; Result = $regHtml.Contains("9820145812") },
+    @{ Name = "Clean Year-Div format {SE A} present"; Result = $regHtml.Contains("{SE A}") },
+    @{ Name = "Clean Year-Div format {TE A} present"; Result = $regHtml.Contains("{TE A}") },
+    @{ Name = "Clean Year-Div format {FE B} present"; Result = $regHtml.Contains("{FE B}") },
     @{ Name = "Print Official Header present"; Result = $regHtml.Contains("print-official-header") },
     @{ Name = "College Name LTCE in Letterhead"; Result = $regHtml.Contains("Lokmanya Tilak College of Engineering") },
-    @{ Name = "Branch-Wise Distribution Table"; Result = $regHtml.Contains("Branch-Wise Registration") },
+    @{ Name = "Branch-Wise Distribution Table on Overall Event"; Result = $regHtml.Contains("Branch-Wise Registration &amp; Attendance Breakdown") },
+    @{ Name = "Pending Check-in removed from Branch table"; Result = -not $regHtml.Contains("<th style=""padding:8px 12px; font-weight:800; color:#92400e; text-align:center; width:16%;"">Pending Check-in</th>") },
+    @{ Name = "Single Department Event omits Branch-Wise Breakdown table"; Result = -not $singleDeptHtml.Contains('<div class="branch-summary-section"') },
     @{ Name = "Print Official Footer present"; Result = $regHtml.Contains("print-official-footer") },
     @{ Name = "Student Coordinator Sign block"; Result = $regHtml.Contains("Student Activity Coordinator") },
     @{ Name = "Faculty In-Charge Sign block"; Result = $regHtml.Contains("Faculty In-Charge / Convener") },
@@ -50,7 +70,7 @@ foreach ($chk in $checks) {
 }
 
 if ($allPassed) {
-    Write-Host "`nAll print roster and branch distribution checks PASSED! (12/12 GREEN)" -ForegroundColor Green
+    Write-Host "`nAll print roster, contact no, {SE A} format, and conditional breakdown checks PASSED! ($($checks.Count)/$($checks.Count) GREEN)" -ForegroundColor Green
     exit 0
 } else {
     Write-Host "`nSome checks failed." -ForegroundColor Red

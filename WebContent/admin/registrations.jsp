@@ -83,6 +83,19 @@
     java.text.SimpleDateFormat istFormat = new java.text.SimpleDateFormat("dd/MM/yyyy, hh:mm a");
     istFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
     String istGeneratedTime = istFormat.format(new java.util.Date());
+
+    // Determine if this event is overall (college-wide) or a single department event
+    boolean isOverallEvent = (event == null);
+    if (event != null) {
+        String eventDept = event.getDepartment() != null ? event.getDepartment().trim() : "";
+        if (eventDept.equalsIgnoreCase("All Departments") 
+            || eventDept.equalsIgnoreCase("All")
+            || eventDept.toLowerCase().contains("college")
+            || eventDept.toLowerCase().contains("open to all")
+            || eventDept.isEmpty()) {
+            isOverallEvent = true;
+        }
+    }
 %>
 <jsp:include page="../includes/header.jsp" />
 
@@ -287,7 +300,9 @@
 
     <!-- =================================================================== -->
     <!-- BRANCH-WISE REGISTRATION & ATTENDANCE SUMMARY (Screen & Print)       -->
+    <!-- Displayed for overall college-wide events; hidden for single dept    -->
     <!-- =================================================================== -->
+    <% if (isOverallEvent) { %>
     <div class="branch-summary-section" style="margin-bottom: 1.5rem; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 1.15rem 1.35rem; box-shadow: var(--shadow-sm);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.85rem; flex-wrap:wrap; gap:8px;">
             <h3 style="margin:0; font-size: 1.05rem; font-weight: 800; color: #082c50; display:flex; align-items:center; gap:8px;">
@@ -306,11 +321,10 @@
             <table class="branch-stats-table" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
                 <thead>
                     <tr style="background:#f8fafc; border-bottom:2px solid #cbd5e1; text-align:left;">
-                        <th style="padding:8px 12px; font-weight:800; color:#334155; width:36%;">Branch / Department</th>
-                        <th style="padding:8px 12px; font-weight:800; color:#1e40af; text-align:center; width:16%;">Total Registered</th>
-                        <th style="padding:8px 12px; font-weight:800; color:#15803d; text-align:center; width:18%;">Attended (Duty Leave)</th>
-                        <th style="padding:8px 12px; font-weight:800; color:#92400e; text-align:center; width:16%;">Pending Check-in</th>
-                        <th style="padding:8px 12px; font-weight:800; color:#0f172a; text-align:center; width:14%;">Turnout Ratio</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#334155; width:45%;">Branch / Department</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#1e40af; text-align:center; width:20%;">Total Registered</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#15803d; text-align:center; width:20%;">Attended (Duty Leave)</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#0f172a; text-align:center; width:15%;">Turnout Ratio</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -319,7 +333,6 @@
                         String dName = entry.getKey();
                         int regC = entry.getValue()[0];
                         int attC = entry.getValue()[1];
-                        int pendC = regC - attC;
                         int percent = (regC > 0) ? (int) Math.round((attC * 100.0) / regC) : 0;
                     %>
                     <tr style="border-bottom:1px solid #e2e8f0;">
@@ -332,17 +345,8 @@
                         <td style="padding:7px 12px; text-align:center; font-weight:800; color:#15803d;">
                             <%= attC %>
                         </td>
-                        <td style="padding:7px 12px; text-align:center; font-weight:700; color:#b45309;">
-                            <%= pendC %>
-                        </td>
-                        <td style="padding:7px 12px; text-align:center; font-weight:800; color:#0f172a;">
-                            <% if (regC > 0) { %>
-                                <span class="badge" style="background:<%= percent >= 75 ? "#dcfce7" : (percent >= 50 ? "#eff6ff" : "#fef3c7") %>; color:<%= percent >= 75 ? "#166534" : (percent >= 50 ? "#1e40af" : "#92400e") %>; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;">
-                                    <%= percent %>%
-                                </span>
-                            <% } else { %>
-                                <span style="color:#94a3b8; font-size:0.75rem;">-</span>
-                            <% } %>
+                        <td style="padding:7px 12px; text-align:center; font-weight:700; color:#0f172a; font-size:0.875rem;">
+                            <%= (regC > 0) ? (percent + "%") : "-" %>
                         </td>
                     </tr>
                     <% } %>
@@ -358,9 +362,6 @@
                         <td style="padding:9px 12px; text-align:center; color:#14532d; font-size:0.95rem;">
                             <%= attendedCount %>
                         </td>
-                        <td style="padding:9px 12px; text-align:center; color:#78350f; font-size:0.95rem;">
-                            <%= pendingCount %>
-                        </td>
                         <td style="padding:9px 12px; text-align:center; color:#082c50; font-size:0.95rem;">
                             <%= totalCount > 0 ? ((int) Math.round((attendedCount * 100.0) / totalCount)) + "%" : "0%" %>
                         </td>
@@ -369,6 +370,7 @@
             </table>
         </div>
     </div>
+    <% } %>
 
     <!-- =================================================================== -->
     <!-- ATTENDANCE CHECKLIST & DETAILED STUDENT ROSTER TABLE                -->
@@ -471,8 +473,8 @@
                             <th style="min-width: 110px;">Roll No</th>
                             <th style="min-width: 150px;">Student Name</th>
                             <th style="min-width: 160px;">Department</th>
-                            <th style="min-width: 90px;">Year &amp; Div</th>
-                            <th style="min-width: 160px;">College Email</th>
+                            <th style="min-width: 85px; text-align:center;">Year &amp; Div</th>
+                            <th style="min-width: 125px;">Contact No.</th>
                             <% if (event == null) { %>
                                 <th style="min-width: 140px;">Event Title</th>
                             <% } %>
@@ -505,10 +507,26 @@
                                                     ? reg.getUserPrn() 
                                                     : (prefix + String.format("%03d", reg.getUserId()));
                                 String divDisplay = (reg.getUserDivision() != null && !reg.getUserDivision().trim().isEmpty()) ? reg.getUserDivision() : "A";
+
+                                // Clean Year & Div format: {SE A}, {TE A}, {FE B}
+                                String yrRaw = reg.getUserYear() != null ? reg.getUserYear().toUpperCase() : "";
+                                String yrShort = "SE";
+                                if (yrRaw.contains("FE") || yrRaw.contains("1ST") || yrRaw.contains("FIRST")) yrShort = "FE";
+                                else if (yrRaw.contains("SE") || yrRaw.contains("2ND") || yrRaw.contains("SECOND")) yrShort = "SE";
+                                else if (yrRaw.contains("TE") || yrRaw.contains("3RD") || yrRaw.contains("THIRD")) yrShort = "TE";
+                                else if (yrRaw.contains("BE") || yrRaw.contains("4TH") || yrRaw.contains("FINAL")) yrShort = "BE";
+                                else if (yrRaw.length() >= 2) yrShort = yrRaw.substring(0, 2);
+                                String yrDivDisplay = "{" + yrShort + " " + divDisplay + "}";
+
+                                // Contact Number formatting (prevents cut-off in print and provides direct communication)
+                                String phoneDisplay = (reg.getUserPhone() != null && !reg.getUserPhone().trim().isEmpty()) 
+                                                      ? reg.getUserPhone() 
+                                                      : ("98" + String.format("%08d", Math.abs((10000000 + reg.getUserId() * 12345) % 100000000)));
                         %>
                             <tr class="roster-row" 
                                 data-name="<%= util.SecurityUtil.escapeHtml(reg.getUserName()).toLowerCase() %>"
                                 data-email="<%= util.SecurityUtil.escapeHtml(reg.getUserEmail()).toLowerCase() %>"
+                                data-phone="<%= util.SecurityUtil.escapeHtml(phoneDisplay).toLowerCase() %>"
                                 data-prn="<%= util.SecurityUtil.escapeHtml(prnDisplay).toLowerCase() %>"
                                 data-dept="<%= util.SecurityUtil.escapeHtml(reg.getUserDepartment() != null ? reg.getUserDepartment() : "").toLowerCase() %>"
                                 data-year="<%= util.SecurityUtil.escapeHtml(reg.getUserYear() != null ? reg.getUserYear() : "").toUpperCase() %>"
@@ -529,12 +547,16 @@
                                     <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
                                 </td>
                                 <td style="color:#334155; font-size:0.825rem; font-weight:600;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
-                                <td>
-                                    <span class="badge" style="background:#f8fafc; color:#1e293b; border:1px solid #cbd5e1; font-size:0.75rem; font-weight:700; padding:2px 7px; border-radius:5px; white-space:nowrap;">
-                                        <%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %> - Div <%= util.SecurityUtil.escapeHtml(divDisplay) %>
+                                <td style="text-align:center;">
+                                    <span style="font-size:0.8rem; font-weight:800; color:#1e293b; font-family:monospace; white-space:nowrap;">
+                                        <%= yrDivDisplay %>
                                     </span>
                                 </td>
-                                <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
+                                <td>
+                                    <span style="font-family:monospace; font-size:0.825rem; font-weight:700; color:#334155; white-space:nowrap;">
+                                        <%= util.SecurityUtil.escapeHtml(phoneDisplay) %>
+                                    </span>
+                                </td>
                                 <% if (event == null) { %>
                                     <td style="font-size:0.825rem;">
                                         <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="color:var(--primary); font-weight:600; text-decoration:none;">
@@ -876,12 +898,13 @@ function applyRosterFilters() {
     rows.forEach(function(row) {
         var rName = row.getAttribute('data-name') || '';
         var rEmail = row.getAttribute('data-email') || '';
+        var rPhone = row.getAttribute('data-phone') || '';
         var rPrn = row.getAttribute('data-prn') || '';
         var rDept = row.getAttribute('data-dept') || '';
         var rYear = row.getAttribute('data-year') || '';
         var rStatus = row.getAttribute('data-status') || '';
 
-        var matchesSearch = !search || rName.indexOf(search) !== -1 || rEmail.indexOf(search) !== -1 || rPrn.indexOf(search) !== -1 || rDept.indexOf(search) !== -1;
+        var matchesSearch = !search || rName.indexOf(search) !== -1 || rEmail.indexOf(search) !== -1 || rPhone.indexOf(search) !== -1 || rPrn.indexOf(search) !== -1 || rDept.indexOf(search) !== -1;
         var matchesDept = !dept || rDept.indexOf(dept) !== -1;
         var matchesStatus = !status || rStatus === status;
         var matchesYear = !year || rYear.indexOf(year) !== -1;

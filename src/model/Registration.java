@@ -22,6 +22,7 @@ public class Registration {
     private String userYear;
     private String userDivision;
     private String userPrn;
+    private String userPhone;
 
     private String eventTitle;
     private Date eventDate;
@@ -65,6 +66,9 @@ public class Registration {
 
     public String getUserPrn() { return (userPrn != null) ? userPrn : ""; }
     public void setUserPrn(String userPrn) { this.userPrn = userPrn; }
+
+    public String getUserPhone() { return (userPhone != null && !userPhone.trim().isEmpty()) ? userPhone : ""; }
+    public void setUserPhone(String userPhone) { this.userPhone = userPhone; }
 
     public Timestamp getAttendedAt() { return attendedAt; }
     public void setAttendedAt(Timestamp attendedAt) { this.attendedAt = attendedAt; }

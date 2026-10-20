@@ -278,7 +278,7 @@ public class RegistrationDAO {
         List<Registration> list = new ArrayList<>();
         String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
-                + "u.division AS user_division, u.prn AS user_prn, "
+                + "u.division AS user_division, u.prn AS user_prn, u.phone AS user_phone, "
                 + "e.title AS event_title "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -305,6 +305,7 @@ public class RegistrationDAO {
                     reg.setUserYear(rs.getString("user_year"));
                     try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
                     try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
+                    try { reg.setUserPhone(rs.getString("user_phone")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
 
                     list.add(reg);
@@ -323,7 +324,7 @@ public class RegistrationDAO {
         List<Registration> list = new ArrayList<>();
         String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
-                + "u.division AS user_division, u.prn AS user_prn, "
+                + "u.division AS user_division, u.prn AS user_prn, u.phone AS user_phone, "
                 + "e.title AS event_title, e.category AS event_category "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -351,6 +352,7 @@ public class RegistrationDAO {
                     reg.setUserYear(rs.getString("user_year"));
                     try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
                     try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
+                    try { reg.setUserPhone(rs.getString("user_phone")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
                     reg.setEventCategory(rs.getString("event_category"));
 
@@ -371,7 +373,7 @@ public class RegistrationDAO {
         if (clubName == null) return list;
         String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
-                + "u.division AS user_division, u.prn AS user_prn, "
+                + "u.division AS user_division, u.prn AS user_prn, u.phone AS user_phone, "
                 + "e.title AS event_title, e.category AS event_category "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -400,6 +402,7 @@ public class RegistrationDAO {
                     reg.setUserYear(rs.getString("user_year"));
                     try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
                     try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
+                    try { reg.setUserPhone(rs.getString("user_phone")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
                     reg.setEventCategory(rs.getString("event_category"));
 
@@ -420,7 +423,7 @@ public class RegistrationDAO {
         if (clubName == null) return list;
         String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
-                + "u.division AS user_division, u.prn AS user_prn, "
+                + "u.division AS user_division, u.prn AS user_prn, u.phone AS user_phone, "
                 + "e.title AS event_title "
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
@@ -448,6 +451,7 @@ public class RegistrationDAO {
                     reg.setUserYear(rs.getString("user_year"));
                     try { reg.setUserDivision(rs.getString("user_division")); } catch (Exception ignored) {}
                     try { reg.setUserPrn(rs.getString("user_prn")); } catch (Exception ignored) {}
+                    try { reg.setUserPhone(rs.getString("user_phone")); } catch (Exception ignored) {}
                     reg.setEventTitle(rs.getString("event_title"));
 
                     list.add(reg);
