@@ -21,10 +21,6 @@ $singleDeptLines = & curl.exe -s -b $cookieFile "$baseUrl/admin/registrations?ev
 $singleDeptHtml = [string]($singleDeptLines -join "`n")
 
 Write-Host "Single dept event has branch-summary-section: $($singleDeptHtml.Contains('branch-summary-section'))" -ForegroundColor Magenta
-if ($singleDeptHtml.Contains('branch-summary-section')) {
-    $match = [regex]::Match($singleDeptHtml, '(\.branch-summary-section|<div class="branch-summary-section")')
-    Write-Host "Matched pattern: $($match.Value)" -ForegroundColor Yellow
-}
 
 # 5. Cleanup cookies
 if (Test-Path $cookieFile) { Remove-Item $cookieFile }
@@ -39,12 +35,13 @@ $checks = @(
     @{ Name = "Roll No CSEA173 present"; Result = $regHtml.Contains("CSEA173") },
     @{ Name = "Roll No CSEA045 present"; Result = $regHtml.Contains("CSEA045") },
     @{ Name = "Roll No AIMLA160 present"; Result = $regHtml.Contains("AIMLA160") },
+    @{ Name = "Roll No box/badge removed"; Result = -not $regHtml.Contains("roll-badge") },
     @{ Name = "Contact No Header present"; Result = $regHtml.Contains("Contact No.") },
     @{ Name = "College Email Header removed from student table"; Result = -not $regHtml.Contains("<th>College Email</th>") -and -not $regHtml.Contains("min-width: 160px;'>College Email") },
     @{ Name = "Student Phone 9820145812 present"; Result = $regHtml.Contains("9820145812") },
-    @{ Name = "Clean Year-Div format {SE A} present"; Result = $regHtml.Contains("{SE A}") },
-    @{ Name = "Clean Year-Div format {TE A} present"; Result = $regHtml.Contains("{TE A}") },
-    @{ Name = "Clean Year-Div format {FE B} present"; Result = $regHtml.Contains("{FE B}") },
+    @{ Name = "Clean Year-Div format SE A without curly braces"; Result = $regHtml.Contains("SE A") -and -not $regHtml.Contains("{SE A}") },
+    @{ Name = "Clean Year-Div format TE A without curly braces"; Result = $regHtml.Contains("TE A") -and -not $regHtml.Contains("{TE A}") },
+    @{ Name = "Clean Year-Div format FE B without curly braces"; Result = $regHtml.Contains("FE B") -and -not $regHtml.Contains("{FE B}") },
     @{ Name = "Print Official Header present"; Result = $regHtml.Contains("print-official-header") },
     @{ Name = "College Name LTCE in Letterhead"; Result = $regHtml.Contains("Lokmanya Tilak College of Engineering") },
     @{ Name = "Branch-Wise Distribution Table on Overall Event"; Result = $regHtml.Contains("Branch-Wise Registration &amp; Attendance Breakdown") },
@@ -56,7 +53,9 @@ $checks = @(
     @{ Name = "HOD / Principal Sign block"; Result = $regHtml.Contains("Head of Department / Principal") },
     @{ Name = "@media print styles defined"; Result = $regHtml.Contains("@media print") },
     @{ Name = "Suppresses .app-header in print"; Result = $regHtml.Contains(".app-header,") },
-    @{ Name = "Dynamic IST Print Time element present"; Result = $regHtml.Contains('id="printGeneratedTime"') }
+    @{ Name = "Dynamic IST Print Time element present"; Result = $regHtml.Contains('id="printGeneratedTime"') },
+    @{ Name = "Anti-cutoff table-layout fixed present in CSS"; Result = $regHtml.Contains("table-layout: fixed !important") },
+    @{ Name = "Compact print status present"; Result = $regHtml.Contains("print-only-status") }
 )
 
 $allPassed = $true
@@ -70,7 +69,7 @@ foreach ($chk in $checks) {
 }
 
 if ($allPassed) {
-    Write-Host "`nAll print roster, contact no, {SE A} format, and conditional breakdown checks PASSED! ($($checks.Count)/$($checks.Count) GREEN)" -ForegroundColor Green
+    Write-Host "`nAll print roster, clean format, unboxed roll no, and anti-cutoff checks PASSED! ($($checks.Count)/$($checks.Count) GREEN)" -ForegroundColor Green
     exit 0
 } else {
     Write-Host "`nSome checks failed." -ForegroundColor Red

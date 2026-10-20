@@ -469,21 +469,21 @@
                                     <input type="checkbox" id="masterCheckbox" onclick="masterCheckboxToggle(this.checked)" title="Select/Deselect All Visible">
                                 </th>
                             <% } %>
-                            <th style="width: 45px; text-align:center;">#</th>
-                            <th style="min-width: 110px;">Roll No</th>
-                            <th style="min-width: 150px;">Student Name</th>
-                            <th style="min-width: 160px;">Department</th>
-                            <th style="min-width: 85px; text-align:center;">Year &amp; Div</th>
-                            <th style="min-width: 125px;">Contact No.</th>
+                            <th class="col-num" style="width: 4%; text-align:center;">#</th>
+                            <th class="col-roll" style="width: 12%; text-align:center;">Roll No</th>
+                            <th class="col-name" style="width: 21%;">Student Name</th>
+                            <th class="col-dept" style="width: 23%;">Department</th>
+                            <th class="col-year" style="width: 10%; text-align:center;">Year &amp; Div</th>
+                            <th class="col-contact" style="width: 13%; text-align:center;">Contact No.</th>
                             <% if (event == null) { %>
-                                <th style="min-width: 140px;">Event Title</th>
+                                <th class="col-event" style="width: 14%;">Event Title</th>
                             <% } %>
                             <th class="no-print" style="min-width: 110px;">Registered At</th>
-                            <th style="min-width: 140px;">Attendance Status</th>
+                            <th class="col-status" style="width: 9%; text-align:center;">Attendance</th>
                             <% if (!adminUser.isAdmin()) { %>
                                 <th class="action-col" style="text-align:right; min-width: 100px;">Quick Toggle</th>
                             <% } %>
-                            <th class="print-only-col" style="width: 120px; text-align:center;">Student Sign</th>
+                            <th class="print-only-col col-sign" style="width: 8%; text-align:center;">Sign</th>
                         </tr>
                     </thead>
                     <tbody id="attendeesTableBody">
@@ -508,7 +508,7 @@
                                                     : (prefix + String.format("%03d", reg.getUserId()));
                                 String divDisplay = (reg.getUserDivision() != null && !reg.getUserDivision().trim().isEmpty()) ? reg.getUserDivision() : "A";
 
-                                // Clean Year & Div format: {SE A}, {TE A}, {FE B}
+                                // Clean Year & Div format: SE A, TE A, FE B
                                 String yrRaw = reg.getUserYear() != null ? reg.getUserYear().toUpperCase() : "";
                                 String yrShort = "SE";
                                 if (yrRaw.contains("FE") || yrRaw.contains("1ST") || yrRaw.contains("FIRST")) yrShort = "FE";
@@ -516,7 +516,7 @@
                                 else if (yrRaw.contains("TE") || yrRaw.contains("3RD") || yrRaw.contains("THIRD")) yrShort = "TE";
                                 else if (yrRaw.contains("BE") || yrRaw.contains("4TH") || yrRaw.contains("FINAL")) yrShort = "BE";
                                 else if (yrRaw.length() >= 2) yrShort = yrRaw.substring(0, 2);
-                                String yrDivDisplay = "{" + yrShort + " " + divDisplay + "}";
+                                String yrDivDisplay = yrShort + " " + divDisplay;
 
                                 // Contact Number formatting (prevents cut-off in print and provides direct communication)
                                 String phoneDisplay = (reg.getUserPhone() != null && !reg.getUserPhone().trim().isEmpty()) 
@@ -538,21 +538,21 @@
                                     </td>
                                 <% } %>
                                 <td style="text-align:center; font-weight:700;"><%= idx++ %></td>
-                                <td>
-                                    <span class="badge roll-badge" style="background:#f8fafc; color:#0f172a; font-size:0.8rem; font-family:monospace; font-weight:800; padding:3px 8px; border-radius:5px; border:1px solid #cbd5e1; white-space:nowrap; letter-spacing:0.04em;">
+                                <td style="text-align:center;">
+                                    <span class="roll-text" style="font-family:monospace; font-size:0.85rem; font-weight:800; color:#0f172a; letter-spacing:0.02em;">
                                         <%= util.SecurityUtil.escapeHtml(prnDisplay) %>
                                     </span>
                                 </td>
                                 <td>
-                                    <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
+                                    <strong style="color:var(--ltce-navy); font-size:0.875rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
                                 </td>
-                                <td style="color:#334155; font-size:0.825rem; font-weight:600;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
+                                <td style="color:#334155; font-size:0.8rem; font-weight:600; line-height:1.25;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
                                 <td style="text-align:center;">
-                                    <span style="font-size:0.8rem; font-weight:800; color:#1e293b; font-family:monospace; white-space:nowrap;">
-                                        <%= yrDivDisplay %>
+                                    <span style="font-size:0.825rem; font-weight:700; color:#1e293b; white-space:nowrap;">
+                                        <%= util.SecurityUtil.escapeHtml(yrDivDisplay) %>
                                     </span>
                                 </td>
-                                <td>
+                                <td style="text-align:center;">
                                     <span style="font-family:monospace; font-size:0.825rem; font-weight:700; color:#334155; white-space:nowrap;">
                                         <%= util.SecurityUtil.escapeHtml(phoneDisplay) %>
                                     </span>
@@ -565,14 +565,20 @@
                                     </td>
                                 <% } %>
                                 <td class="no-print" style="font-size:0.8rem; color:#64748b; white-space:nowrap;"><%= reg.getFormattedRegisteredAt() %></td>
-                                <td>
+                                <td style="text-align:center;">
                                     <% if (isAttended) { %>
-                                        <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
+                                        <span class="attendance-badge-present no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
                                             &#10003; Present (Duty Leave)
                                         </span>
+                                        <span class="print-only-status" style="display:none; font-weight:800; color:#15803d; font-size:8pt;">
+                                            Present
+                                        </span>
                                     <% } else { %>
-                                        <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#fef3c7; color:#92400e; border:1px solid #fde68a; white-space:nowrap;">
+                                        <span class="attendance-badge-pending no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#fef3c7; color:#92400e; border:1px solid #fde68a; white-space:nowrap;">
                                             &#9203; Pending Check-in
+                                        </span>
+                                        <span class="print-only-status" style="display:none; font-weight:700; color:#92400e; font-size:8pt;">
+                                            Pending
                                         </span>
                                     <% } %>
                                 </td>
@@ -721,15 +727,15 @@
     /* Page Configuration */
     @page {
         size: A4 portrait;
-        margin: 10mm 12mm 14mm 12mm;
+        margin: 8mm 8mm 10mm 8mm;
     }
 
     body {
         background: #fff !important;
         color: #000 !important;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
-        font-size: 9.5pt !important;
-        line-height: 1.3 !important;
+        font-size: 9pt !important;
+        line-height: 1.25 !important;
         margin: 0 !important;
         padding: 0 !important;
         -webkit-print-color-adjust: exact !important;
@@ -746,12 +752,12 @@
     /* Reveal official printable elements */
     .print-official-header {
         display: block !important;
-        margin-bottom: 14px !important;
+        margin-bottom: 12px !important;
     }
 
     .print-official-footer {
         display: block !important;
-        margin-top: 24px !important;
+        margin-top: 20px !important;
         page-break-inside: avoid !important;
     }
 
@@ -759,33 +765,38 @@
         display: table-cell !important;
     }
 
+    .print-only-status {
+        display: inline-block !important;
+    }
+
     /* Format Branch Summary Section for Print */
     .branch-summary-section {
         box-shadow: none !important;
         border: 1.5px solid #082c50 !important;
         border-radius: 4px !important;
-        padding: 8px 10px !important;
-        margin-bottom: 14px !important;
+        padding: 6px 8px !important;
+        margin-bottom: 12px !important;
         background: #fff !important;
         page-break-inside: avoid !important;
     }
 
     .branch-summary-section h3 {
-        font-size: 10pt !important;
+        font-size: 9.5pt !important;
         color: #082c50 !important;
-        margin-bottom: 6px !important;
+        margin-bottom: 5px !important;
     }
 
     .branch-stats-table {
         border-collapse: collapse !important;
         width: 100% !important;
+        table-layout: fixed !important;
         font-size: 8pt !important;
     }
 
     .branch-stats-table th,
     .branch-stats-table td {
         border: 1px solid #475569 !important;
-        padding: 4px 6px !important;
+        padding: 4px 5px !important;
         color: #000 !important;
     }
 
@@ -812,39 +823,43 @@
 
     #attendeesTable {
         width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
         border-collapse: collapse !important;
-        font-size: 8.5pt !important;
+        font-size: 8pt !important;
         color: #000 !important;
+        box-sizing: border-box !important;
     }
 
     #attendeesTable th {
         border: 1.5px solid #082c50 !important;
         background: #f1f5f9 !important;
         color: #082c50 !important;
-        padding: 6px 5px !important;
+        padding: 5px 3px !important;
         font-weight: 800 !important;
-        font-size: 8pt !important;
+        font-size: 7.5pt !important;
+        overflow: hidden !important;
+        word-wrap: break-word !important;
     }
 
     #attendeesTable td {
         border: 1px solid #64748b !important;
-        padding: 5px 6px !important;
+        padding: 4px 3px !important;
         color: #000 !important;
         vertical-align: middle !important;
+        overflow: hidden !important;
+        word-wrap: break-word !important;
     }
 
     #attendeesTable tbody tr {
         page-break-inside: avoid !important;
     }
 
-    /* Print Badge overrides */
-    .roll-badge {
+    /* Print text overrides */
+    .roll-text {
         font-family: monospace !important;
         font-weight: 800 !important;
-        font-size: 8.5pt !important;
-        border: 1px solid #334155 !important;
-        padding: 1px 4px !important;
-        background: #f8fafc !important;
+        font-size: 8pt !important;
         color: #000 !important;
     }
 
