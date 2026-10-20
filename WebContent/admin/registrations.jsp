@@ -176,16 +176,16 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </div>
 
-                        <!-- Department Filter -->
+                        <!-- Department Filter (Authentic LTCE Departments) -->
                         <select id="filterDept" onchange="applyRosterFilters()" style="padding: 6px 10px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px; background:#fff; cursor:pointer;">
                             <option value="">All Departments</option>
                             <option value="Computer Engineering">Computer Engineering</option>
-                            <option value="AI & ML">CSE (AI &amp; ML)</option>
-                            <option value="Data Science">CSE (Data Science)</option>
-                            <option value="Mechanical">Mechanical Engineering</option>
-                            <option value="Civil">Civil Engineering</option>
-                            <option value="Electronics">Electronics &amp; Telecom</option>
-                            <option value="Information Technology">Information Technology</option>
+                            <option value="CSE (AI & ML)">CSE (AI &amp; ML)</option>
+                            <option value="CSE (Data Science)">CSE (Data Science)</option>
+                            <option value="CSE (IoT & Cyber Security)">CSE (IoT &amp; Cyber Security)</option>
+                            <option value="Electronics & Telecom">Electronics &amp; Telecom (EXTC)</option>
+                            <option value="Mechanical Engineering">Mechanical Engineering</option>
+                            <option value="Electrical Engineering">Electrical Engineering</option>
                         </select>
 
                         <!-- Status Filter -->
@@ -252,14 +252,15 @@
                                     <input type="checkbox" id="masterCheckbox" onclick="masterCheckboxToggle(this.checked)" title="Select/Deselect All Visible">
                                 </th>
                             <% } %>
-                            <th style="width: 50px;">#</th>
-                            <th style="min-width: 170px;">Student Name &amp; PRN</th>
-                            <th style="min-width: 180px;">College Email</th>
-                            <th style="min-width: 170px;">Department</th>
+                            <th style="width: 45px;">#</th>
+                            <th style="min-width: 150px;">Student Name</th>
+                            <th style="min-width: 120px;">Roll No</th>
+                            <th style="min-width: 170px;">College Email</th>
+                            <th style="min-width: 160px;">Department</th>
                             <th style="min-width: 110px;">Academic Year</th>
                             <th style="min-width: 80px;">Division</th>
-                            <th style="min-width: 160px;">Event Title</th>
-                            <th style="min-width: 130px;">Registered At</th>
+                            <th style="min-width: 150px;">Event Title</th>
+                            <th style="min-width: 120px;">Registered At</th>
                             <th style="min-width: 150px;">Attendance Status</th>
                             <% if (!adminUser.isAdmin()) { %>
                                 <th style="text-align:right; min-width: 110px;">Quick Toggle</th>
@@ -271,7 +272,7 @@
                             int idx = 1;
                             for (Registration reg : attendees) { 
                                 boolean isAttended = reg.isAttended();
-                                String prnDisplay = (reg.getUserPrn() != null && !reg.getUserPrn().trim().isEmpty()) ? reg.getUserPrn() : ("PRN-" + reg.getUserId());
+                                String prnDisplay = (reg.getUserPrn() != null && !reg.getUserPrn().trim().isEmpty()) ? reg.getUserPrn() : ("AIMLA" + String.format("%03d", reg.getUserId()));
                                 String divDisplay = (reg.getUserDivision() != null && !reg.getUserDivision().trim().isEmpty()) ? reg.getUserDivision() : "A";
                         %>
                             <tr class="roster-row" 
@@ -290,21 +291,21 @@
                                 <td><%= idx++ %></td>
                                 <td>
                                     <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
-                                    <div style="margin-top:2px;">
-                                        <span class="badge" style="background:#f1f5f9; color:#475569; font-size:0.7rem; font-family:monospace; padding:1px 6px; border-radius:4px; border:1px solid #e2e8f0;">
-                                            <%= util.SecurityUtil.escapeHtml(prnDisplay) %>
-                                        </span>
-                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge" style="background:#f8fafc; color:#0f172a; font-size:0.78rem; font-family:monospace; font-weight:800; padding:3px 8px; border-radius:5px; border:1px solid #cbd5e1; white-space:nowrap; letter-spacing:0.04em;">
+                                        <%= util.SecurityUtil.escapeHtml(prnDisplay) %>
+                                    </span>
                                 </td>
                                 <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
                                 <td style="color:#334155; font-size:0.825rem; font-weight:600;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
                                 <td>
-                                    <span class="badge" style="background:#f8fafc; color:#1e293b; border:1px solid #cbd5e1; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:6px;">
+                                    <span class="badge" style="background:#f8fafc; color:#1e293b; border:1px solid #cbd5e1; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:6px; white-space:nowrap;">
                                         <%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %>
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="badge" style="background:#fef3c7; color:#92400e; font-size:0.725rem; font-weight:800; padding:2px 8px; border-radius:6px; border:1px solid #fde68a;">
+                                    <span class="badge" style="background:#fef3c7; color:#92400e; font-size:0.725rem; font-weight:800; padding:2px 8px; border-radius:6px; border:1px solid #fde68a; white-space:nowrap;">
                                         Div <%= util.SecurityUtil.escapeHtml(divDisplay) %>
                                     </span>
                                 </td>
@@ -313,14 +314,14 @@
                                         <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>
                                     </a>
                                 </td>
-                                <td style="font-size:0.8rem; color:#64748b;"><%= reg.getFormattedRegisteredAt() %></td>
+                                <td style="font-size:0.8rem; color:#64748b; white-space:nowrap;"><%= reg.getFormattedRegisteredAt() %></td>
                                 <td>
                                     <% if (isAttended) { %>
-                                        <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0;">
+                                        <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
                                             &#10003; Present (Duty Leave)
                                         </span>
                                     <% } else { %>
-                                        <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:600; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#fef3c7; color:#92400e; border:1px solid #fde68a;">
+                                        <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:600; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#fef3c7; color:#92400e; border:1px solid #fde68a; white-space:nowrap;">
                                             &#9203; Pending Check-in
                                         </span>
                                     <% } %>
@@ -342,7 +343,7 @@
                         <%  } 
                            } else { %>
                             <tr>
-                                <td colspan="<%= adminUser.isAdmin() ? 9 : 11 %>" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
+                                <td colspan="<%= adminUser.isAdmin() ? 10 : 12 %>" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
                                     <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:380px; margin:0 auto;">
                                         <div style="width:48px; height:48px; border-radius:50%; background:#f8fafc; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8; margin-bottom:0.75rem;">
                                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>

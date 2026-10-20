@@ -1148,7 +1148,7 @@
                                     <strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
                                     <% if (reg.getUserPrn() != null && !reg.getUserPrn().trim().isEmpty()) { %>
                                         <div style="margin-top:2px;">
-                                            <span class="badge" style="background:#f1f5f9; color:#475569; font-size:0.7rem; font-family:monospace; padding:1px 5px; border-radius:4px; border:1px solid #e2e8f0;"><%= util.SecurityUtil.escapeHtml(reg.getUserPrn()) %></span>
+                                            <span class="badge" style="background:#f8fafc; color:#0f172a; font-size:0.75rem; font-family:monospace; font-weight:800; padding:2px 7px; border-radius:4px; border:1px solid #cbd5e1; white-space:nowrap; letter-spacing:0.04em;"><%= util.SecurityUtil.escapeHtml(reg.getUserPrn()) %></span>
                                         </div>
                                     <% } %>
                                 </td>
