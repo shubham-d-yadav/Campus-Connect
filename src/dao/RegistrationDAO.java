@@ -442,4 +442,35 @@ public class RegistrationDAO {
         }
         return list;
     }
+
+    /**
+     * Updates attendance status for a registration record with IDOR protection.
+     * Only allows Super Admin or the authorized president of the event's organizing club.
+     */
+    public boolean updateAttendanceStatus(int registrationId, String newStatus, String clubName, boolean isAdmin) {
+        if (registrationId <= 0 || newStatus == null) return false;
+        String cleanStatus = "ATTENDED".equalsIgnoreCase(newStatus) ? "ATTENDED" : "CONFIRMED";
+
+        String sql;
+        if (isAdmin) {
+            sql = "UPDATE registrations SET status = ? WHERE id = ?";
+        } else {
+            sql = "UPDATE registrations SET status = ? WHERE id = ? AND event_id IN ("
+                    + "  SELECT id FROM events WHERE LOWER(organizer_name) LIKE ?"
+                    + ")";
+        }
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, cleanStatus);
+            ps.setInt(2, registrationId);
+            if (!isAdmin) {
+                ps.setString(3, "%" + (clubName != null ? clubName.trim().toLowerCase() : "") + "%");
+            }
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[RegistrationDAO.updateAttendanceStatus] " + e.getMessage());
+            return false;
+        }
+    }
 }

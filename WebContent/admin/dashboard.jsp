@@ -40,11 +40,46 @@
 %>
 <jsp:include page="../includes/header.jsp" />
 
+<style>
+/* Dynamic Club Theme Engine */
+:root {
+    --club-theme: <%= themeColor %>;
+    --club-theme-bg: <%= themeLightBg %>;
+}
+.console-nav-bar .tab-btn.active {
+    background: <%= themeColor %> !important;
+    border-color: <%= themeColor %> !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px <%= themeColor %>44 !important;
+}
+.console-nav-bar .tab-btn:hover:not(.active) {
+    border-color: <%= themeColor %>66 !important;
+    color: <%= themeColor %> !important;
+}
+.console-nav-bar .tab-btn.active .tab-badge {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+}
+.btn-club-primary {
+    background: <%= themeColor %> !important;
+    border-color: <%= themeColor %> !important;
+    color: #ffffff !important;
+}
+.metric-card {
+    border-top: 3px solid <%= themeColor %>33 !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -4px <%= themeColor %>20 !important;
+}
+</style>
+
 <div class="container">
 
     <!-- Admin Top Banner / Club Council Portal Hero -->
-    <div style="position:relative; overflow:hidden; background: <%= themeLightBg %>; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem 1.75rem; margin-bottom: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.03); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
-        <div style="position: absolute; top:0; left:0; right:0; height: 5px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
+    <div style="position:relative; overflow:hidden; background: <%= themeLightBg %>; border: 1.5px solid <%= themeColor %>33; border-radius: 14px; padding: 1.75rem 2rem; margin-bottom: 2rem; box-shadow: 0 8px 24px <%= themeColor %>14; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
+        <div style="position: absolute; top:0; left:0; right:0; height: 6px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
         <div style="display:flex; align-items:center; gap:1.25rem;">
             <% if (adminUser.isClubPresident()) { %>
                 <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex-shrink: 0;">
@@ -68,6 +103,30 @@
                         Central faculty governance across all LTCE clubs, event moderation, student attendee rosters, and leadership transitions.
                     <% } else { %>
                         Official council portal for <strong><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></strong> &bull; <%= "ORGANIZER".equalsIgnoreCase(adminUser.getSlotType()) ? "Organizer" : (adminUser.isCoLead() ? "Co-Lead" : "President") %> (<%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %>).
+                <% if (adminUser.isClubPresident() && clubProfile != null) { %>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                        <% if (clubProfile.getWebsiteUrl() != null && !clubProfile.getWebsiteUrl().trim().isEmpty()) { %>
+                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getWebsiteUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:<%= themeColor %>; background:#fff; border:1px solid <%= themeColor %>44; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Official Club Portal">
+                                ðŸŒ Portal
+                            </a>
+                        <% } %>
+                        <% if (clubProfile.getInstagramUrl() != null && !clubProfile.getInstagramUrl().trim().isEmpty()) { %>
+                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getInstagramUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#e1306c; background:#fff; border:1px solid #fecdd3; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified Instagram">
+                                ðŸ“· Instagram
+                            </a>
+                        <% } %>
+                        <% if (clubProfile.getLinkedinUrl() != null && !clubProfile.getLinkedinUrl().trim().isEmpty()) { %>
+                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getLinkedinUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#0a66c2; background:#fff; border:1px solid #bfdbfe; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified LinkedIn">
+                                ðŸ’¼ LinkedIn
+                            </a>
+                        <% } %>
+                        <% if (clubProfile.getTwitterUrl() != null && !clubProfile.getTwitterUrl().trim().isEmpty()) { %>
+                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getTwitterUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#0f172a; background:#fff; border:1px solid #cbd5e1; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified X / Twitter">
+                                ð• Twitter
+                            </a>
+                        <% } %>
+                    </div>
+                <% } %>
                     <% } %>
                 </p>
             </div>
@@ -406,7 +465,7 @@
                     </div>
                     <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary btn-sm" style="font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>; display:inline-flex; align-items:center; gap:6px;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>+ Post New Event</span>
+                        <span>Post New Event</span>
                     </a>
                 </div>
             </div>
@@ -900,12 +959,14 @@
                             <th style="min-width: 180px;">Department &amp; Year</th>
                             <th style="min-width: 200px;">Event</th>
                             <th style="min-width: 140px;">Registered At</th>
-                            <th>Status</th>
+                            <th>Status &amp; Attendance</th>
+                            <th style="text-align:right; min-width: 120px;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <% if (recentRegs != null && !recentRegs.isEmpty()) { 
                             for (Registration reg : recentRegs) { 
+                                boolean isAttended = "ATTENDED".equalsIgnoreCase(reg.getStatus());
                         %>
                             <tr>
                                 <td><strong style="color:var(--ltce-navy);"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong></td>
@@ -918,13 +979,32 @@
                                 </td>
                                 <td style="font-size:0.8rem; color:#64748b;"><%= reg.getFormattedRegisteredAt() %></td>
                                 <td>
-                                    <span class="seat-status-pill open" style="font-size:0.725rem;">&#10003; <%= util.SecurityUtil.escapeHtml(reg.getStatus()) %></span>
+                                    <% if (isAttended) { %>
+                                        <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
+                                            &#10003; Present (Duty Leave)
+                                        </span>
+                                    <% } else { %>
+                                        <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:600; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
+                                            &#9203; Confirmed (Pending Check-in)
+                                        </span>
+                                    <% } %>
+                                </td>
+                                <td style="text-align:right;">
+                                    <% if (isAttended) { %>
+                                        <button type="button" class="btn btn-outline btn-xs" style="font-size:0.75rem; padding:3px 10px; border-color:#cbd5e1; color:#64748b;" onclick="toggleAttendance(<%= reg.getId() %>, 'CONFIRMED', this)" title="Undo attendance check-in">
+                                            Undo
+                                        </button>
+                                    <% } else { %>
+                                        <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendance(<%= reg.getId() %>, 'ATTENDED', this)" title="Grant verified duty leave attendance">
+                                            &#10003; Mark Present
+                                        </button>
+                                    <% } %>
                                 </td>
                             </tr>
                         <%  } 
                            } else { %>
                             <tr>
-                                <td colspan="6" style="text-align: center; padding: 2.75rem 1.5rem;">
+                                <td colspan="7" style="text-align: center; padding: 2.75rem 1.5rem;">
                                     <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:360px; margin:0 auto;">
                                         <div style="width:50px; height:50px; border-radius:50%; background: #f8fafc; border: 1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8; margin-bottom:0.75rem;">
                                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1361,6 +1441,145 @@ function submitClubLinksForm(e) {
         form.submit();
     });
 }
+// 1-Click Interactive Attendance Check-In Controller
+function toggleAttendance(regId, newStatus, btn) {
+    if (!regId) return;
+    btn.disabled = true;
+    btn.innerText = 'Updating...';
+
+    var params = new URLSearchParams();
+    params.append('registrationId', regId);
+    params.append('newStatus', newStatus);
+    params.append('csrfToken', '<%= csrfToken %>');
+
+    fetch('<%= request.getContextPath() %>/admin/toggle-attendance', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: params.toString()
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.status === 'success') {
+            window.location.reload();
+        } else {
+            alert('Could not update attendance: ' + (data.message || 'Unauthorized'));
+            btn.disabled = false;
+        }
+    })
+    .catch(function(e) {
+        window.location.reload();
+    });
+}
+
+// 1-Click Quick Event Status Controller
+function quickUpdateStatus(eventId, newStatus) {
+    if (!confirm('Change event status to ' + newStatus + '?')) return;
+    var params = new URLSearchParams();
+    params.append('eventId', eventId);
+    params.append('newStatus', newStatus);
+    params.append('csrfToken', '<%= csrfToken %>');
+
+    fetch('<%= request.getContextPath() %>/admin/update-event-status', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: params.toString()
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        window.location.reload();
+    })
+    .catch(function() {
+        window.location.reload();
+    });
+}
+
+// WhatsApp Broadcast Modal Controllers
+var currentWaText = '';
+function openWhatsAppModal(id, title, organizer, date, time, venue, attendance, link) {
+    var fullLink = window.location.origin + link;
+    var text = "ðŸ“¢ *" + title.toUpperCase() + "*\n"
+             + "Organized by *" + organizer + "* â€¢ Lokmanya Tilak College of Engineering\n\n"
+             + "ðŸ“… *Date:* " + date + "\n"
+             + "â° *Time:* " + time + "\n"
+             + "ðŸ“ *Venue:* " + venue + "\n\n"
+             + "ðŸŽ“ *Attendance Policy:* " + attendance + "\n\n"
+             + "ðŸ”— *Register directly via CampusConnect:*\n" + fullLink + "\n\n"
+             + "See you all there! ðŸš€";
+
+    currentWaText = text;
+    document.getElementById('waModalTitle').innerText = title;
+    document.getElementById('waModalPreview').value = text;
+    document.getElementById('waModalShareBtn').href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+    document.getElementById('waCopyFeedback').style.display = 'none';
+
+    var m = document.getElementById('whatsappBroadcastModal');
+    if (m) m.style.display = 'flex';
+}
+
+function closeWhatsAppModal() {
+    var m = document.getElementById('whatsappBroadcastModal');
+    if (m) m.style.display = 'none';
+}
+
+function copyWhatsAppText() {
+    var area = document.getElementById('waModalPreview');
+    area.select();
+    area.setSelectionRange(0, 99999);
+    try {
+        navigator.clipboard.writeText(currentWaText).then(function() {
+            var fb = document.getElementById('waCopyFeedback');
+            fb.style.display = 'inline-block';
+            setTimeout(function() { fb.style.display = 'none'; }, 2500);
+        });
+    } catch(e) {
+        document.execCommand('copy');
+        var fb = document.getElementById('waCopyFeedback');
+        fb.style.display = 'inline-block';
+        setTimeout(function() { fb.style.display = 'none'; }, 2500);
+    }
+}
 </script>
+
+<!-- WhatsApp Broadcast Modal Markup -->
+<div id="whatsappBroadcastModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.65); backdrop-filter:blur(4px); z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+    <div class="card" style="width:100%; max-width:560px; padding:1.75rem; border-radius:14px; box-shadow:0 25px 50px rgba(0,0,0,0.25); background:#fff; position:relative;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
+            <div>
+                <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#15803d; display:flex; align-items:center; gap:8px;">
+                    <span>ðŸ“¢</span>
+                    <span>WhatsApp Flyer &amp; Circular Broadcast</span>
+                </h3>
+                <span id="waModalTitle" style="font-size:0.8rem; color:#64748b; font-weight:600;">Event Title</span>
+            </div>
+            <button type="button" onclick="closeWhatsAppModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8;">&times;</button>
+        </div>
+
+        <p style="font-size:0.825rem; color:#475569; margin-bottom:0.75rem;">
+            This circular is pre-formatted for direct broadcast to LTCE class and department WhatsApp groups.
+        </p>
+
+        <textarea id="waModalPreview" rows="8" readonly class="form-control" style="font-family:monospace; font-size:0.825rem; line-height:1.45; background:#f8fafc; border:1px solid #cbd5e1; margin-bottom:1rem; resize:none;"></textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="waCopyFeedback" style="display:none; font-size:0.8rem; font-weight:700; color:#15803d;">
+                &#10003; Circular copied to clipboard!
+            </span>
+            <div style="display:flex; gap:8px; margin-left:auto;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyWhatsAppText()">
+                    ðŸ“‹ Copy Text
+                </button>
+                <a id="waModalShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="background:#25d366; color:#fff; font-weight:700; border:none; display:inline-flex; align-items:center; gap:6px;">
+                    <span>ðŸš€ Share on WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 
 <jsp:include page="../includes/footer.jsp" />

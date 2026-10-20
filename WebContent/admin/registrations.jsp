@@ -16,6 +16,7 @@
 
     EventDAO eventDAO = new EventDAO();
     List<Event> allEvents = adminUser.isAdmin() ? eventDAO.getAllEventsForAdmin() : eventDAO.getEventsByClub(adminUser.getClubName());
+    String csrfToken = util.SecurityUtil.getOrCreateCsrfToken(session);
 %>
 <jsp:include page="../includes/header.jsp" />
 
@@ -80,7 +81,8 @@
                         <th>Academic Year</th>
                         <th>Event</th>
                         <th>Registered At</th>
-                        <th>Status</th>
+                        <th>Status &amp; Attendance</th>
+                        <th style="text-align:right; min-width:120px;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -97,15 +99,33 @@
                             <td><%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %></td>
                             <td style="font-size:0.8rem; color:var(--text-muted);"><%= reg.getFormattedRegisteredAt() %></td>
                             <td>
-                                <span class="seat-status-pill open" style="font-size:0.75rem;">
-                                    &#10003; <%= util.SecurityUtil.escapeHtml(reg.getStatus()) %>
-                                </span>
+                                <% boolean isAttended = "ATTENDED".equalsIgnoreCase(reg.getStatus()); %>
+                                <% if (isAttended) { %>
+                                    <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
+                                        &#10003; Present (Duty Leave)
+                                    </span>
+                                <% } else { %>
+                                    <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:600; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
+                                        &#9203; Confirmed (Pending Check-in)
+                                    </span>
+                                <% } %>
+                            </td>
+                            <td style="text-align:right;">
+                                <% if (isAttended) { %>
+                                    <button type="button" class="btn btn-outline btn-xs" style="font-size:0.75rem; padding:3px 10px; border-color:#cbd5e1; color:#64748b;" onclick="toggleAttendance(<%= reg.getId() %>, 'CONFIRMED', this)" title="Undo attendance check-in">
+                                        Undo
+                                    </button>
+                                <% } else { %>
+                                    <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendance(<%= reg.getId() %>, 'ATTENDED', this)" title="Grant verified duty leave attendance">
+                                        &#10003; Mark Present
+                                    </button>
+                                <% } %>
                             </td>
                         </tr>
                     <%  } 
                        } else { %>
                         <tr>
-                            <td colspan="8" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                            <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
                                 No students have registered for this event yet.
                             </td>
                         </tr>
@@ -119,6 +139,39 @@
 
 <!-- CSV Export Script -->
 <script>
+
+function toggleAttendance(regId, newStatus, btn) {
+    if (!regId) return;
+    btn.disabled = true;
+    btn.innerText = 'Updating...';
+
+    var params = new URLSearchParams();
+    params.append('registrationId', regId);
+    params.append('newStatus', newStatus);
+    params.append('csrfToken', '<%= csrfToken %>');
+
+    fetch('<%= request.getContextPath() %>/admin/toggle-attendance', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: params.toString()
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        if (data.status === 'success') {
+            window.location.reload();
+        } else {
+            alert('Could not update attendance: ' + (data.message || 'Unauthorized'));
+            btn.disabled = false;
+        }
+    })
+    .catch(function(e) {
+        window.location.reload();
+    });
+}
+
 function exportTableToCSV(filename) {
     var csv = [];
     var rows = document.querySelectorAll("#attendeesTable tr");

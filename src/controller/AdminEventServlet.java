@@ -33,7 +33,9 @@ import java.util.Map;
         "/admin/registrations",
         "/admin/export-registrations",
         "/admin/add-faculty",
-        "/admin/delete-faculty"
+        "/admin/delete-faculty",
+        "/admin/toggle-attendance",
+        "/admin/update-event-status"
 })
 @javax.servlet.annotation.MultipartConfig(
         fileSizeThreshold = 1024 * 1024 * 2, // 2MB
@@ -290,6 +292,62 @@ public class AdminEventServlet extends HttpServlet {
             } catch (Exception e) {
                 resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=faculty_remove_failed");
             }
+            return;
+        }
+
+                if ("/admin/toggle-attendance".equals(path)) {
+            String regIdStr = req.getParameter("registrationId");
+            String newStatus = req.getParameter("newStatus");
+            boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(req.getHeader("X-Requested-With"));
+
+            boolean success = false;
+            try {
+                int regId = Integer.parseInt(regIdStr.trim());
+                success = registrationDAO.updateAttendanceStatus(regId, newStatus, currentUser.getClubName(), currentUser.isAdmin());
+                if (success) {
+                    AuditDAO.log(currentUser.getId(), "ATTENDANCE_UPDATED",
+                            "Marked attendance status as " + ("ATTENDED".equalsIgnoreCase(newStatus) ? "Present (Duty Leave Verified)" : "Confirmed (Pending Check-in)") + " for registration #" + regId,
+                            util.SecurityUtil.getClientIp(req));
+                }
+            } catch (Exception ignored) {}
+
+            if (isAjax) {
+                resp.setContentType("application/json; charset=UTF-8");
+                resp.getWriter().write("{\"status\":\"" + (success ? "success" : "error") + "\", \"newStatus\":\"" + ("ATTENDED".equalsIgnoreCase(newStatus) ? "ATTENDED" : "CONFIRMED") + "\"}");
+                return;
+            }
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=attendance_updated#attendees");
+            return;
+        }
+
+        if ("/admin/update-event-status".equals(path)) {
+            String eventIdStr = req.getParameter("eventId");
+            String newStatus = req.getParameter("newStatus");
+            boolean isAjax = "XMLHttpRequest".equalsIgnoreCase(req.getHeader("X-Requested-With"));
+
+            boolean success = false;
+            try {
+                int eventId = Integer.parseInt(eventIdStr.trim());
+                Event ev = eventDAO.getEventById(eventId, null);
+                if (ev != null && currentUser.canManageClub(ev.getOrganizerName())) {
+                    if ("Published".equalsIgnoreCase(newStatus) || "Draft".equalsIgnoreCase(newStatus) || "Completed".equalsIgnoreCase(newStatus)) {
+                        ev.setStatus(newStatus);
+                        success = eventDAO.updateEvent(ev);
+                        if (success) {
+                            AuditDAO.log(currentUser.getId(), "EVENT_STATUS_UPDATED",
+                                    "Updated publication status to " + newStatus + " for event: " + ev.getTitle(),
+                                    util.SecurityUtil.getClientIp(req));
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+
+            if (isAjax) {
+                resp.setContentType("application/json; charset=UTF-8");
+                resp.getWriter().write("{\"status\":\"" + (success ? "success" : "error") + "\", \"newStatus\":\"" + newStatus + "\"}");
+                return;
+            }
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=status_updated");
             return;
         }
 
