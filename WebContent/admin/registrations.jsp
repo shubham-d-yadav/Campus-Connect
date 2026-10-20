@@ -121,12 +121,15 @@
                     </div>
                 </div>
             </div>
-            <div style="text-align: right; border-left: 2px solid #cbd5e1; padding-left: 14px;">
-                <div style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing:0.5px;">Official Document</div>
-                <div style="font-size: 13px; font-weight: 900; color: #1e3a8a; margin-top: 1px;">CAMPUSCONNECT</div>
-                <div style="font-size: 9.5px; color: #475569; margin-top: 2px;">
-                    Generated: <span id="printGeneratedTime"><%= istGeneratedTime %></span>
+            <div style="display:flex; align-items:center; gap:12px; border-left: 2px solid #cbd5e1; padding-left: 14px;">
+                <div style="text-align: right;">
+                    <div style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing:0.5px;">Official Document</div>
+                    <div style="font-size: 13px; font-weight: 900; color: #1e3a8a; margin-top: 1px; letter-spacing: 0.5px;">CAMPUSCONNECT</div>
+                    <div style="font-size: 9.5px; color: #475569; margin-top: 2px;">
+                        Generated: <span id="printGeneratedTime"><%= istGeneratedTime %></span>
+                    </div>
                 </div>
+                <img src="<%= request.getContextPath() %>/images/campusconnect-final-logo-trans.png" alt="CampusConnect Logo" onerror="this.src='<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png'" style="height: 52px; width: 52px; object-fit: contain; flex-shrink: 0;">
             </div>
         </div>
 
@@ -470,20 +473,19 @@
                                 </th>
                             <% } %>
                             <th class="col-num" style="width: 4%; text-align:center;">#</th>
-                            <th class="col-roll" style="width: 12%; text-align:center;">Roll No</th>
-                            <th class="col-name" style="width: 21%;">Student Name</th>
-                            <th class="col-dept" style="width: 23%;">Department</th>
-                            <th class="col-year" style="width: 10%; text-align:center;">Year &amp; Div</th>
-                            <th class="col-contact" style="width: 13%; text-align:center;">Contact No.</th>
+                            <th class="col-roll" style="width: <%= event != null ? "14%" : "12%" %>; text-align:center;">Roll No</th>
+                            <th class="col-name" style="width: <%= event != null ? "24%" : "18%" %>;">Student Name</th>
+                            <th class="col-dept" style="width: <%= event != null ? "25%" : "20%" %>;">Department</th>
+                            <th class="col-year" style="width: <%= event != null ? "10%" : "8%" %>; text-align:center;">Year &amp; Div</th>
+                            <th class="col-contact" style="width: <%= event != null ? "13%" : "12%" %>; text-align:center;">Contact No.</th>
                             <% if (event == null) { %>
-                                <th class="col-event" style="width: 14%;">Event Title</th>
+                                <th class="col-event" style="width: 16%;">Event Title</th>
                             <% } %>
                             <th class="no-print" style="min-width: 110px;">Registered At</th>
-                            <th class="col-status" style="width: 9%; text-align:center;">Attendance</th>
+                            <th class="col-status" style="width: 10%; text-align:center;">Attendance</th>
                             <% if (!adminUser.isAdmin()) { %>
                                 <th class="action-col" style="text-align:right; min-width: 100px;">Quick Toggle</th>
                             <% } %>
-                            <th class="print-only-col col-sign" style="width: 8%; text-align:center;">Sign</th>
                         </tr>
                     </thead>
                     <tbody id="attendeesTableBody">
@@ -595,14 +597,11 @@
                                         <% } %>
                                     </td>
                                 <% } %>
-                                <td class="print-only-col" style="text-align:center; height:28px;">
-                                    <div style="border-bottom: 1px dotted #94a3b8; width: 85%; margin: 12px auto 0;"></div>
-                                </td>
                             </tr>
                         <%  } 
                            } else { %>
                             <tr>
-                                <td colspan="<%= adminUser.isAdmin() ? 10 : 12 %>" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
+                                <td colspan="<%= adminUser.isAdmin() ? 9 : 11 %>" style="text-align: center; padding: 3rem 1.5rem; color: var(--text-muted);">
                                     <div style="display:inline-flex; flex-direction:column; align-items:center; max-width:380px; margin:0 auto;">
                                         <div style="width:48px; height:48px; border-radius:50%; background:#f8fafc; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; color:#94a3b8; margin-bottom:0.75rem;">
                                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
@@ -692,9 +691,6 @@
 .print-official-footer {
     display: none;
 }
-.print-only-col {
-    display: none;
-}
 
 /* ========================================================= */
 /* STRICT PRINT STYLING (@media print)                       */
@@ -759,10 +755,6 @@
         display: block !important;
         margin-top: 20px !important;
         page-break-inside: avoid !important;
-    }
-
-    .print-only-col {
-        display: table-cell !important;
     }
 
     .print-only-status {
@@ -835,16 +827,16 @@
         border: 1.5px solid #082c50 !important;
         background: #f1f5f9 !important;
         color: #082c50 !important;
-        padding: 5px 3px !important;
+        padding: 6px 5px !important;
         font-weight: 800 !important;
-        font-size: 7.5pt !important;
+        font-size: 8pt !important;
         overflow: hidden !important;
         word-wrap: break-word !important;
     }
 
     #attendeesTable td {
         border: 1px solid #64748b !important;
-        padding: 4px 3px !important;
+        padding: 5px 5px !important;
         color: #000 !important;
         vertical-align: middle !important;
         overflow: hidden !important;

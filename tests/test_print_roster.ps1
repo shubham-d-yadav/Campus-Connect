@@ -44,6 +44,8 @@ $checks = @(
     @{ Name = "Clean Year-Div format FE B without curly braces"; Result = $regHtml.Contains("FE B") -and -not $regHtml.Contains("{FE B}") },
     @{ Name = "Print Official Header present"; Result = $regHtml.Contains("print-official-header") },
     @{ Name = "College Name LTCE in Letterhead"; Result = $regHtml.Contains("Lokmanya Tilak College of Engineering") },
+    @{ Name = "CampusConnect Logo in Print Letterhead"; Result = $regHtml.Contains("campusconnect-final-logo") },
+    @{ Name = "Sign column removed from student roster"; Result = (-not $regHtml.Contains("col-sign")) -and (-not $regHtml.Contains("print-only-col")) },
     @{ Name = "Branch-Wise Distribution Table on Overall Event"; Result = $regHtml.Contains("Branch-Wise Registration &amp; Attendance Breakdown") },
     @{ Name = "Pending Check-in removed from Branch table"; Result = -not $regHtml.Contains("<th style=""padding:8px 12px; font-weight:800; color:#92400e; text-align:center; width:16%;"">Pending Check-in</th>") },
     @{ Name = "Single Department Event omits Branch-Wise Breakdown table"; Result = -not $singleDeptHtml.Contains('<div class="branch-summary-section"') },
@@ -69,7 +71,7 @@ foreach ($chk in $checks) {
 }
 
 if ($allPassed) {
-    Write-Host "`nAll print roster, clean format, unboxed roll no, and anti-cutoff checks PASSED! ($($checks.Count)/$($checks.Count) GREEN)" -ForegroundColor Green
+    Write-Host "`nAll print roster, CampusConnect logo, clean format, unboxed roll no, and anti-cutoff checks PASSED! ($($checks.Count)/$($checks.Count) GREEN)" -ForegroundColor Green
     exit 0
 } else {
     Write-Host "`nSome checks failed." -ForegroundColor Red
