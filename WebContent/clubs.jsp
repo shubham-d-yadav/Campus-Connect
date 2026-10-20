@@ -13,6 +13,30 @@
     String csrfToken = util.SecurityUtil.getOrCreateCsrfToken(session);
 %>
 <%!
+    private String getClubDescription(ClubProfile cp, String fallback) {
+        if (cp != null && cp.getDescription() != null && !cp.getDescription().trim().isEmpty()) {
+            return util.SecurityUtil.escapeHtml(cp.getDescription());
+        }
+        return fallback;
+    }
+
+    private String renderClubTags(ClubProfile cp, String[] fallbackTags) {
+        StringBuilder sb = new StringBuilder();
+        if (cp != null && cp.getTags() != null && !cp.getTags().trim().isEmpty()) {
+            String[] tags = cp.getTags().split("[,|]");
+            for (String t : tags) {
+                if (!t.trim().isEmpty()) {
+                    sb.append("<span class=\"club-micro-tag\">").append(util.SecurityUtil.escapeHtml(t.trim())).append("</span> ");
+                }
+            }
+        } else if (fallbackTags != null) {
+            for (String t : fallbackTags) {
+                sb.append("<span class=\"club-micro-tag\">").append(t).append("</span> ");
+            }
+        }
+        return sb.toString();
+    }
+
     private String renderClubSocialStrip(ClubProfile cp, boolean canManage, String clubKey, String displayName) {
         StringBuilder sb = new StringBuilder();
         boolean hasLinks = cp != null && cp.hasAnyLinks();
@@ -127,12 +151,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Departmental student body uniting Computer Engineering undergraduates for systems, dev battles, and tech excellence.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("cesa") : null, "Departmental student body uniting Computer Engineering undergraduates for systems, dev battles, and tech excellence.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">CodeSprint</span>
-                <span class="club-micro-tag">DSA Battles</span>
-                <span class="club-micro-tag">Dev Bootcamps</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("cesa") : null, new String[]{"CodeSprint", "DSA Battles", "Dev Bootcamps"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("cesa") : null, currentUser != null && currentUser.canManageClub("CESA"), "CESA", "CESA (Computer Engineering)") %>
             <div style="margin-top: auto;">
@@ -150,12 +172,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Departmental home for AI &amp; ML engineers driving machine learning, robotics research, and hackathons.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("aimsa") : null, "Departmental home for AI & ML engineers driving machine learning, robotics research, and hackathons.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">AI Hackathons</span>
-                <span class="club-micro-tag">Model Training</span>
-                <span class="club-micro-tag">Computer Vision</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("aimsa") : null, new String[]{"AI Hackathons", "Model Training", "Computer Vision"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("aimsa") : null, currentUser != null && currentUser.canManageClub("AIMSA"), "AIMSA", "AIMSA (CSE AI & ML)") %>
             <div style="margin-top: auto;">
@@ -173,12 +193,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Departmental student body empowering students in data pipelines, analytics, and Kaggle mentorship.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("dssa") : null, "Departmental student body empowering students in data pipelines, analytics, and Kaggle mentorship.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">Datathons</span>
-                <span class="club-micro-tag">Tableau &amp; BI</span>
-                <span class="club-micro-tag">Python Pandas</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("dssa") : null, new String[]{"Datathons", "Tableau & BI", "Python Pandas"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("dssa") : null, currentUser != null && currentUser.canManageClub("DSSA"), "DSSA", "DSSA (CSE Data Science)") %>
             <div style="margin-top: auto;">
@@ -196,12 +214,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Computer Society of India institutional chapter fostering computer science research, seminars, and technical symposia across branches.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("csi") : null, "Computer Society of India institutional chapter fostering computer science research, seminars, and technical symposia across branches.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">Technical Symposia</span>
-                <span class="club-micro-tag">National Conventions</span>
-                <span class="club-micro-tag">Code Sprints</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("csi") : null, new String[]{"Technical Symposia", "National Conventions", "Code Sprints"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("csi") : null, currentUser != null && currentUser.canManageClub("CSI"), "CSI", "CSI LTCE Chapter") %>
             <div style="margin-top: auto;">
@@ -219,12 +235,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Google Developers community connecting campus students with global open-source ecosystems &amp; GSoC.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("gdg") : null, "Google Developers community connecting campus students with global open-source ecosystems & GSoC.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">Open Source</span>
-                <span class="club-micro-tag">Hacktoberfest</span>
-                <span class="club-micro-tag">Flutter &amp; Cloud</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("gdg") : null, new String[]{"Open Source", "Hacktoberfest", "Flutter & Cloud"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("gdg") : null, currentUser != null && currentUser.canManageClub("GDG on Campus LTCE"), "GDG on Campus LTCE", "GDG on Campus LTCE") %>
             <div style="margin-top: auto;">
@@ -242,12 +256,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Premier algorithmic coding chapter dedicated to DSA mastery, competitive programming, and placements.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("gfg") : null, "Premier algorithmic coding chapter dedicated to DSA mastery, competitive programming, and placements.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">DSA Mastery</span>
-                <span class="club-micro-tag">LeetCode Contests</span>
-                <span class="club-micro-tag">Placement Prep</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("gfg") : null, new String[]{"DSA Mastery", "LeetCode Contests", "Placement Prep"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("gfg") : null, currentUser != null && currentUser.canManageClub("GFG Chapter"), "GFG Chapter", "GFG Student Chapter") %>
             <div style="margin-top: auto;">
@@ -265,12 +277,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Practical knowledge hub delivering founder masterclasses, hardware/software prototypes, and tech talks.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("technical vidya") : null, "Practical knowledge hub delivering founder masterclasses, hardware/software prototypes, and tech talks.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">Founder Talks</span>
-                <span class="club-micro-tag">Seed Grants</span>
-                <span class="club-micro-tag">Prototyping</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("technical vidya") : null, new String[]{"Founder Talks", "Seed Grants", "Prototyping"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("technical vidya") : null, currentUser != null && currentUser.canManageClub("Technical Vidya"), "Technical Vidya", "Technical Vidya") %>
             <div style="margin-top: auto;">
@@ -288,12 +298,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Official AWS Student Builder Group community driving cloud architecture, serverless computing, certifications, and DevOps workshops.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("aws") : null, "Official AWS Student Builder Group community driving cloud architecture, serverless computing, certifications, and DevOps workshops.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">AWS Cloud</span>
-                <span class="club-micro-tag">DevOps &amp; CI/CD</span>
-                <span class="club-micro-tag">Cloud Certifications</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("aws") : null, new String[]{"AWS Cloud", "DevOps & CI/CD", "Cloud Certifications"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("aws") : null, currentUser != null && currentUser.canManageClub("AWS SBG LTCE"), "AWS SBG LTCE", "AWS SBG LTCE") %>
             <div style="margin-top: auto;">
@@ -311,12 +319,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Entrepreneurship cell fostering startup culture, venture pitches, and IIT Bombay E-Summit qualifiers.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("ecell") : null, "Entrepreneurship cell fostering startup culture, venture pitches, and IIT Bombay E-Summit qualifiers.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">B-Plan Pitch</span>
-                <span class="club-micro-tag">IITB E-Summit</span>
-                <span class="club-micro-tag">Angel Connect</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("ecell") : null, new String[]{"B-Plan Pitch", "IITB E-Summit", "Angel Connect"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("ecell") : null, currentUser != null && currentUser.canManageClub("E-CELL"), "E-CELL", "E-CELL LTCE") %>
             <div style="margin-top: auto;">
@@ -334,12 +340,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Literary and communication forum training engineers in stage anchoring, collegiate debates, and GD confidence.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("the english club") : null, "Literary and communication forum training engineers in stage anchoring, collegiate debates, and GD confidence.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">Debates &amp; MUN</span>
-                <span class="club-micro-tag">GD Practice</span>
-                <span class="club-micro-tag">Public Speaking</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("the english club") : null, new String[]{"Debates & MUN", "GD Practice", "Public Speaking"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("the english club") : null, currentUser != null && currentUser.canManageClub("The English Club"), "The English Club", "The English Club") %>
             <div style="margin-top: auto;">
@@ -357,12 +361,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Institution Innovation Council driving Ministry of Education patent filings, ARIIA metrics, and innovation competitions.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("iic") : null, "Institution Innovation Council driving Ministry of Education patent filings, ARIIA metrics, and innovation competitions.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">Patents &amp; IPR</span>
-                <span class="club-micro-tag">Project Deep Blue</span>
-                <span class="club-micro-tag">Innovation Rounds</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("iic") : null, new String[]{"Patents & IPR", "Project Deep Blue", "Innovation Rounds"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("iic") : null, currentUser != null && currentUser.canManageClub("IIC"), "IIC", "IIC LTCE") %>
             <div style="margin-top: auto;">
@@ -380,12 +382,10 @@
                 </div>
             </div>
             <p style="font-size: 0.825rem; color: #475569; line-height: 1.45; margin-bottom: 0.75rem;">
-                Career and recruitment cell connecting students with corporate recruiters through CRT bootcamps and interview drives.
+                <%= getClubDescription(clubProfiles != null ? clubProfiles.get("tnp") : null, "Career and recruitment cell connecting students with corporate recruiters through CRT bootcamps and interview drives.") %>
             </p>
             <div style="display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <span class="club-micro-tag">CRT Bootcamps</span>
-                <span class="club-micro-tag">GD Clinics</span>
-                <span class="club-micro-tag">Campus Drives</span>
+                <%= renderClubTags(clubProfiles != null ? clubProfiles.get("tnp") : null, new String[]{"CRT Bootcamps", "GD Clinics", "Campus Drives"}) %>
             </div>
             <%= renderClubSocialStrip(clubProfiles != null ? clubProfiles.get("tnp") : null, currentUser != null && currentUser.canManageClub("T&P Cell"), "T&P Cell", "Training & Placement Cell") %>
             <div style="margin-top: auto;">
@@ -412,6 +412,22 @@
             <input type="hidden" id="modalClubName" name="clubName" value="">
             <input type="hidden" id="modalDisplayName" name="displayName" value="">
             <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; color:var(--ltce-navy); display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    <span>Official Club Description (Displayed on Portal &amp; Directory)</span>
+                </label>
+                <textarea id="modalClubDescription" name="description" rows="3" class="form-control" placeholder="Describe the club's core focus, research labs, workshops, and opportunities..." style="font-size:0.85rem; line-height:1.45;"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; color:var(--ltce-navy); display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                    <span>Focus Tags / Key Areas (Comma-separated)</span>
+                </label>
+                <input type="text" id="modalClubTags" name="tags" class="form-control" placeholder="e.g. AI Hackathons, Model Training, Computer Vision" style="font-size:0.85rem;">
+            </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
                 <label class="form-label" style="font-weight:700; font-size:0.82rem;">🌐 Official Web Portal / Site</label>
@@ -477,6 +493,8 @@ function openClubLinksModal(clubKey, displayName) {
     document.getElementById('modalLinkedinUrl').value = '';
     document.getElementById('modalTwitterUrl').value = '';
     document.getElementById('modalGithubUrl').value = '';
+    document.getElementById('modalClubDescription').value = '';
+    document.getElementById('modalClubTags').value = '';
     document.getElementById('modalAlertMsg').style.display = 'none';
 
     // Fetch existing details via AJAX
@@ -489,6 +507,8 @@ function openClubLinksModal(clubKey, displayName) {
                 if (data.linkedinUrl) document.getElementById('modalLinkedinUrl').value = data.linkedinUrl;
                 if (data.twitterUrl) document.getElementById('modalTwitterUrl').value = data.twitterUrl;
                 if (data.githubUrl) document.getElementById('modalGithubUrl').value = data.githubUrl;
+                if (data.description) document.getElementById('modalClubDescription').value = data.description;
+                if (data.tags) document.getElementById('modalClubTags').value = data.tags;
             }
         }).catch(e => console.error(e));
 

@@ -16,6 +16,8 @@ public class ClubProfile {
     private String twitterUrl;     // X / Twitter link
     private String githubUrl;      // GitHub organization link
     private String discordUrl;     // Discord community invite link
+    private String description;    // Official club description / mission
+    private String tags;           // Focus tags / key areas (comma-separated)
     private Timestamp updatedAt;
     private int updatedBy;
 
@@ -56,6 +58,12 @@ public class ClubProfile {
 
     public String getDiscordUrl() { return discordUrl; }
     public void setDiscordUrl(String discordUrl) { this.discordUrl = sanitizeUrl(discordUrl); }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public String getTags() { return tags; }
+    public void setTags(String tags) { this.tags = tags; }
 
     public Timestamp getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Timestamp updatedAt) { this.updatedAt = updatedAt; }

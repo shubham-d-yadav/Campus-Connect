@@ -95,8 +95,8 @@ public class RegistrationServlet extends HttpServlet {
 
         if ("/register-event".equals(servletPath)) {
             Event targetEvent = eventDAO.getEventById(eventId, currentUser.getId());
-            if (targetEvent == null) {
-                resp.sendRedirect(req.getContextPath() + "/dashboard?error=notfound");
+            if (targetEvent == null || (!"Published".equalsIgnoreCase(targetEvent.getStatus()) && !"Demo".equalsIgnoreCase(targetEvent.getStatus()))) {
+                resp.sendRedirect(req.getContextPath() + "/dashboard?error=not_available");
                 return;
             }
             if (targetEvent.isExternalForm()) {

@@ -330,13 +330,18 @@ public class AdminEventServlet extends HttpServlet {
                 int eventId = Integer.parseInt(eventIdStr.trim());
                 Event ev = eventDAO.getEventById(eventId, null);
                 if (ev != null && currentUser.canManageClub(ev.getOrganizerName())) {
-                    if ("Published".equalsIgnoreCase(newStatus) || "Draft".equalsIgnoreCase(newStatus) || "Completed".equalsIgnoreCase(newStatus)) {
+                    // Faculty Admin approval guard: Club presidents cannot self-approve without Faculty Admin!
+                    if ("Published".equalsIgnoreCase(newStatus) && !currentUser.isAdmin()) {
+                        newStatus = "Pending Approval";
+                    }
+                    if ("Published".equalsIgnoreCase(newStatus) || "Draft".equalsIgnoreCase(newStatus) || "Completed".equalsIgnoreCase(newStatus) || "Pending Approval".equalsIgnoreCase(newStatus) || "Rejected".equalsIgnoreCase(newStatus)) {
                         ev.setStatus(newStatus);
                         success = eventDAO.updateEvent(ev);
                         if (success) {
-                            AuditDAO.log(currentUser.getId(), "EVENT_STATUS_UPDATED",
-                                    "Updated publication status to " + newStatus + " for event: " + ev.getTitle(),
-                                    util.SecurityUtil.getClientIp(req));
+                            String logMsg = "Published".equalsIgnoreCase(newStatus)
+                                    ? "Faculty Approved and Published event: " + ev.getTitle()
+                                    : ("Updated publication status to " + newStatus + " for event: " + ev.getTitle());
+                            AuditDAO.log(currentUser.getId(), "EVENT_STATUS_UPDATED", logMsg, util.SecurityUtil.getClientIp(req));
                         }
                     }
                 }
@@ -468,7 +473,12 @@ public class AdminEventServlet extends HttpServlet {
 
         event.setEligibility(eligibility != null && !eligibility.trim().isEmpty() ? eligibility.trim() : "Open to all students");
         event.setImage(image != null && !image.trim().isEmpty() ? image.trim() : "default_event.jpg");
-        event.setStatus(status != null && !status.trim().isEmpty() ? status.trim() : "Published");
+        if (currentUser.isClubPresident() && !currentUser.isAdmin()) {
+            // Club Presidents must submit events for Faculty Approval before becoming visible to all students
+            event.setStatus("Pending Approval");
+        } else {
+            event.setStatus(status != null && !status.trim().isEmpty() ? status.trim() : "Published");
+        }
         event.setBenefits(benefits != null ? sanitize(benefits) : "");
         event.setAttendance(attendance != null && !attendance.trim().isEmpty() ? sanitize(attendance) : "Attendance Provided");
 

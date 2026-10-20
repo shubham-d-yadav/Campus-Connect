@@ -136,7 +136,7 @@
             <% if (adminUser.isClubPresident()) { %>
                 <button type="button" class="btn btn-outline" onclick="openClubLinksModal('<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>', '<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>')" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; border-color:<%= themeColor %>; color:<%= themeColor %>; background:#fff;" title="Edit Official Handles & Links">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                    <span>Edit Club Handles</span>
+                    <span>Edit Club Profile & Details</span>
                 </button>
             <% } %>
             <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>;">
@@ -470,6 +470,26 @@
                 </div>
             </div>
 
+            <% 
+                int pendingEventCount = 0;
+                if (events != null) {
+                    for (Event evItem : events) {
+                        if ("Pending Approval".equalsIgnoreCase(evItem.getStatus())) pendingEventCount++;
+                    }
+                }
+                if (adminUser.isAdmin() && pendingEventCount > 0) {
+            %>
+                <div style="background:#fffbeb; border:1px solid #fef3c7; border-left:4px solid #f59e0b; border-radius:8px; padding:0.85rem 1.25rem; margin:1rem 1.5rem 0.5rem; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span style="font-size:1.25rem;">⏳</span>
+                        <div>
+                            <strong style="color:#92400e; font-size:0.9rem;">Event Publication Approvals Required:</strong>
+                            <span style="color:#78350f; font-size:0.85rem;"> <%= pendingEventCount %> event(s) submitted by student club presidents are pending review. They are hidden from students until you confirm &amp; publish them.</span>
+                        </div>
+                    </div>
+                </div>
+            <% } %>
+
             <div class="table-responsive">
                 <table class="admin-table" id="eventsAdminTable">
                     <thead>
@@ -508,12 +528,36 @@
                                         <span class="seat-status-pill open" style="font-size:0.725rem;">Published</span>
                                     <% } else if ("Draft".equalsIgnoreCase(e.getStatus())) { %>
                                         <span class="seat-status-pill closed" style="font-size:0.725rem; background:#f1f5f9; color:#475569;">Draft</span>
+                                    <% } else if ("Pending Approval".equalsIgnoreCase(e.getStatus())) { %>
+                                        <span class="seat-status-pill" style="font-size:0.725rem; background:#fef3c7; color:#b45309; border:1px solid #fde68a; font-weight:700;">⏳ Pending Approval</span>
+                                    <% } else if ("Rejected".equalsIgnoreCase(e.getStatus())) { %>
+                                        <span class="seat-status-pill closed" style="font-size:0.725rem; background:#fee2e2; color:#b91c1c;">Rejected</span>
                                     <% } else { %>
                                         <span class="seat-status-pill closed" style="font-size:0.725rem;"><%= util.SecurityUtil.escapeHtml(e.getStatus()) %></span>
                                     <% } %>
                                 </td>
                                 <td style="text-align:right;">
-                                    <div style="display:inline-flex; gap:6px;">
+                                    <div style="display:inline-flex; gap:6px; align-items:center;">
+                                        <% if (adminUser.isAdmin() && "Pending Approval".equalsIgnoreCase(e.getStatus())) { %>
+                                            <form action="<%= request.getContextPath() %>/admin/update-event-status" method="POST" style="display:inline; margin:0;">
+                                                <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                                                <input type="hidden" name="eventId" value="<%= e.getId() %>">
+                                                <input type="hidden" name="newStatus" value="Published">
+                                                <button type="submit" class="btn btn-xs" style="background:#15803d; color:#fff; padding:4px 9px; font-size:0.72rem; font-weight:700; border-radius:6px; border:none; cursor:pointer;" title="Confirm and Publish Event for all students">
+                                                    &#10003; Confirm &amp; Publish
+                                                </button>
+                                            </form>
+                                            <form action="<%= request.getContextPath() %>/admin/update-event-status" method="POST" style="display:inline; margin:0;">
+                                                <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                                                <input type="hidden" name="eventId" value="<%= e.getId() %>">
+                                                <input type="hidden" name="newStatus" value="Rejected">
+                                                <button type="submit" class="btn btn-xs" style="background:#fee2e2; color:#b91c1c; padding:4px 9px; font-size:0.72rem; font-weight:700; border-radius:6px; border:1px solid #fecaca; cursor:pointer;" title="Reject Event">
+                                                    &#10005; Reject
+                                                </button>
+                                            </form>
+                                        <% } else if (adminUser.isClubPresident() && !adminUser.isAdmin() && "Pending Approval".equalsIgnoreCase(e.getStatus())) { %>
+                                            <span style="font-size:0.72rem; color:#b45309; background:#fffbeb; padding:3px 7px; border-radius:4px; border:1px solid #fef3c7; font-weight:600;" title="Awaiting central faculty confirmation before becoming visible to all students">⏳ Under Faculty Review</span>
+                                        <% } %>
                                         <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" target="_blank" class="btn btn-outline btn-xs" style="padding: 4px 8px; border-color:#86efac; color:#15803d; background:#f0fdf4; font-weight:700;" title="View &amp; Broadcast via WhatsApp">
                                             📢 WhatsApp
                                         </a>
@@ -1178,8 +1222,8 @@
             <div style="display:flex; align-items:center; gap:10px;">
                 <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="Club Logo" style="width:36px; height:36px; border-radius:50%; object-fit:contain; border:2px solid <%= themeColor %>; padding:2px; flex-shrink:0;">
                 <div>
-                    <h3 id="modalClubTitle" style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-blue-dark);">Edit Official Handles</h3>
-                    <span id="modalClubSubtitle" style="font-size:0.75rem; color:#64748b;">Configure official web portals and social handles for students</span>
+                    <h3 id="modalClubTitle" style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-blue-dark);">Edit Club Profile &amp; Handles</h3>
+                    <span id="modalClubSubtitle" style="font-size:0.75rem; color:#64748b;">Configure official description, key tags, web portals and social handles</span>
                 </div>
             </div>
             <button type="button" onclick="closeClubLinksModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8; line-height:1;">&times;</button>
@@ -1190,6 +1234,22 @@
             <input type="hidden" id="modalDisplayName" name="displayName" value="<%= adminUser.isClubPresident() ? util.SecurityUtil.escapeHtml(adminUser.getClubName()) : "" %>">
             <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
             <input type="hidden" name="redirectUrl" value="<%= request.getContextPath() %>/admin/dashboard">
+
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; color:var(--ltce-navy); display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    <span>Official Club Description (Publicly visible on Clubs Directory)</span>
+                </label>
+                <textarea id="modalClubDescription" name="description" rows="3" class="form-control" placeholder="Describe the club's core focus, research labs, workshops, and opportunities..." style="font-size:0.85rem; line-height:1.45;"><%= (clubProfile != null && clubProfile.getDescription() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getDescription()) : "" %></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label" style="font-weight:700; font-size:0.82rem; color:var(--ltce-navy); display:flex; align-items:center; gap:6px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+                    <span>Focus Tags / Key Areas (Comma-separated)</span>
+                </label>
+                <input type="text" id="modalClubTags" name="tags" class="form-control" placeholder="e.g. AI Hackathons, Model Training, Computer Vision" style="font-size:0.85rem;" value="<%= (clubProfile != null && clubProfile.getTags() != null) ? util.SecurityUtil.escapeHtml(clubProfile.getTags()) : "" %>">
+            </div>
 
             <div class="form-group" style="margin-bottom:1rem;">
                 <label class="form-label" style="font-weight:700; font-size:0.82rem; display:flex; align-items:center; gap:6px;">
@@ -1370,6 +1430,8 @@ function openClubLinksModal(clubKey, displayName) {
     document.getElementById('modalAlertMsg').style.display = 'none';
 
     // Clear all inputs first so no previous or wrong data shows
+    document.getElementById('modalClubDescription').value = '';
+    document.getElementById('modalClubTags').value = '';
     document.getElementById('modalWebsiteUrl').value = '';
     document.getElementById('modalInstagramUrl').value = '';
     document.getElementById('modalLinkedinUrl').value = '';
@@ -1382,6 +1444,8 @@ function openClubLinksModal(clubKey, displayName) {
         .then(res => res.json())
         .then(data => {
             if (data && data.clubName) {
+                document.getElementById('modalClubDescription').value = data.description || '';
+                document.getElementById('modalClubTags').value = data.tags || '';
                 document.getElementById('modalWebsiteUrl').value = data.websiteUrl || '';
                 document.getElementById('modalInstagramUrl').value = data.instagramUrl || '';
                 document.getElementById('modalLinkedinUrl').value = data.linkedinUrl || '';
@@ -1416,7 +1480,7 @@ function submitClubLinksForm(e) {
     .then(res => res.json())
     .then(data => {
         btn.disabled = false;
-        btn.innerText = 'Save Official Handles';
+        btn.innerText = 'Save Club Profile & Details';
         const alertBox = document.getElementById('modalAlertMsg');
         if (data.status === 'success') {
             alertBox.style.display = 'block';
@@ -1437,7 +1501,7 @@ function submitClubLinksForm(e) {
     })
     .catch(err => {
         btn.disabled = false;
-        btn.innerText = 'Save Official Handles';
+        btn.innerText = 'Save Club Profile & Details';
         form.submit();
     });
 }

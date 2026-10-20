@@ -40,6 +40,15 @@ public class EventDetailsServlet extends HttpServlet {
                 return;
             }
 
+            boolean isPublicStatus = "Published".equalsIgnoreCase(event.getStatus()) || "Completed".equalsIgnoreCase(event.getStatus()) || "Demo".equalsIgnoreCase(event.getStatus());
+            if (!isPublicStatus) {
+                boolean canView = (currentUser != null) && (currentUser.isAdmin() || currentUser.canManageClub(event.getOrganizerName()));
+                if (!canView) {
+                    resp.sendRedirect(req.getContextPath() + "/dashboard?msg=pending_review");
+                    return;
+                }
+            }
+
             req.setAttribute("event", event);
             req.getRequestDispatcher("/event-details.jsp").forward(req, resp);
 

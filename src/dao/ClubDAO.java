@@ -23,7 +23,7 @@ public class ClubDAO {
      */
     public Map<String, ClubProfile> getAllClubProfilesMap() {
         Map<String, ClubProfile> map = new HashMap<>();
-        String sql = "SELECT id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_at, updated_by FROM club_profiles";
+        String sql = "SELECT id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, description, tags, updated_at, updated_by FROM club_profiles";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -48,7 +48,7 @@ public class ClubDAO {
      */
     public List<ClubProfile> getAllClubProfiles() {
         List<ClubProfile> list = new ArrayList<>();
-        String sql = "SELECT id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_at, updated_by FROM club_profiles ORDER BY id ASC";
+        String sql = "SELECT id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, description, tags, updated_at, updated_by FROM club_profiles ORDER BY id ASC";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -70,7 +70,7 @@ public class ClubDAO {
         if (clubName == null || clubName.trim().isEmpty()) return null;
         String normalized = ClubProfile.normalizeKey(clubName);
 
-        String sql = "SELECT id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_at, updated_by FROM club_profiles WHERE LOWER(club_name) = LOWER(?)";
+        String sql = "SELECT id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, description, tags, updated_at, updated_by FROM club_profiles WHERE LOWER(club_name) = LOWER(?)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -99,8 +99,8 @@ public class ClubDAO {
         }
 
         String checkSql = "SELECT id FROM club_profiles WHERE LOWER(club_name) = LOWER(?)";
-        String updateSql = "UPDATE club_profiles SET display_name=?, website_url=?, instagram_url=?, linkedin_url=?, twitter_url=?, github_url=?, discord_url=?, updated_at=CURRENT_TIMESTAMP, updated_by=? WHERE id=?";
-        String insertSql = "INSERT INTO club_profiles (club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE club_profiles SET display_name=?, website_url=?, instagram_url=?, linkedin_url=?, twitter_url=?, github_url=?, discord_url=?, description=?, tags=?, updated_at=CURRENT_TIMESTAMP, updated_by=? WHERE id=?";
+        String insertSql = "INSERT INTO club_profiles (club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, description, tags, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection()) {
             Integer existingId = null;
@@ -130,8 +130,10 @@ public class ClubDAO {
                     updatePs.setString(5, profile.getTwitterUrl());
                     updatePs.setString(6, profile.getGithubUrl());
                     updatePs.setString(7, profile.getDiscordUrl());
-                    updatePs.setInt(8, updatedBy);
-                    updatePs.setInt(9, existingId);
+                    updatePs.setString(8, profile.getDescription());
+                    updatePs.setString(9, profile.getTags());
+                    updatePs.setInt(10, updatedBy);
+                    updatePs.setInt(11, existingId);
                     return updatePs.executeUpdate() > 0;
                 }
             } else {
@@ -144,7 +146,9 @@ public class ClubDAO {
                     insertPs.setString(6, profile.getTwitterUrl());
                     insertPs.setString(7, profile.getGithubUrl());
                     insertPs.setString(8, profile.getDiscordUrl());
-                    insertPs.setInt(9, updatedBy);
+                    insertPs.setString(9, profile.getDescription());
+                    insertPs.setString(10, profile.getTags());
+                    insertPs.setInt(11, updatedBy);
                     return insertPs.executeUpdate() > 0;
                 }
             }
@@ -166,6 +170,10 @@ public class ClubDAO {
         cp.setTwitterUrl(rs.getString("twitter_url"));
         cp.setGithubUrl(rs.getString("github_url"));
         cp.setDiscordUrl(rs.getString("discord_url"));
+        try {
+            cp.setDescription(rs.getString("description"));
+            cp.setTags(rs.getString("tags"));
+        } catch (Exception ignored) {}
         try {
             cp.setUpdatedAt(rs.getTimestamp("updated_at"));
             cp.setUpdatedBy(rs.getInt("updated_by"));

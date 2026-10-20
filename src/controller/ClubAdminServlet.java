@@ -126,6 +126,8 @@ public class ClubAdminServlet extends HttpServlet {
         String twitterUrl = req.getParameter("twitterUrl");
         String githubUrl = req.getParameter("githubUrl");
         String discordUrl = req.getParameter("discordUrl");
+        String description = req.getParameter("description");
+        String tags = req.getParameter("tags");
 
         ClubProfile profile = new ClubProfile();
         profile.setClubName(clubName.trim());
@@ -136,6 +138,12 @@ public class ClubAdminServlet extends HttpServlet {
         profile.setTwitterUrl(twitterUrl);
         profile.setGithubUrl(githubUrl);
         profile.setDiscordUrl(discordUrl);
+        if (description != null) {
+            profile.setDescription(description.trim());
+        }
+        if (tags != null) {
+            profile.setTags(tags.trim());
+        }
 
         boolean saved = clubDAO.saveOrUpdateProfile(profile, currentUser.getId());
 
@@ -169,7 +177,9 @@ public class ClubAdminServlet extends HttpServlet {
         sb.append("\"linkedinUrl\":\"").append(escapeJson(cp.getLinkedinUrl())).append("\",");
         sb.append("\"twitterUrl\":\"").append(escapeJson(cp.getTwitterUrl())).append("\",");
         sb.append("\"githubUrl\":\"").append(escapeJson(cp.getGithubUrl())).append("\",");
-        sb.append("\"discordUrl\":\"").append(escapeJson(cp.getDiscordUrl())).append("\"");
+        sb.append("\"discordUrl\":\"").append(escapeJson(cp.getDiscordUrl())).append("\",");
+        sb.append("\"description\":\"").append(escapeJson(cp.getDescription())).append("\",");
+        sb.append("\"tags\":\"").append(escapeJson(cp.getTags())).append("\"");
         sb.append("}");
         return sb.toString();
     }

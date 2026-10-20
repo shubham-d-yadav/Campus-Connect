@@ -310,6 +310,10 @@ public class DBConnection {
             createIndexSafe(stmt, "audit_logs", "idx_audit_user_time", "user_id, created_at");
             createIndexSafe(stmt, "club_profiles", "idx_club_profiles_name", "club_name");
 
+            // Dynamic Club Description and Focus Tags support
+            try { stmt.executeUpdate("ALTER TABLE club_profiles ADD COLUMN IF NOT EXISTS description TEXT;"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("ALTER TABLE club_profiles ADD COLUMN IF NOT EXISTS tags VARCHAR(300);"); } catch (Exception ignored) {}
+
             // Standard Master Dummy Password for all Club Presidents
             final String DEFAULT_PRESIDENT_PWD = SecurityUtil.hashPassword("ltce@2026");
 
