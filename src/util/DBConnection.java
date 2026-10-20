@@ -457,28 +457,28 @@ public class DBConnection {
                 stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa' AND instagram_url IS NULL;");
             } catch (Exception ignored) {}
 
-            // Live Migration: Purge any non-existent 'Information Technology' department and map student roll numbers strictly to LTCE pattern: [BRANCH][DIV][ROLLNO] (e.g. AIMLA160, COMPA045)
+            // Live Migration: Purge any non-existent 'Information Technology' department and map student roll numbers strictly to LTCE pattern: [BRANCH][DIV][ROLLNO] (e.g. AIMLA160, CSEA173)
             try {
                 stmt.executeUpdate("UPDATE users SET department = 'Computer Engineering' WHERE department = 'Information Technology';");
                 stmt.executeUpdate("UPDATE events SET department = 'Computer Engineering' WHERE department = 'Information Technology';");
-                stmt.executeUpdate("UPDATE users SET prn = 'COMPA045', division = 'A' WHERE email = 'student.ltce@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET prn = 'CSEA045', division = 'A' WHERE email = 'student.ltce@gmail.com';");
                 stmt.executeUpdate("UPDATE users SET email = 'priya.patil.aiml@gmail.com', prn = 'AIMLA160', department = 'CSE (AI & ML)', division = 'A' WHERE email = 'priya.patil.ai@gmail.com' OR email = 'priya.patil.aiml@gmail.com';");
                 stmt.executeUpdate("UPDATE users SET prn = 'CSDSA042', division = 'A' WHERE email = 'aarav.gupta.ds@gmail.com';");
                 stmt.executeUpdate("UPDATE users SET email = 'sneha.deshmukh.iot@gmail.com', prn = 'IOTA077', department = 'CSE (IoT & Cyber Security)', division = 'A' WHERE email = 'sneha.deshmukh.it@gmail.com' OR email = 'sneha.deshmukh.iot@gmail.com';");
                 stmt.executeUpdate("UPDATE users SET prn = 'MECHA095', division = 'A' WHERE email = 'rohan.kulkarni.mech@gmail.com';");
                 stmt.executeUpdate("UPDATE users SET prn = 'EXTCB033', division = 'B' WHERE email = 'ananya.joshi.extc@gmail.com';");
-                stmt.executeUpdate("UPDATE users SET prn = 'COMPA112', division = 'A' WHERE email = 'aditya.singh.fe@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET prn = 'CSEA173', division = 'A' WHERE email = 'aditya.singh.fe@gmail.com';");
             } catch (Exception ignored) {}
 
             // Seed 7 authentic registered students for Event 2 ("Poster Making & Presentation Competition: Emerging Tech for Sustainability")
-            // Roll No pattern strictly adheres to authentic LTCE pattern: [BRANCH][DIV][ROLLNO] (e.g. AIMLA160, COMPA045)
-            seedStudentRegistration(conn, "Rahul Sharma", "student.ltce@gmail.com", "student123", "Computer Engineering", "TE - 3rd Year", "A", "COMPA045", 2, true);
+            // Roll No pattern strictly adheres to authentic LTCE pattern: [BRANCH][DIV][ROLLNO] (e.g. AIMLA160, CSEA173, CSEA045)
+            seedStudentRegistration(conn, "Rahul Sharma", "student.ltce@gmail.com", "student123", "Computer Engineering", "TE - 3rd Year", "A", "CSEA045", 2, true);
             seedStudentRegistration(conn, "Priya Patil", "priya.patil.aiml@gmail.com", "student123", "CSE (AI & ML)", "SE - 2nd Year", "A", "AIMLA160", 2, true);
             seedStudentRegistration(conn, "Aarav Gupta", "aarav.gupta.ds@gmail.com", "student123", "CSE (Data Science)", "TE - 3rd Year", "A", "CSDSA042", 2, true);
             seedStudentRegistration(conn, "Sneha Deshmukh", "sneha.deshmukh.iot@gmail.com", "student123", "CSE (IoT & Cyber Security)", "BE - Final Year", "A", "IOTA077", 2, true);
             seedStudentRegistration(conn, "Rohan Kulkarni", "rohan.kulkarni.mech@gmail.com", "student123", "Mechanical Engineering", "SE - 2nd Year", "A", "MECHA095", 2, false);
             seedStudentRegistration(conn, "Ananya Joshi", "ananya.joshi.extc@gmail.com", "student123", "Electronics & Telecom (EXTC)", "FE - 1st Year", "B", "EXTCB033", 2, false);
-            seedStudentRegistration(conn, "Aditya Singh", "aditya.singh.fe@gmail.com", "student123", "Computer Engineering", "FE - 1st Year", "A", "COMPA112", 2, false);
+            seedStudentRegistration(conn, "Aditya Singh", "aditya.singh.fe@gmail.com", "student123", "Computer Engineering", "FE - 1st Year", "A", "CSEA173", 2, false);
 
             System.out.println("[CampusConnect] Seed data successfully verified.");
         } catch (SQLException e) {

@@ -4,6 +4,8 @@
 <%@ page import="model.User" %>
 <%@ page import="dao.EventDAO" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.Map" %>
+<%@ page import="java.util.LinkedHashMap" %>
 <%
     User adminUser = (session != null) ? (User) session.getAttribute("currentUser") : null;
     if (adminUser == null || !adminUser.canManageEvents()) {
@@ -18,17 +20,60 @@
     List<Event> allEvents = adminUser.isAdmin() ? eventDAO.getAllEventsForAdmin() : eventDAO.getEventsByClub(adminUser.getClubName());
     String csrfToken = util.SecurityUtil.getOrCreateCsrfToken(session);
 
+    // Standard authentic LTCE Departments
+    String[] standardDepts = new String[] {
+        "Computer Engineering",
+        "CSE (AI & ML)",
+        "CSE (Data Science)",
+        "CSE (IoT & Cyber Security)",
+        "Electronics & Telecom",
+        "Mechanical Engineering",
+        "Electrical Engineering"
+    };
+
+    Map<String, int[]> deptBreakdown = new LinkedHashMap<String, int[]>();
+    for (String dept : standardDepts) {
+        deptBreakdown.put(dept, new int[]{0, 0}); // [0]=Registered, [1]=Attended
+    }
+
     int totalCount = (attendees != null) ? attendees.size() : 0;
     int attendedCount = 0;
     int feCount = 0, seCount = 0, teCount = 0, beCount = 0;
     if (attendees != null) {
         for (Registration r : attendees) {
-            if (r.isAttended()) attendedCount++;
+            boolean isAtt = r.isAttended();
+            if (isAtt) attendedCount++;
+
             String yr = r.getUserYear() != null ? r.getUserYear().toUpperCase() : "";
             if (yr.contains("FE") || yr.contains("1ST") || yr.contains("FIRST")) feCount++;
             else if (yr.contains("SE") || yr.contains("2ND") || yr.contains("SECOND")) seCount++;
             else if (yr.contains("TE") || yr.contains("3RD") || yr.contains("THIRD")) teCount++;
             else if (yr.contains("BE") || yr.contains("4TH") || yr.contains("FINAL")) beCount++;
+
+            // Department categorization
+            String rawDept = r.getUserDepartment() != null ? r.getUserDepartment().trim() : "Other";
+            String matchedDept = null;
+            for (String std : standardDepts) {
+                if (rawDept.equalsIgnoreCase(std) || rawDept.toLowerCase().contains(std.toLowerCase()) 
+                    || (std.contains("EXTC") && rawDept.toUpperCase().contains("EXTC"))
+                    || (std.contains("AI & ML") && rawDept.toUpperCase().contains("AI"))
+                    || (std.contains("Data Science") && rawDept.toUpperCase().contains("DATA"))
+                    || (std.contains("IoT") && rawDept.toUpperCase().contains("IOT"))
+                    || (std.equals("Computer Engineering") && (rawDept.equalsIgnoreCase("Computer Engineering") || rawDept.equalsIgnoreCase("Computer")))) {
+                    matchedDept = std;
+                    break;
+                }
+            }
+            if (matchedDept == null) {
+                matchedDept = rawDept.isEmpty() ? "Other / General" : rawDept;
+            }
+            if (!deptBreakdown.containsKey(matchedDept)) {
+                deptBreakdown.put(matchedDept, new int[]{0, 0});
+            }
+            deptBreakdown.get(matchedDept)[0]++;
+            if (isAtt) {
+                deptBreakdown.get(matchedDept)[1]++;
+            }
         }
     }
     int pendingCount = totalCount - attendedCount;
@@ -36,10 +81,86 @@
 %>
 <jsp:include page="../includes/header.jsp" />
 
-<div class="container" style="max-width: 1320px; padding: 1.5rem 1rem 3rem;">
+<div class="container print-container" style="max-width: 1320px; padding: 1.5rem 1rem 3rem;">
 
-    <!-- Breadcrumb & Top Bar -->
-    <div style="margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap:wrap; gap:1rem;">
+    <!-- ========================================== -->
+    <!-- OFFICIAL PRINTABLE LETTERHEAD (Print Only) -->
+    <!-- ========================================== -->
+    <div class="print-official-header">
+        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom: 2.5px solid #082c50; padding-bottom: 12px; margin-bottom: 14px;">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Logo" onerror="this.src='<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png'" style="height: 68px; width: auto; object-fit: contain;">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Lokmanya Tilak Jankalyan Shikshan Sanstha's
+                    </div>
+                    <h1 style="font-size: 19px; font-weight: 900; color: #082c50; margin: 2px 0; text-transform: uppercase; letter-spacing: 0.5px;">
+                        Lokmanya Tilak College of Engineering
+                    </h1>
+                    <div style="font-size: 10px; color: #334155; line-height: 1.35;">
+                        Approved by AICTE, Affiliated to University of Mumbai, Accredited with 'A' Grade by NAAC<br>
+                        Sector-4, Vikas Nagar, Koparkhairane, Navi Mumbai, Maharashtra - 400709
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: right; border-left: 2px solid #cbd5e1; padding-left: 14px;">
+                <div style="font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing:0.5px;">Official Document</div>
+                <div style="font-size: 13px; font-weight: 900; color: #1e3a8a; margin-top: 1px;">CAMPUSCONNECT</div>
+                <div style="font-size: 9.5px; color: #475569; margin-top: 2px;">
+                    Generated: <%= new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date()) %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Official Document Sub-Header / Title Banner -->
+        <div style="text-align: center; background: #f8fafc; border: 1.5px solid #082c50; padding: 7px 12px; margin-bottom: 14px; border-radius: 4px;">
+            <h2 style="font-size: 14px; font-weight: 900; color: #082c50; margin: 0; text-transform: uppercase; letter-spacing: 1px;">
+                OFFICIAL EVENT ATTENDEE ROSTER &amp; ATTENDANCE AUDIT SHEET
+            </h2>
+            <div style="font-size: 10px; font-weight: 700; color: #475569; margin-top: 2px;">
+                Academic Year 2025-2026 &bull; Verified Student Activity &amp; Duty Leave Record
+            </div>
+        </div>
+
+        <!-- Event Metadata Table -->
+        <table class="print-meta-table" style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 11px;">
+            <tr>
+                <td style="width: 18%; font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Event Title:</td>
+                <td style="width: 42%; font-weight: 800; color: #082c50; padding: 5px 8px; border: 1px solid #94a3b8;">
+                    <%= event != null ? util.SecurityUtil.escapeHtml(event.getTitle()) : "Central Registrations & Attendance Roster (All Events)" %>
+                </td>
+                <td style="width: 18%; font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Organizing Body:</td>
+                <td style="width: 22%; font-weight: 700; padding: 5px 8px; border: 1px solid #94a3b8;">
+                    <%= event != null ? util.SecurityUtil.escapeHtml(event.getOrganizerName()) : (adminUser.isAdmin() ? "Central College Admin" : adminUser.getClubName()) %>
+                </td>
+            </tr>
+            <tr>
+                <td style="font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Date &amp; Time:</td>
+                <td style="padding: 5px 8px; border: 1px solid #94a3b8;">
+                    <%= event != null ? (event.getFormattedDate() + (event.getStartTime() != null && !event.getStartTime().trim().isEmpty() ? (" | " + event.getStartTime()) : "")) : "Ongoing Academic Calendar" %>
+                </td>
+                <td style="font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Venue / Hall:</td>
+                <td style="padding: 5px 8px; border: 1px solid #94a3b8;">
+                    <%= event != null ? util.SecurityUtil.escapeHtml(event.getVenue()) : "LTCE Campus, Navi Mumbai" %>
+                </td>
+            </tr>
+            <tr>
+                <td style="font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Total Registered:</td>
+                <td style="padding: 5px 8px; border: 1px solid #94a3b8; font-weight: 800; color: #1e3a8a;">
+                    <%= totalCount %> Students
+                </td>
+                <td style="font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Verified Attended:</td>
+                <td style="padding: 5px 8px; border: 1px solid #94a3b8; font-weight: 800; color: #15803d;">
+                    <%= attendedCount %> Students (<%= totalCount > 0 ? ((int) Math.round((attendedCount * 100.0) / totalCount)) : 0 %>%)
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BREADCRUMB & TOP BAR (Screen Only)        -->
+    <!-- ========================================== -->
+    <div class="no-print" style="margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap:wrap; gap:1rem;">
         <div>
             <div style="display:flex; align-items:center; gap:8px; margin-bottom: 4px;">
                 <a href="<%= request.getContextPath() %>/admin/dashboard" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:0.875rem; color:var(--primary); text-decoration:none;">
@@ -77,27 +198,29 @@
                     Download All (CSV)
                 </a>
             <% } %>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()" style="display:inline-flex; align-items:center; gap:6px; font-weight:600;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                <span>Print Roster</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border-color:#082c50; box-shadow: 0 2px 4px rgba(8,44,80,0.2);" title="Print clean official attendance roster">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                <span>Print Official Roster</span>
             </button>
         </div>
     </div>
 
     <% if ("attendance_saved".equals(feedbackMsg)) { %>
-        <div class="alert alert-success" style="margin-bottom: 1.25rem; display:flex; align-items:center; gap:8px; font-weight:600;">
+        <div class="alert alert-success no-print" style="margin-bottom: 1.25rem; display:flex; align-items:center; gap:8px; font-weight:600;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
             <span>Attendance checklist successfully recorded! Verified duty leave updated in student records and database.</span>
         </div>
     <% } else if ("attendance_updated".equals(feedbackMsg)) { %>
-        <div class="alert alert-success" style="margin-bottom: 1.25rem; display:flex; align-items:center; gap:8px; font-weight:600;">
+        <div class="alert alert-success no-print" style="margin-bottom: 1.25rem; display:flex; align-items:center; gap:8px; font-weight:600;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
             <span>Attendance status successfully updated.</span>
         </div>
     <% } %>
 
-    <!-- Event Filter & Overall Metrics Card -->
-    <div class="card" style="padding: 1.15rem 1.35rem; margin-bottom: 1.25rem; background:#fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-sm);">
+    <!-- ========================================== -->
+    <!-- EVENT FILTER & OVERALL METRICS (Screen Only)-->
+    <!-- ========================================== -->
+    <div class="card no-print" style="padding: 1.15rem 1.35rem; margin-bottom: 1.25rem; background:#fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-sm);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom: 1rem;">
             <form action="<%= request.getContextPath() %>/admin/registrations" method="GET" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin:0;">
                 <label style="font-weight:700; font-size:0.875rem; color:#334155;">Select Event:</label>
@@ -157,15 +280,102 @@
         </div>
     </div>
 
-    <!-- Attendance Form & Interactive Checklist Table Card -->
+    <!-- =================================================================== -->
+    <!-- BRANCH-WISE REGISTRATION & ATTENDANCE SUMMARY (Screen & Print)       -->
+    <!-- =================================================================== -->
+    <div class="branch-summary-section" style="margin-bottom: 1.5rem; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 1.15rem 1.35rem; box-shadow: var(--shadow-sm);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.85rem; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin:0; font-size: 1.05rem; font-weight: 800; color: #082c50; display:flex; align-items:center; gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="12" y="5" width="3" height="13"/><rect x="17" y="13" width="3" height="5"/></svg>
+                <span>Branch-Wise Registration &amp; Attendance Breakdown</span>
+            </h3>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.78rem;">
+                <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:700;">FE: <%= feCount %></span>
+                <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:700;">SE: <%= seCount %></span>
+                <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:700;">TE: <%= teCount %></span>
+                <span class="badge" style="background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:700;">BE: <%= beCount %></span>
+            </div>
+        </div>
+
+        <div class="table-responsive" style="overflow-x:auto;">
+            <table class="branch-stats-table" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+                <thead>
+                    <tr style="background:#f8fafc; border-bottom:2px solid #cbd5e1; text-align:left;">
+                        <th style="padding:8px 12px; font-weight:800; color:#334155; width:36%;">Branch / Department</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#1e40af; text-align:center; width:16%;">Total Registered</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#15803d; text-align:center; width:18%;">Attended (Duty Leave)</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#92400e; text-align:center; width:16%;">Pending Check-in</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#0f172a; text-align:center; width:14%;">Turnout Ratio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% 
+                    for (Map.Entry<String, int[]> entry : deptBreakdown.entrySet()) {
+                        String dName = entry.getKey();
+                        int regC = entry.getValue()[0];
+                        int attC = entry.getValue()[1];
+                        int pendC = regC - attC;
+                        int percent = (regC > 0) ? (int) Math.round((attC * 100.0) / regC) : 0;
+                    %>
+                    <tr style="border-bottom:1px solid #e2e8f0;">
+                        <td style="padding:7px 12px; font-weight:700; color:#1e293b;">
+                            <%= util.SecurityUtil.escapeHtml(dName) %>
+                        </td>
+                        <td style="padding:7px 12px; text-align:center; font-weight:800; color:#1e40af;">
+                            <%= regC %>
+                        </td>
+                        <td style="padding:7px 12px; text-align:center; font-weight:800; color:#15803d;">
+                            <%= attC %>
+                        </td>
+                        <td style="padding:7px 12px; text-align:center; font-weight:700; color:#b45309;">
+                            <%= pendC %>
+                        </td>
+                        <td style="padding:7px 12px; text-align:center; font-weight:800; color:#0f172a;">
+                            <% if (regC > 0) { %>
+                                <span class="badge" style="background:<%= percent >= 75 ? "#dcfce7" : (percent >= 50 ? "#eff6ff" : "#fef3c7") %>; color:<%= percent >= 75 ? "#166534" : (percent >= 50 ? "#1e40af" : "#92400e") %>; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;">
+                                    <%= percent %>%
+                                </span>
+                            <% } else { %>
+                                <span style="color:#94a3b8; font-size:0.75rem;">-</span>
+                            <% } %>
+                        </td>
+                    </tr>
+                    <% } %>
+                </tbody>
+                <tfoot>
+                    <tr style="background:#f1f5f9; border-top:2px solid #082c50; font-weight:900;">
+                        <td style="padding:9px 12px; color:#082c50; font-size:0.9rem;">
+                            TOTAL (All College Departments)
+                        </td>
+                        <td style="padding:9px 12px; text-align:center; color:#1e3a8a; font-size:0.95rem;">
+                            <%= totalCount %>
+                        </td>
+                        <td style="padding:9px 12px; text-align:center; color:#14532d; font-size:0.95rem;">
+                            <%= attendedCount %>
+                        </td>
+                        <td style="padding:9px 12px; text-align:center; color:#78350f; font-size:0.95rem;">
+                            <%= pendingCount %>
+                        </td>
+                        <td style="padding:9px 12px; text-align:center; color:#082c50; font-size:0.95rem;">
+                            <%= totalCount > 0 ? ((int) Math.round((attendedCount * 100.0) / totalCount)) + "%" : "0%" %>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ATTENDANCE CHECKLIST & DETAILED STUDENT ROSTER TABLE                -->
+    <!-- =================================================================== -->
     <form id="attendanceBulkForm" action="<%= request.getContextPath() %>/admin/save-attendance" method="POST" style="margin:0;">
         <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
         <input type="hidden" name="eventId" value="<%= event != null ? event.getId() : "" %>">
 
         <div class="card" style="overflow:hidden; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
             
-            <!-- Segregation, Filters & Take Attendance Action Toolbar -->
-            <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); background:#fafafa; display:flex; flex-direction:column; gap:0.75rem;">
+            <!-- Segregation, Filters & Take Attendance Action Toolbar (Screen Only) -->
+            <div class="no-print" style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border-color); background:#fafafa; display:flex; flex-direction:column; gap:0.75rem;">
                 
                 <!-- Filter Row 1: Instant Search + Department Dropdown + Status Filter -->
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -244,27 +454,29 @@
 
             <!-- Table -->
             <div class="table-responsive">
-                <table class="admin-table" id="attendeesTable">
+                <table class="admin-table printable-roster-table" id="attendeesTable">
                     <thead>
                         <tr>
                             <% if (!adminUser.isAdmin()) { %>
-                                <th style="width: 44px; text-align:center;">
+                                <th class="checkbox-col" style="width: 44px; text-align:center;">
                                     <input type="checkbox" id="masterCheckbox" onclick="masterCheckboxToggle(this.checked)" title="Select/Deselect All Visible">
                                 </th>
                             <% } %>
-                            <th style="width: 45px;">#</th>
+                            <th style="width: 45px; text-align:center;">#</th>
+                            <th style="min-width: 110px;">Roll No</th>
                             <th style="min-width: 150px;">Student Name</th>
-                            <th style="min-width: 120px;">Roll No</th>
-                            <th style="min-width: 170px;">College Email</th>
                             <th style="min-width: 160px;">Department</th>
-                            <th style="min-width: 110px;">Academic Year</th>
-                            <th style="min-width: 80px;">Division</th>
-                            <th style="min-width: 150px;">Event Title</th>
-                            <th style="min-width: 120px;">Registered At</th>
-                            <th style="min-width: 150px;">Attendance Status</th>
-                            <% if (!adminUser.isAdmin()) { %>
-                                <th style="text-align:right; min-width: 110px;">Quick Toggle</th>
+                            <th style="min-width: 90px;">Year &amp; Div</th>
+                            <th style="min-width: 160px;">College Email</th>
+                            <% if (event == null) { %>
+                                <th style="min-width: 140px;">Event Title</th>
                             <% } %>
+                            <th class="no-print" style="min-width: 110px;">Registered At</th>
+                            <th style="min-width: 140px;">Attendance Status</th>
+                            <% if (!adminUser.isAdmin()) { %>
+                                <th class="action-col" style="text-align:right; min-width: 100px;">Quick Toggle</th>
+                            <% } %>
+                            <th class="print-only-col" style="width: 120px; text-align:center;">Student Sign</th>
                         </tr>
                     </thead>
                     <tbody id="attendeesTableBody">
@@ -272,7 +484,21 @@
                             int idx = 1;
                             for (Registration reg : attendees) { 
                                 boolean isAttended = reg.isAttended();
-                                String prnDisplay = (reg.getUserPrn() != null && !reg.getUserPrn().trim().isEmpty()) ? reg.getUserPrn() : ("AIMLA" + String.format("%03d", reg.getUserId()));
+
+                                // Authentic LTCE Roll Number Pattern: [BRANCH][DIV][ROLLNO] (e.g. CSEA173, AIMLA160, CSDSA042)
+                                String userDept = reg.getUserDepartment() != null ? reg.getUserDepartment() : "";
+                                String prefix = "CSEA";
+                                if (userDept.contains("AI & ML") || userDept.contains("AIML")) prefix = "AIMLA";
+                                else if (userDept.contains("Data Science") || userDept.contains("DS")) prefix = "CSDSA";
+                                else if (userDept.contains("IoT") || userDept.contains("Cyber")) prefix = "IOTA";
+                                else if (userDept.contains("Mechanical") || userDept.contains("MECH")) prefix = "MECHA";
+                                else if (userDept.contains("Telecom") || userDept.contains("EXTC")) prefix = "EXTCB";
+                                else if (userDept.contains("Electrical")) prefix = "ELECA";
+                                else prefix = "CSEA";
+
+                                String prnDisplay = (reg.getUserPrn() != null && !reg.getUserPrn().trim().isEmpty()) 
+                                                    ? reg.getUserPrn() 
+                                                    : (prefix + String.format("%03d", reg.getUserId()));
                                 String divDisplay = (reg.getUserDivision() != null && !reg.getUserDivision().trim().isEmpty()) ? reg.getUserDivision() : "A";
                         %>
                             <tr class="roster-row" 
@@ -284,50 +510,47 @@
                                 data-status="<%= reg.getStatus() %>">
                                 
                                 <% if (!adminUser.isAdmin()) { %>
-                                    <td style="text-align:center;">
+                                    <td class="checkbox-col" style="text-align:center;">
                                         <input type="checkbox" name="attendedRegIds" value="<%= reg.getId() %>" class="attendee-checkbox" <%= isAttended ? "checked" : "" %> onchange="updateCheckedCounter()">
                                     </td>
                                 <% } %>
-                                <td><%= idx++ %></td>
+                                <td style="text-align:center; font-weight:700;"><%= idx++ %></td>
                                 <td>
-                                    <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
-                                </td>
-                                <td>
-                                    <span class="badge" style="background:#f8fafc; color:#0f172a; font-size:0.78rem; font-family:monospace; font-weight:800; padding:3px 8px; border-radius:5px; border:1px solid #cbd5e1; white-space:nowrap; letter-spacing:0.04em;">
+                                    <span class="badge roll-badge" style="background:#f8fafc; color:#0f172a; font-size:0.8rem; font-family:monospace; font-weight:800; padding:3px 8px; border-radius:5px; border:1px solid #cbd5e1; white-space:nowrap; letter-spacing:0.04em;">
                                         <%= util.SecurityUtil.escapeHtml(prnDisplay) %>
                                     </span>
                                 </td>
-                                <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
+                                <td>
+                                    <strong style="color:var(--ltce-navy); font-size:0.9rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
+                                </td>
                                 <td style="color:#334155; font-size:0.825rem; font-weight:600;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
                                 <td>
-                                    <span class="badge" style="background:#f8fafc; color:#1e293b; border:1px solid #cbd5e1; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:6px; white-space:nowrap;">
-                                        <%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %>
+                                    <span class="badge" style="background:#f8fafc; color:#1e293b; border:1px solid #cbd5e1; font-size:0.75rem; font-weight:700; padding:2px 7px; border-radius:5px; white-space:nowrap;">
+                                        <%= util.SecurityUtil.escapeHtml(reg.getUserYear()) %> - Div <%= util.SecurityUtil.escapeHtml(divDisplay) %>
                                     </span>
                                 </td>
-                                <td>
-                                    <span class="badge" style="background:#fef3c7; color:#92400e; font-size:0.725rem; font-weight:800; padding:2px 8px; border-radius:6px; border:1px solid #fde68a; white-space:nowrap;">
-                                        Div <%= util.SecurityUtil.escapeHtml(divDisplay) %>
-                                    </span>
-                                </td>
-                                <td style="font-size:0.825rem;">
-                                    <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="color:var(--primary); font-weight:600; text-decoration:none;">
-                                        <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>
-                                    </a>
-                                </td>
-                                <td style="font-size:0.8rem; color:#64748b; white-space:nowrap;"><%= reg.getFormattedRegisteredAt() %></td>
+                                <td style="color:#64748b; font-size:0.825rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserEmail()) %></td>
+                                <% if (event == null) { %>
+                                    <td style="font-size:0.825rem;">
+                                        <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="color:var(--primary); font-weight:600; text-decoration:none;">
+                                            <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>
+                                        </a>
+                                    </td>
+                                <% } %>
+                                <td class="no-print" style="font-size:0.8rem; color:#64748b; white-space:nowrap;"><%= reg.getFormattedRegisteredAt() %></td>
                                 <td>
                                     <% if (isAttended) { %>
-                                        <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
+                                        <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
                                             &#10003; Present (Duty Leave)
                                         </span>
                                     <% } else { %>
-                                        <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:600; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#fef3c7; color:#92400e; border:1px solid #fde68a; white-space:nowrap;">
+                                        <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#fef3c7; color:#92400e; border:1px solid #fde68a; white-space:nowrap;">
                                             &#9203; Pending Check-in
                                         </span>
                                     <% } %>
                                 </td>
                                 <% if (!adminUser.isAdmin()) { %>
-                                    <td style="text-align:right;">
+                                    <td class="action-col" style="text-align:right;">
                                         <% if (isAttended) { %>
                                             <button type="button" class="btn btn-outline btn-xs" style="font-size:0.75rem; padding:3px 10px; border-color:#cbd5e1; color:#64748b;" onclick="toggleAttendanceSingle(<%= reg.getId() %>, 'CONFIRMED', this)" title="Undo attendance check-in">
                                                 Undo
@@ -339,6 +562,9 @@
                                         <% } %>
                                     </td>
                                 <% } %>
+                                <td class="print-only-col" style="text-align:center; height:28px;">
+                                    <div style="border-bottom: 1px dotted #94a3b8; width: 85%; margin: 12px auto 0;"></div>
+                                </td>
                             </tr>
                         <%  } 
                            } else { %>
@@ -359,6 +585,49 @@
             </div>
         </div>
     </form>
+
+    <!-- ========================================== -->
+    <!-- OFFICIAL 3-TIER SIGN-OFF FOOTER (Print Only)-->
+    <!-- ========================================== -->
+    <div class="print-official-footer">
+        <div style="margin-top: 24px; padding-top: 10px; border-top: 1.5px solid #cbd5e1; font-size: 10px; color: #475569; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <span>CampusConnect LTCE &bull; Official Student Roster &amp; Verified Duty Leave Record</span>
+            <span>Computer Generated Document &bull; Verified under Institutional Authority</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; text-align: center; margin-top: 36px; page-break-inside: avoid;">
+            <div style="border-top: 1.5px solid #082c50; padding-top: 8px;">
+                <div style="font-weight: 800; font-size: 11px; color: #082c50; text-transform: uppercase;">
+                    Student Activity Coordinator
+                </div>
+                <div style="font-size: 10px; color: #475569; margin-top: 2px;">
+                    <%= event != null ? util.SecurityUtil.escapeHtml(event.getOrganizerName()) : "Student Club / Association" %>
+                </div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 1px;">Sign &amp; Date</div>
+            </div>
+
+            <div style="border-top: 1.5px solid #082c50; padding-top: 8px;">
+                <div style="font-weight: 800; font-size: 11px; color: #082c50; text-transform: uppercase;">
+                    Faculty In-Charge / Convener
+                </div>
+                <div style="font-size: 10px; color: #475569; margin-top: 2px;">
+                    Activity Coordinator &bull; LTCE
+                </div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 1px;">Sign &amp; Date</div>
+            </div>
+
+            <div style="border-top: 1.5px solid #082c50; padding-top: 8px;">
+                <div style="font-weight: 800; font-size: 11px; color: #082c50; text-transform: uppercase;">
+                    Head of Department / Principal
+                </div>
+                <div style="font-size: 10px; color: #475569; margin-top: 2px;">
+                    Lokmanya Tilak College of Engineering
+                </div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 1px;">Seal &amp; Signature</div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <style>
@@ -381,6 +650,202 @@
     background: var(--primary, #082c50);
     border-color: var(--primary, #082c50);
     color: #fff;
+}
+
+/* Screen visibility defaults */
+.print-official-header {
+    display: none;
+}
+.print-official-footer {
+    display: none;
+}
+.print-only-col {
+    display: none;
+}
+
+/* ========================================================= */
+/* STRICT PRINT STYLING (@media print)                       */
+/* Suppresses entire website chrome, prints official roster  */
+/* ========================================================= */
+@media print {
+    /* Hide all website chrome, navigation, headers, footers */
+    .app-header,
+    .ltce-footer,
+    header,
+    footer,
+    nav,
+    .navbar,
+    .mobile-nav,
+    .btn,
+    button,
+    .year-tab-btn,
+    .role-tag,
+    .no-print,
+    .checkbox-col,
+    .action-col,
+    .alert,
+    #rosterSearchInput,
+    #filterDept,
+    #filterStatus,
+    form a {
+        display: none !important;
+    }
+
+    /* Page Configuration */
+    @page {
+        size: A4 portrait;
+        margin: 10mm 12mm 14mm 12mm;
+    }
+
+    body {
+        background: #fff !important;
+        color: #000 !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+        font-size: 9.5pt !important;
+        line-height: 1.3 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .container, .print-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Reveal official printable elements */
+    .print-official-header {
+        display: block !important;
+        margin-bottom: 14px !important;
+    }
+
+    .print-official-footer {
+        display: block !important;
+        margin-top: 24px !important;
+        page-break-inside: avoid !important;
+    }
+
+    .print-only-col {
+        display: table-cell !important;
+    }
+
+    /* Format Branch Summary Section for Print */
+    .branch-summary-section {
+        box-shadow: none !important;
+        border: 1.5px solid #082c50 !important;
+        border-radius: 4px !important;
+        padding: 8px 10px !important;
+        margin-bottom: 14px !important;
+        background: #fff !important;
+        page-break-inside: avoid !important;
+    }
+
+    .branch-summary-section h3 {
+        font-size: 10pt !important;
+        color: #082c50 !important;
+        margin-bottom: 6px !important;
+    }
+
+    .branch-stats-table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        font-size: 8pt !important;
+    }
+
+    .branch-stats-table th,
+    .branch-stats-table td {
+        border: 1px solid #475569 !important;
+        padding: 4px 6px !important;
+        color: #000 !important;
+    }
+
+    .branch-stats-table thead tr {
+        background: #f1f5f9 !important;
+    }
+
+    .branch-stats-table tfoot tr {
+        background: #e2e8f0 !important;
+    }
+
+    /* Format Student Table */
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    #attendeesTable {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 8.5pt !important;
+        color: #000 !important;
+    }
+
+    #attendeesTable th {
+        border: 1.5px solid #082c50 !important;
+        background: #f1f5f9 !important;
+        color: #082c50 !important;
+        padding: 6px 5px !important;
+        font-weight: 800 !important;
+        font-size: 8pt !important;
+    }
+
+    #attendeesTable td {
+        border: 1px solid #64748b !important;
+        padding: 5px 6px !important;
+        color: #000 !important;
+        vertical-align: middle !important;
+    }
+
+    #attendeesTable tbody tr {
+        page-break-inside: avoid !important;
+    }
+
+    /* Print Badge overrides */
+    .roll-badge {
+        font-family: monospace !important;
+        font-weight: 800 !important;
+        font-size: 8.5pt !important;
+        border: 1px solid #334155 !important;
+        padding: 1px 4px !important;
+        background: #f8fafc !important;
+        color: #000 !important;
+    }
+
+    .badge {
+        border: 1px solid #94a3b8 !important;
+        background: transparent !important;
+        color: #000 !important;
+        font-size: 7.5pt !important;
+        padding: 1px 4px !important;
+    }
+
+    .attendance-badge-present {
+        border: 1.5px solid #166534 !important;
+        background: #f0fdf4 !important;
+        color: #14532d !important;
+        font-weight: 800 !important;
+        padding: 2px 6px !important;
+        font-size: 7.5pt !important;
+    }
+
+    .attendance-badge-pending {
+        border: 1px solid #92400e !important;
+        background: #fffbeb !important;
+        color: #78350f !important;
+        font-weight: 700 !important;
+        padding: 2px 6px !important;
+        font-size: 7.5pt !important;
+    }
 }
 </style>
 
