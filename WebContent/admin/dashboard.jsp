@@ -1023,7 +1023,7 @@
                         <input type="text" id="attendeesSearchInput" onkeyup="filterAttendeesTable()" placeholder="Filter attendees..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 220px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     </div>
-                    <a href="<%= request.getContextPath() %>/admin/export-registrations?status=ATTENDED" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; border-color:#86efac; background:#f0fdf4; color:#15803d; font-weight:700;" title="Export only attended students who received duty leave">
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?status=ATTENDED" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; border-color:#86efac; background:#f0fdf4; color:#15803d; font-weight:700;" title="Export attended students who have verified attendance">
                         <span>&#10003; Attended (CSV)</span>
                     </a>
                     <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline btn-sm" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:600;" title="Export Attendee List as CSV">
@@ -1056,7 +1056,7 @@
                         </a>
                         <a id="btnQuickAttended" href="<%= request.getContextPath() %>/admin/registrations?eventId=2&status=ATTENDED" class="btn btn-sm" style="font-size: 0.8rem; font-weight: 700; background: #16a34a; border-color: #16a34a; color: #fff;">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                            <span>View Attended (Duty Leave)</span>
+                            <span>View Attended Students</span>
                         </a>
                     </div>
                 </div>
@@ -1081,7 +1081,7 @@
                     <div style="font-size: 0.75rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; display:flex; align-items:center; justify-content:space-between;">
                         <span>Event-Wise Attendance Overview (<%= events.size() %> Events)</span>
                         <span style="font-size: 0.72rem; color: #64748b; font-weight:600;">
-                            <%= adminUser.isAdmin() ? "Select event to inspect registered students or download duty leave records" : "Click any event to take attendance or download attended students" %>
+                            <%= adminUser.isAdmin() ? "Select event to inspect registered students or download attendance records" : "Click any event to take attendance or download attended students" %>
                         </span>
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 0.25rem;">
@@ -1109,7 +1109,7 @@
                                             <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-color: #cbd5e1; color: #334155; background: #fff;" title="View registered students">
                                                 Registered
                                             </a>
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>&status=ATTENDED" class="btn btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border: 1px solid #86efac; color: #15803d; background: #f0fdf4;" title="View attended students for duty leave">
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>&status=ATTENDED" class="btn btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border: 1px solid #86efac; color: #15803d; background: #f0fdf4;" title="View attended students">
                                                 &#10003; Attended
                                             </a>
                                         </div>
@@ -1166,7 +1166,7 @@
                                 <td>
                                     <% if (isAttended) { %>
                                         <span class="attendance-badge-present" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
-                                            &#10003; Present (Duty Leave)
+                                            &#10003; Present (Verified)
                                         </span>
                                     <% } else { %>
                                         <span class="attendance-badge-pending" style="display:inline-flex; align-items:center; gap:5px; font-weight:600; font-size:0.75rem; padding:3px 8px; border-radius:999px;">
@@ -1180,7 +1180,7 @@
                                             Undo
                                         </button>
                                     <% } else { %>
-                                        <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendance(<%= reg.getId() %>, 'ATTENDED', this)" title="Grant verified duty leave attendance">
+                                        <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendance(<%= reg.getId() %>, 'ATTENDED', this)" title="Mark student as present">
                                             &#10003; Mark Present
                                         </button>
                                     <% } %>

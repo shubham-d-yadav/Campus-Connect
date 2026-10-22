@@ -139,7 +139,7 @@
                 OFFICIAL EVENT ATTENDEE ROSTER &amp; ATTENDANCE AUDIT SHEET
             </h2>
             <div style="font-size: 10px; font-weight: 700; color: #475569; margin-top: 2px;">
-                Academic Year 2025-2026 &bull; Verified Student Activity &amp; Duty Leave Record
+                Academic Year 2025-2026 &bull; Verified Student Activity &amp; Attendance Record
             </div>
         </div>
 
@@ -196,14 +196,14 @@
                 <%= event != null ? (adminUser.isAdmin() ? "Registrations & Attendance: " : "Attendance Checklist: ") + util.SecurityUtil.escapeHtml(event.getTitle()) : (adminUser.isAdmin() ? "Central Registrations & Attendance Audit" : (adminUser.getClubName() + " Attendance Checklist")) %>
             </h1>
             <p class="page-subtitle" style="margin: 3px 0 0; font-size: 0.85rem; color: var(--text-muted);">
-                <%= event != null ? (event.getOrganizerName() + " &bull; " + event.getFormattedDate() + " &bull; " + event.getVenue()) : (adminUser.isAdmin() ? "Inspect student rosters, verify PRNs, and audit duty leave records." : "Central registration logs and duty leave attendance management.") %>
+                <%= event != null ? (event.getOrganizerName() + " &bull; " + event.getFormattedDate() + " &bull; " + event.getVenue()) : (adminUser.isAdmin() ? "Inspect student rosters, verify PRNs, and audit attendance records." : "Central registration logs and attendance management.") %>
             </p>
         </div>
 
         <!-- Export & Action Buttons -->
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <% if (event != null) { %>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>&status=ATTENDED" class="btn btn-outline btn-sm" style="background:#f0fdf4; border-color:#86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px;" title="Export only students who attended this event (for official duty leave)">
+                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>&status=ATTENDED" class="btn btn-outline btn-sm" style="background:#f0fdf4; border-color:#86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px;" title="Export only students who attended this event">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                     <span>Download Attended (CSV)</span>
                 </a>
@@ -229,7 +229,7 @@
     <% if ("attendance_saved".equals(feedbackMsg)) { %>
         <div class="alert alert-success no-print" style="margin-bottom: 1.25rem; display:flex; align-items:center; gap:8px; font-weight:600;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Attendance checklist successfully recorded! Verified duty leave updated in student records and database.</span>
+            <span>Attendance checklist successfully recorded! Verified attendance updated in student records and database.</span>
         </div>
     <% } else if ("attendance_updated".equals(feedbackMsg)) { %>
         <div class="alert alert-success no-print" style="margin-bottom: 1.25rem; display:flex; align-items:center; gap:8px; font-weight:600;">
@@ -281,7 +281,7 @@
 
             <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:0.85rem 1.15rem; display:flex; align-items:center; justify-content:space-between;">
                 <div>
-                    <div style="font-size:0.75rem; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.04em;">Attended (Duty Leave)</div>
+                    <div style="font-size:0.75rem; font-weight:800; color:#166534; text-transform:uppercase; letter-spacing:0.04em;">Attended (Verified)</div>
                     <div style="font-size:1.6rem; font-weight:900; color:#14532d; line-height:1.2; margin-top:2px;" id="statTotalAtt"><%= attendedCount %></div>
                 </div>
                 <div style="width:38px; height:38px; border-radius:50%; background:#dcfce7; display:flex; align-items:center; justify-content:center; color:#16a34a;">
@@ -326,7 +326,7 @@
                     <tr style="background:#f8fafc; border-bottom:2px solid #cbd5e1; text-align:left;">
                         <th style="padding:8px 12px; font-weight:800; color:#334155; width:45%;">Branch / Department</th>
                         <th style="padding:8px 12px; font-weight:800; color:#1e40af; text-align:center; width:20%;">Total Registered</th>
-                        <th style="padding:8px 12px; font-weight:800; color:#15803d; text-align:center; width:20%;">Attended (Duty Leave)</th>
+                        <th style="padding:8px 12px; font-weight:800; color:#15803d; text-align:center; width:20%;">Attended (Verified)</th>
                         <th style="padding:8px 12px; font-weight:800; color:#0f172a; text-align:center; width:15%;">Turnout Ratio</th>
                     </tr>
                 </thead>
@@ -411,7 +411,7 @@
                         <!-- Status Filter -->
                         <select id="filterStatus" onchange="applyRosterFilters()" style="padding: 6px 10px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px; background:#fff; cursor:pointer;">
                             <option value="">All Statuses</option>
-                            <option value="ATTENDED">&#10003; Present (Duty Leave)</option>
+                            <option value="ATTENDED">&#10003; Present (Verified)</option>
                             <option value="CONFIRMED">&#9203; Pending Check-in</option>
                         </select>
                     </div>
@@ -570,7 +570,7 @@
                                 <td style="text-align:center;">
                                     <% if (isAttended) { %>
                                         <span class="attendance-badge-present no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
-                                            &#10003; Present (Duty Leave)
+                                            &#10003; Present (Verified)
                                         </span>
                                         <span class="print-only-status" style="display:none; font-weight:800; color:#15803d; font-size:8pt;">
                                             Present
@@ -591,7 +591,7 @@
                                                 Undo
                                             </button>
                                         <% } else { %>
-                                            <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendanceSingle(<%= reg.getId() %>, 'ATTENDED', this)" title="Grant verified duty leave attendance">
+                                            <button type="button" class="btn btn-primary btn-xs" style="font-size:0.75rem; padding:3px 10px; background:#059669; border-color:#059669; color:#fff;" onclick="toggleAttendanceSingle(<%= reg.getId() %>, 'ATTENDED', this)" title="Mark student as present">
                                                 &#10003; Present
                                             </button>
                                         <% } %>
@@ -623,7 +623,7 @@
     <!-- ========================================== -->
     <div class="print-official-footer">
         <div style="margin-top: 24px; padding-top: 10px; border-top: 1.5px solid #cbd5e1; font-size: 10px; color: #475569; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-            <span>CampusConnect LTCE &bull; Official Student Roster &amp; Verified Duty Leave Record</span>
+            <span>CampusConnect LTCE &bull; Official Student Roster &amp; Attendance Record</span>
             <span>Computer Generated Document &bull; Verified under Institutional Authority</span>
         </div>
 

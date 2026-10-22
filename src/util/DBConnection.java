@@ -395,31 +395,31 @@ public class DBConnection {
                     "Kickstart your Open Source journey with GDG on Campus LTCE! Featuring expert guest speakers, Devcon passes worth $99, and exclusive MLH swag.",
                     "Join the official Orientation of Google Developer Groups (GDG) on Campus Lokmanya Tilak College of Engineering in collaboration with Hacktoberfest 2026!\n\nGuest Speakers:\n• Shankar Warang (Co-founder & Investor @Nothing, Tychee Labs & GRYD)\n• Anurag Pandey (Maintainer & Contributor @IPFS-Meshkit)\n\nLearn how to contribute to Open Source, get mentorship on Git/GitHub, build impactful projects, and discover how to win exclusive Devcon passes, stickers, badges, and limited-edition tech merchandise. Free entry for all LTCE students!",
                     "Technical", "Computer Engineering", "All Years (FE, SE, TE, BE)", "2026-10-06", "2:00 PM", "4:30 PM", "A510 Auditorium, LTCE Campus", "GDG on Campus LTCE", "gdg@ltce.in | Student Chapter Desk", "2026-10-06", 250, "Open to all branches & years of LTCE", "gdg_hacktoberfest.jpg", "Completed", 1,
-                    "Free Devcon Passes worth $99 for Quiz Winners, Official MLH T-Shirts, Stickers & Badges", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
+                    "Free Devcon Passes worth $99 for Quiz Winners, Official MLH T-Shirts, Stickers & Badges", "Official College Attendance Provided", "INTERNAL", null);
 
             seedEventIfMissing(conn, 2, "Poster Making & Presentation Competition: Emerging Tech for Sustainability",
                     "Organized by Institution Innovation Council (IIC) x AIMSA. Present your ideas on AI, IoT, Robotics, and Renewable Energy for a greener future.",
                     "Lokmanya Tilak College of Engineering (An Autonomous Institute Affiliated to University of Mumbai) - Institution Innovation Council (IIC) in collaboration with AIMSA presents the Annual Poster Making and Presentation Competition.\n\nTheme: \"Emerging Technology Integration for Environment and Sustainability\"\n\nExplore how AI, IoT, Robotics, Drones, Renewable Energy, Smart Systems & Data Analytics can drive a sustainable future.\n\nCoordinators:\n• Student Coordinators: Bhavishya Chauhan, Haresh Chavan (AIMSA), Vishal Gupta, Mitali Joshi (IIC)\n• Faculty Coordinators: Prof. Arti Ochani, Prof. Megha Khadke, Prof. Ujjwala Pandharkar\n• Leadership: Dr. Snehal Junnarkar (IIC Convener), Dr. Sheeba P.S (IIC VP), Dr. Chaitrali Chaudhari (HOD CSE AI&ML), Dr. Subhash Shinde (Principal & IIC President).\n\nPrizes and Certificates of Merit for Top 3 Presenters!",
                     "Competition", "CSE (AI & ML)", "SE, TE, BE", "2026-10-05", "1:00 PM", "2:00 PM", "C Building, 4th Floor Quadrangle", "AIMSA", "aimsa@ltce.in | Student Coordination Desk", "2026-10-05", 120, "Teams of 1-3 students from any engineering department", "iic_aimsa_poster.jpg", "Completed", 1,
-                    "Cash Prizes & Certificates of Merit for Top 3 Presenters, Project Mentorship", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
+                    "Cash Prizes & Certificates of Merit for Top 3 Presenters, Project Mentorship", "Official College Attendance Provided", "INTERNAL", null);
 
             seedEventIfMissing(conn, 3, "Rookery Hackathon - Keep Building!",
                     "8-Hour open innovation hackathon organized by Department of CSE AI & ML x Dropcode. Build anything, get $20-$30 seed funding, and win $500 AI credits!",
                     "Department of CSE AI & ML presents ROOKERY HACKATHON - KEEP BUILDING!\n\nGot an idea? Build anything. Get funded. Sell it after.\n\nJoin us for an 8-hour open innovation hackathon with NO fixed problem statement: just your idea, your team, and the freedom to build.\n\nHighlights:\n• $20-$30 seed funding per team\n• 1st Place Prize + Cash Prizes for Top 3\n• $500 worth of AI credits\n• Winning projects can go live on Dropcode and reach real users!\n\nFaculty & Leadership:\n• Dr. Chaitrali Chaudhari (HOD CSE-AIML)\n• Dr. Subhash Shinde (Principal)\n• Student Coordinators: Shreyash Pandey, Aditya Pandey (AIMSA Student Team)\n\nOnline registration portal: https://Rookery.dropcode.in",
                     "Hackathon", "CSE (AI & ML)", "All Years (FE, SE, TE, BE)", "2026-10-03", "9:00 AM", "5:00 PM", "Lokmanya Tilak College of Engineering Campus", "AIMSA", "aimsa@ltce.in | Event Helpdesk", "2026-10-02", 100, "Teams of 2-4 students. Open Innovation.", "rookery_hackathon.jpg", "Completed", 1,
-                    "$20-$30 Seed Funding per team, $500 AI Credits, Top 3 Cash Prizes, Live App Launch on Dropcode", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
+                    "$20-$30 Seed Funding per team, $500 AI Credits, Top 3 Cash Prizes, Live App Launch on Dropcode", "Official College Attendance Provided", "INTERNAL", null);
 
             seedEventIfMissing(conn, 4, "Hands-on Group Discussion Practice Workshop",
                     "Interactive placement GD preparation session by Training & Placement Cell under IQAC. Practice live GDs, learn evaluation criteria, and gain confidence.",
                     "Training & Placement Session Under IQAC: Hands-on Group Discussion Practice Workshop.\n\nKeynote Trainer: Dr. Rashmi Rani (M.A., MPhil, PhD)\n\nStep in. Speak up. Stand out! Remember our GD Orientation Session? You learned the rules, strategies & techniques - now it is time to PUT THEM INTO PRACTICE!\n\nSession Highlights:\n• Participate in live GD simulations\n• Apply learned evaluation strategies\n• Practice teamwork & active listening\n• Build communication & interview confidence\n• Receive personalized feedback from panel mentors\n\nCoordinators & Leadership:\n• Mr. Hemant More (Assistant TPO)\n• Dr. Prerana Shrivastava (Training & Placement Officer)\n• Dr. Subhash K. Shinde (Principal)",
                     "Workshop", "Computer Engineering", "SE, TE, BE", "2026-10-01", "3:00 PM", "5:30 PM", "C-410 Seminar Hall, LTCE Campus", "CESA", "cesa@ltce.in | Student Association Desk", "2026-09-30", 80, "Open to all engineering branches", "gd_workshop.jpg", "Completed", 1,
-                    "Live GD Simulation Practice, Personalized Panel Feedback, T&P Placement Readiness Kit", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
+                    "Live GD Simulation Practice, Personalized Panel Feedback, T&P Placement Readiness Kit", "Official College Attendance Provided", "INTERNAL", null);
 
             seedEventIfMissing(conn, 5, "Orientation on Project Deep Blue Season 12",
                     "Institution Innovation Council (IIC) invites students to the orientation of Project Deep Blue, a prestigious Mastek industry initiative.",
                     "The Institution Innovation Council (IIC) of Lokmanya Tilak College of Engineering cordially invites students to attend the official orientation of Project Deep Blue - Season 12 (A Mastek initiative).\n\nSpeaker: Mr. Swapnil Pawar (Senior Executive PMO, Mastek Ltd.)\n\nProject Deep Blue empowers engineering students to solve real-world social and technological challenges through cutting-edge software solutions with direct mentorship from Mastek industry leaders.\n\nLeadership & Organization:\n• Student Coordinators: Mitali Joshi, Vishal Gupta\n• Faculty Coordinators: Prof. Ujjwala Pandharkar, Dr. Snehal Junnarkar\n• Convener: Dr. Nimisha Shirbhate\n• Vice President: Dr. Sheeba P.S\n• President & Principal: Dr. Subhash Shinde",
                     "Technical", "Computer Engineering", "SE, TE, BE", "2026-09-07", "3:30 PM", "5:00 PM", "Online Session (Virtual Link)", "CESA", "cesa@ltce.in | Innovation Helpdesk", "2026-09-07", 200, "Open to all students of LTCE", "project_deep_blue.jpg", "Completed", 1,
-                    "Direct Industry Mentorship from Mastek Leaders, Social Innovation Project Grants", "Official Duty Leave (Attendance) Provided", "INTERNAL", null);
+                    "Direct Industry Mentorship from Mastek Leaders, Social Innovation Project Grants", "Official College Attendance Provided", "INTERNAL", null);
 
             seedEventIfMissing(conn, 6, "Navratri Carnival 2026 - Garba, Fun & Festive Vibes",
                     "Get ready to dance & celebrate! The Cultural Club of AIML Department invites you to an evening full of Garba, Dandiya, and festive beats.",
@@ -435,6 +435,7 @@ public class DBConnection {
                         "description = REPLACE(description, '29th October', '13th October'), " +
                         "short_description = REPLACE(short_description, '29th October', '13th October') " +
                         "WHERE id = 6;");
+                stmt.executeUpdate("UPDATE events SET attendance = 'Official College Attendance Provided' WHERE attendance LIKE '%Duty Leave%';");
             } catch (Exception ignored) {}
 
             // Sanitize all existing event titles and descriptions: strip out em-dashes and literal escaped newlines

@@ -174,7 +174,7 @@
                     <span>🎓</span> Attendance &amp; Student Perks
                 </h3>
                 <p style="font-size: 0.85rem; color: #15803d; margin-bottom: 1rem;">
-                    Specify student attendance policy and optional gifts or swags.
+                    Specify student attendance policy and optional certificates or awards.
                 </p>
 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
@@ -186,9 +186,9 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Gifts, Swags &amp; Perks (Optional)</label>
+                    <label class="form-label" for="eventBenefits" style="color: #166534; font-weight:700;">Certificates, Awards &amp; Benefits (Optional)</label>
                     <input type="text" id="eventBenefits" name="benefits" class="form-control" style="background:#fff;"
-                           placeholder="Type gifts, swags, goodies, or perks here...">
+                           placeholder="e.g. Certificates of Merit, Cash Prizes, Project Mentorship...">
                 </div>
             </div>
 
@@ -347,7 +347,7 @@ function insertStandardTemplate() {
         '• Faculty Incharge / Departmental Mentor\n' +
         '• Student Coordinators & Council Team\n\n' +
         '🏆 Perks & Recognition:\n' +
-        '• Official College Attendance (Duty Leave) provided\n' +
+        '• Official College Attendance provided\n' +
         '• Participation Certificates & goodies for attendees\n\n' +
         'See you all at the event! Let\'s make this session memorable! ✨';
 

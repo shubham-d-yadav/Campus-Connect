@@ -37,7 +37,7 @@ public class Event {
     public static final String MODE_EXTERNAL_FORM = "EXTERNAL_FORM";
 
     private String benefits;    // Key Perks, Rewards & Goodies (e.g. Devcon passes, T-shirts, prizes)
-    private String attendance;  // Duty Leave (Attendance) Policy (e.g. Official Duty Leave Provided)
+    private String attendance;  // Official College Attendance Policy (e.g. Official College Attendance Provided)
     private String registrationMode = MODE_INTERNAL; // "INTERNAL" (1-Click) or "EXTERNAL_FORM" (Google Form)
     private String externalFormUrl;               // Official Google Form URL if EXTERNAL_FORM
 

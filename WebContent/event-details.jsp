@@ -119,13 +119,13 @@
                     <span style="font-size:1.4rem; line-height:1;"><%= event.isDutyLeaveProvided() ? "&#127891;" : "&#8505;" %></span>
                     <div>
                         <div style="font-weight:700; color:<%= event.isDutyLeaveProvided() ? "#166534" : "#475569" %>; font-size:0.95rem;">
-                            Attendance Status: <%= event.isDutyLeaveProvided() ? "Attendance / Duty Leave Eligible" : "Attendance Not Applicable" %>
+                            Attendance Status: <%= event.isDutyLeaveProvided() ? "Official College Attendance Eligible" : "Attendance Not Applicable" %>
                         </div>
                         <p style="margin:3px 0 0; font-size:0.825rem; color:<%= event.isDutyLeaveProvided() ? "#15803d" : "#64748b" %>; line-height:1.4;">
                             <% if (event.isDutyLeaveProvided()) { %>
-                                Official attendance &amp; duty leave records are compiled and submitted to respective departments directly by the organizing club's documentation team.
+                                Official event attendance records are compiled and submitted to respective departments directly by the organizing club's documentation team.
                             <% } else { %>
-                                College attendance / duty leave is not provided for this activity (held outside academic hours or optional participation).
+                                College attendance is not applicable for this activity (held outside academic hours or optional participation).
                             <% } %>
                         </p>
                     </div>
@@ -236,7 +236,7 @@
                     <div><strong>Attendance:</strong> <span style="color:<%= event.isDutyLeaveProvided() ? "var(--success)" : "var(--text-muted)" %>; font-weight:700;"><%= event.isDutyLeaveProvided() ? "Provided" : "Not Provided" %></span></div>
                 <% } %>
                 <% if (event.hasBenefits()) { %>
-                    <div><strong>Gifts &amp; Swags:</strong> <span style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getBenefits()) %></span></div>
+                    <div><strong>Awards &amp; Benefits:</strong> <span style="color:var(--primary); font-weight:700;"><%= util.SecurityUtil.escapeHtml(event.getBenefits()) %></span></div>
                 <% } %>
             </div>
 
@@ -256,7 +256,7 @@
                             <span>&#128221;</span> Login to Register via Google Form &nearr;
                         </a>
                         <div style="font-size:0.725rem; color:var(--text-muted); margin-top:8px;">
-                            Login records your attendance entry in CampusConnect for verified college duty leave
+                            Login records your attendance entry in CampusConnect for verified college attendance
                         </div>
                     <% } else if (event.isUserRegistered()) { %>
                         <div style="background:#dcfce7; border:1px solid #86efac; border-radius:8px; padding:0.65rem 0.85rem; margin-bottom:0.75rem; color:#166534; font-size:0.825rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px;">
@@ -298,7 +298,7 @@
                                 </span>
                             </div>
                             <div style="font-size:0.8rem; color:#475569; margin-bottom:12px; line-height:1.45;">
-                                Sign in with your verified student account to claim your entry pass and check duty leave eligibility.
+                                Sign in with your verified student account to claim your entry pass and check attendance eligibility.
                             </div>
                             <a href="<%= request.getContextPath() %>/login?redirect=<%= request.getContextPath() %>/event-details?id=<%= event.getId() %>" class="btn btn-primary btn-full btn-lg" style="display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; padding:12px 18px; border-radius:10px; box-shadow:0 4px 14px rgba(37,99,235,0.25);">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
@@ -356,10 +356,10 @@
                             </span>
                         </div>
 
-                        <!-- Duty Leave Eligibility -->
+                        <!-- Attendance Eligibility -->
                         <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; color:#059669; font-weight:700; margin-bottom:12px;">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            <span><%= event.isDutyLeaveProvided() ? "Duty Leave eligible: Submitted by Club Documentation Team" : "Attendance not provided for this activity" %></span>
+                            <span><%= event.isDutyLeaveProvided() ? "Official Attendance Provided: Verified by Faculty &amp; Club Team" : "Attendance not provided for this activity" %></span>
                         </div>
 
                         <form action="<%= request.getContextPath() %>/register-event" method="POST" onsubmit="var b=document.getElementById('btnOneClickReg'); if(b){b.disabled=true; b.innerHTML='<span>Generating Pass...</span>';} return true;">
@@ -542,7 +542,7 @@
             <label style="font-size: 0.825rem; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
                 Formatted WhatsApp Notice Circular:
             </label>
-            <textarea id="broadcastMessageText" rows="11" class="form-control" style="font-family: inherit; font-size: 0.85rem; line-height: 1.5; background: #f8fafc; border: 1px solid #cbd5e1; resize: vertical;" readonly><%= "🚀 *LOKMANYA TILAK COLLEGE OF ENGINEERING*\n🏛 *" + event.getOrganizerName() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n📢 *" + event.getTitle() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n✨ *About the Opportunity:*\n" + (event.getShortDescription() != null && !event.getShortDescription().trim().isEmpty() ? event.getShortDescription() : "Join us for an exciting departmental opportunity and upskill with campus peers!") + "\n\n📅 *Date:* " + event.getFormattedDate() + "\n⏰ *Time:* " + event.getStartTime() + " - " + event.getEndTime() + "\n📍 *Venue:* " + event.getVenue() + "\n🎓 *Eligibility:* " + (event.getEligibility() != null ? event.getEligibility() : "Open to all LTCE students") + " (" + event.getDepartment() + ", " + event.getEligibleYear() + ")\n📝 *Attendance:* " + (event.hasAttendance() ? (event.isDutyLeaveProvided() ? "Official Attendance (Duty Leave) Provided ✅" : "Attendance Not Provided") : "Attendance Provided") + "\n" + (event.hasBenefits() ? "🎁 *Perks & Swags:* " + event.getBenefits() + "\n" : "") + "\n🔗 *Official Registration Link (CampusConnect):*\n" + request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort() + request.getContextPath() + "/event-details?id=" + event.getId() + "\n\n🖼 *ATTACHMENT NOTICE:*\n👆 *Please check the official event flyer attached above for complete schedule & highlights!*\n\n📞 *For Queries & Helpdesk:*\n" + (event.getOrganizerContact() != null && !event.getOrganizerContact().trim().isEmpty() ? event.getOrganizerContact() : "Contact Department Coordinator or Club Council Desk") + "\n━━━━━━━━━━━━━━━━━━━━━━━━━\n_Official Broadcast via LTCE CampusConnect Portal_" %></textarea>
+            <textarea id="broadcastMessageText" rows="11" class="form-control" style="font-family: inherit; font-size: 0.85rem; line-height: 1.5; background: #f8fafc; border: 1px solid #cbd5e1; resize: vertical;" readonly><%= "🚀 *LOKMANYA TILAK COLLEGE OF ENGINEERING*\n🏛 *" + event.getOrganizerName() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n📢 *" + event.getTitle() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n✨ *About the Opportunity:*\n" + (event.getShortDescription() != null && !event.getShortDescription().trim().isEmpty() ? event.getShortDescription() : "Join us for an exciting departmental opportunity and upskill with campus peers!") + "\n\n📅 *Date:* " + event.getFormattedDate() + "\n⏰ *Time:* " + event.getStartTime() + " - " + event.getEndTime() + "\n📍 *Venue:* " + event.getVenue() + "\n🎓 *Eligibility:* " + (event.getEligibility() != null ? event.getEligibility() : "Open to all LTCE students") + " (" + event.getDepartment() + ", " + event.getEligibleYear() + ")\n📝 *Attendance:* " + (event.hasAttendance() ? (event.isDutyLeaveProvided() ? "Official College Attendance Provided ✅" : "Attendance Not Provided") : "Attendance Provided") + "\n" + (event.hasBenefits() ? "🏆 *Certificates & Perks:* " + event.getBenefits() + "\n" : "") + "\n🔗 *Official Registration Link (CampusConnect):*\n" + request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort() + request.getContextPath() + "/event-details?id=" + event.getId() + "\n\n🖼 *ATTACHMENT NOTICE:*\n👆 *Please check the official event flyer attached above for complete schedule & highlights!*\n\n📞 *For Queries & Helpdesk:*\n" + (event.getOrganizerContact() != null && !event.getOrganizerContact().trim().isEmpty() ? event.getOrganizerContact() : "Contact Department Coordinator or Club Council Desk") + "\n━━━━━━━━━━━━━━━━━━━━━━━━━\n_Official Broadcast via LTCE CampusConnect Portal_" %></textarea>
 
             <div id="copyNoticeAlert" style="display: none; margin-top: 10px; padding: 8px 12px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; color: #065f46; font-size: 0.8rem; font-weight: 600;">
                 &#10003; <strong>Copied to clipboard!</strong> Now paste this in your WhatsApp group and attach the downloaded flyer image!

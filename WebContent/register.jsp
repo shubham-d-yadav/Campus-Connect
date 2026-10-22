@@ -107,8 +107,8 @@
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Priority Access to Hackathons &amp; Swags</strong>
-                        <span>First dibs on flagship hackathons, Devcon passes worth $99, cash prize pools, and exclusive tech swag before limited seats vanish.</span>
+                        <strong>Centralized Campus Hackathons &amp; Events</strong>
+                        <span>Direct registration for institute hackathons, department symposiums, technical seminars, and skill workshops across LTCE.</span>
                     </div>
                 </div>
 
@@ -123,8 +123,8 @@
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Clear Duty Leave &amp; Attendance Status</strong>
-                        <span>Know upfront if an event is eligible for duty leave. Official attendance records &amp; letters are verified and submitted by the organizing club's documentation team.</span>
+                        <strong>Official Attendance &amp; Certification</strong>
+                        <span>Digital check-in and attendance verification recorded for every event. Verified participation credentials authorized by faculty coordinators.</span>
                     </div>
                 </div>
 
@@ -136,8 +136,8 @@
                         </svg>
                     </div>
                     <div class="brand-feature-text">
-                        <strong>Build Winning Squads &amp; Skip Group Spam</strong>
-                        <span>Team up with top departmental coders and seniors across GDG, AIMSA, CESA &amp; CSI. Instant official circulars and passes without chat clutter.</span>
+                        <strong>Direct Club Circulars &amp; Inter-Branch Networking</strong>
+                        <span>Receive authentic announcements directly from verified student chapters (CESA, AIMSA, DSSA, CSI, GDG). Form teams across departments.</span>
                     </div>
                 </div>
             </div>

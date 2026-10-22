@@ -58,7 +58,7 @@
                                 <span class="cat-pill active" style="font-size: 0.72rem; padding: 2px 8px;"><%= r.getEventCategory() %></span>
                                 <% if (r.isAttended()) { %>
                                     <span class="seat-status-pill open" style="padding: 3px 10px; font-size: 0.75rem; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; font-weight:700;">
-                                        &#10003; Duty Leave Approved (Attended)
+                                        &#10003; Attendance Verified (Attended)
                                     </span>
                                 <% } else { %>
                                     <span class="seat-status-pill open" style="padding: 3px 8px; font-size: 0.75rem; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-weight:600;">

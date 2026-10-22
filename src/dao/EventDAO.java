@@ -611,7 +611,7 @@ public class EventDAO {
                 if (rs.next()) stats.put("totalRegistrations", rs.getInt(1));
             }
 
-            // Total Attended (Duty Leave Approved)
+            // Total Attended (Verified Attendance)
             try (Statement s = conn.createStatement();
                  ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM registrations WHERE status = 'ATTENDED'")) {
                 if (rs.next()) stats.put("totalAttended", rs.getInt(1));

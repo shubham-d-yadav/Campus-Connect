@@ -209,7 +209,7 @@ public class AdminEventServlet extends HttpServlet {
 
             java.io.PrintWriter writer = resp.getWriter();
             if (isAttendedExport) {
-                writer.println("Registration ID,Student Name,PRN / Roll No,College Email,Department,Academic Year,Division,Event Title,Registered At,Attendance Status,Duty Leave Verified");
+                writer.println("Registration ID,Student Name,PRN / Roll No,College Email,Department,Academic Year,Division,Event Title,Registered At,Attendance Status,Attendance Verified");
                 for (Registration r : exportList) {
                     writer.println(
                             r.getId() + ","
@@ -343,7 +343,7 @@ public class AdminEventServlet extends HttpServlet {
                 success = registrationDAO.updateAttendanceStatus(regId, newStatus, currentUser.getClubName(), currentUser.isAdmin());
                 if (success) {
                     AuditDAO.log(currentUser.getId(), "ATTENDANCE_UPDATED",
-                            "Marked attendance status as " + ("ATTENDED".equalsIgnoreCase(newStatus) ? "Present (Duty Leave Verified)" : "Confirmed (Pending Check-in)") + " for registration #" + regId,
+                            "Marked attendance status as " + ("ATTENDED".equalsIgnoreCase(newStatus) ? "Present (Verified Attendance)" : "Confirmed (Pending Check-in)") + " for registration #" + regId,
                             util.SecurityUtil.getClientIp(req));
                 }
             } catch (Exception ignored) {}
@@ -384,7 +384,7 @@ public class AdminEventServlet extends HttpServlet {
                 success = registrationDAO.saveBulkAttendance(eventId, attendedIds, currentUser.getClubName(), currentUser.isAdmin());
                 if (success) {
                     AuditDAO.log(currentUser.getId(), "ATTENDANCE_BULK_SAVED",
-                            "Saved attendance for event #" + eventId + ": " + attendedCount + " students marked present (Duty Leave Granted)",
+                            "Saved attendance for event #" + eventId + ": " + attendedCount + " students marked present (Attendance Verified)",
                             util.SecurityUtil.getClientIp(req));
                 }
             } catch (Exception e) {
