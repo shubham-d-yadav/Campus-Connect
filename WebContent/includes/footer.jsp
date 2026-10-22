@@ -19,7 +19,7 @@
                     Centralized event and student opportunity platform for Lokmanya Tilak College of Engineering.
                 </p>
                 <div class="footer-address">
-                    Sector-4, Koparkhairane, Navi Mumbai &ndash; 400 709
+                    Sector-4, Koparkhairane, Navi Mumbai - 400 709
                 </div>
             </div>
 

@@ -18,7 +18,7 @@ $regLines = & curl.exe -s -b $cookieFile "$baseUrl/admin/registrations?eventId=2
 $regHtml = [string]($regLines -join "`n")
 
 # 4. Fetch Event 1 registrations page (Single Dept Event: Computer Engineering)
-$singleDeptLines = & curl.exe -s -b $cookieFile "$baseUrl/admin/registrations?eventId=1"
+$singleDeptLines = & curl.exe -s -b $cookieFile "$baseUrl/admin/registrations?eventId=3"
 $singleDeptHtml = [string]($singleDeptLines -join "`n")
 
 Write-Host "Single dept event has branch-summary-section: $($singleDeptHtml.Contains('branch-summary-section'))" -ForegroundColor Magenta

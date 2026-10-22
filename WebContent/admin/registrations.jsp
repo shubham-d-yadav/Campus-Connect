@@ -84,17 +84,22 @@
     istFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
     String istGeneratedTime = istFormat.format(new java.util.Date());
 
-    // Determine if this event is overall (college-wide) or a single department event
+    // Determine if this event is overall (college-wide / multi-branch) or strictly single-department
     boolean isOverallEvent = (event == null);
     if (event != null) {
-        String eventDept = event.getDepartment() != null ? event.getDepartment().trim() : "";
-        if (eventDept.equalsIgnoreCase("All Departments") 
-            || eventDept.equalsIgnoreCase("All")
-            || eventDept.toLowerCase().contains("college")
-            || eventDept.toLowerCase().contains("open to all")
-            || eventDept.isEmpty()) {
-            isOverallEvent = true;
+        String eventDept = event.getDepartment() != null ? event.getDepartment().trim().toLowerCase() : "";
+
+        // Check if explicitly college-wide
+        boolean isCollegeWide = eventDept.contains("all") || eventDept.isEmpty() || eventDept.contains("college");
+
+        // Count how many branches have registered students
+        int registeredBranches = 0;
+        for (int[] counts : deptBreakdown.values()) {
+            if (counts[0] > 0) registeredBranches++;
         }
+
+        // Display branch breakdown if college-wide OR if participants from multiple branches have registered
+        isOverallEvent = isCollegeWide || (registeredBranches > 1);
     }
 %>
 <jsp:include page="../includes/header.jsp" />

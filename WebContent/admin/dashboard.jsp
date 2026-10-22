@@ -84,14 +84,14 @@
             <% if (adminUser.isClubPresident()) { %>
                 <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex-shrink: 0;">
             <% } else { %>
-                <div style="width: 54px; height: 54px; border-radius: 50%; background: #eff6ff; border: 2px solid #1e3a8a; display: flex; align-items: center; justify-content: center; color: #1e3a8a; flex-shrink: 0;">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <div style="position:relative; flex-shrink:0;">
+                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="Lokmanya Tilak College of Engineering" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2px solid #082c50; background: #fff; padding: 3px; box-shadow: 0 4px 14px rgba(8,44,80,0.18);">
                 </div>
             <% } %>
             <div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span class="role-tag <%= adminUser.isAdmin() ? "admin" : "president" %>" style="font-weight:700; background: #fff; border: 1px solid <%= themeColor %>44; color: <%= themeColor %>;">
-                        <%= adminUser.isAdmin() ? "Super Admin Governance" : (util.SecurityUtil.escapeHtml(adminUser.getClubName()) + " Official Council") %>
+                        <%= adminUser.isAdmin() ? "Faculty Central Governance" : (util.SecurityUtil.escapeHtml(adminUser.getClubName()) + " Official Council") %>
                     </span>
                     <span style="font-size:0.8rem; color:var(--text-muted);">&bull; Lokmanya Tilak College of Engineering</span>
                 </div>
@@ -100,7 +100,7 @@
                 </h1>
                 <p class="page-subtitle" style="font-size:0.9rem; color:#64748b; margin-top:2px;">
                     <% if (adminUser.isAdmin()) { %>
-                        Central faculty governance across all LTCE clubs, event moderation, student attendee rosters, and leadership transitions.
+                        Executive academic administration, event approvals, inter-collegiate coordination, and student attendance audit.
                     <% } else { %>
                         Official council portal for <strong><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></strong> &bull; <%= "ORGANIZER".equalsIgnoreCase(adminUser.getSlotType()) ? "Organizer" : (adminUser.isCoLead() ? "Co-Lead" : "President") %> (<%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %>).
                 <% if (adminUser.isClubPresident() && clubProfile != null) { %>
@@ -665,7 +665,7 @@
                         </div>
                         <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddFacultyModal()" style="font-size:0.8rem; font-weight:700; border-color:#16a34a; color:#15803d; background:#f0fdf4; display:inline-flex; align-items:center; gap:5px;">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            <span>+ Appoint Faculty Coordinator</span>
+                            <span>Appoint Faculty Coordinator</span>
                         </button>
                     </div>
                 </div>
@@ -827,7 +827,7 @@
                                } else { %>
                                 <tr>
                                     <td colspan="7" style="text-align:center; padding:1.5rem; color:var(--text-muted);">
-                                        No additional faculty coordinators registered yet. Click &quot;+ Appoint Faculty Coordinator&quot; above to add.
+                                        No additional faculty coordinators registered yet. Click &quot;Appoint Faculty Coordinator&quot; above to add.
                                     </td>
                                 </tr>
                             <% } %>
@@ -1084,40 +1084,56 @@
                             <%= adminUser.isAdmin() ? "Select event to inspect registered students or download attendance records" : "Click any event to take attendance or download attended students" %>
                         </span>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-bottom: 0.25rem;">
-                        <% for (Event evCard : events) { %>
-                            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 0.25rem;">
+                        <% for (Event evCard : events) { 
+                            int regC = evCard.getRegisteredCount();
+                            int attC = evCard.getAttendedCount();
+                            int pct = regC > 0 ? (int) Math.round((attC * 100.0) / regC) : 0;
+                        %>
+                            <div style="background: #fff; border: 1px solid #e2e8f0; border-top: 3px solid #1e3a8a; border-radius: 10px; padding: 0.9rem 1.1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); transition: transform 0.15s ease, box-shadow 0.15s ease;">
                                 <div>
-                                    <div style="font-size: 0.85rem; font-weight: 700; color: var(--ltce-blue-dark); line-height: 1.3;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px;">
+                                        <span style="font-size: 0.7rem; font-weight: 700; color: #475569; background: #f1f5f9; padding: 2px 7px; border-radius: 4px;">
+                                            <%= util.SecurityUtil.escapeHtml(evCard.getOrganizerName()) %>
+                                        </span>
+                                        <span style="font-size: 0.72rem; color: #64748b; font-weight: 600;">
+                                            <%= evCard.getFormattedDate() %>
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 0.88rem; font-weight: 800; color: #082c50; line-height: 1.35;">
                                         <%= util.SecurityUtil.escapeHtml(evCard.getTitle()) %>
                                     </div>
-                                    <div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">
-                                        <%= util.SecurityUtil.escapeHtml(evCard.getOrganizerName()) %> &bull; <%= evCard.getFormattedDate() %>
-                                    </div>
                                 </div>
-                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px dashed #f1f5f9; padding-top: 6px;">
-                                    <div style="display: flex; gap: 4px;">
-                                        <span class="badge" style="background: #eff6ff; color: #1e40af; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; border: 1px solid #bfdbfe;">
-                                            <%= evCard.getRegisteredCount() %> Reg
+
+                                <!-- Attendance Progress & Metrics -->
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; margin-bottom: 4px;">
+                                        <span style="color: #475569;">
+                                            Enrolled: <strong style="color: #1e3a8a;"><%= regC %></strong>
                                         </span>
-                                        <span class="badge" style="background: #f0fdf4; color: #15803d; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; border: 1px solid #bbf7d0;">
-                                            <%= evCard.getAttendedCount() %> Attended
+                                        <span style="color: #15803d; font-weight: 700;">
+                                            Attended: <%= attC %> (<%= pct %>%)
                                         </span>
                                     </div>
-                                    <% if (adminUser.isAdmin()) { %>
-                                        <div style="display: flex; gap: 4px;">
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-color: #cbd5e1; color: #334155; background: #fff;" title="View registered students">
-                                                Registered
+                                    <div style="height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; margin-bottom: 10px;">
+                                        <div style="height: 100%; width: <%= Math.min(100, pct) %>%; background: #16a34a; border-radius: 2px;"></div>
+                                    </div>
+
+                                    <!-- Action Buttons -->
+                                    <div style="display: flex; gap: 8px;">
+                                        <% if (adminUser.isAdmin()) { %>
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="flex: 1; text-align: center; font-size: 0.75rem; font-weight: 700; padding: 5px 8px; border-color: #cbd5e1; color: #1e3a8a; background: #fff;" title="Inspect student registrations">
+                                                View Roster (<%= regC %>)
                                             </a>
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>&status=ATTENDED" class="btn btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border: 1px solid #86efac; color: #15803d; background: #f0fdf4;" title="View attended students">
-                                                &#10003; Attended
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>&status=ATTENDED" class="btn btn-xs" style="flex: 1; text-align: center; font-size: 0.75rem; font-weight: 700; padding: 5px 8px; border: 1px solid #86efac; color: #15803d; background: #f0fdf4;" title="View attended students">
+                                                &#10003; Attended (<%= attC %>)
                                             </a>
-                                        </div>
-                                    <% } else { %>
-                                        <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-outline btn-xs" style="font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-color: #93c5fd; color: #1d4ed8; background: #fff;">
-                                            Take Attendance &rarr;
-                                        </a>
-                                    <% } %>
+                                        <% } else { %>
+                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-primary btn-xs" style="width: 100%; text-align: center; font-size: 0.75rem; font-weight: 700; padding: 5px 10px; background: <%= themeColor %>; border-color: <%= themeColor %>;">
+                                                Take Attendance Checklist &rarr;
+                                            </a>
+                                        <% } %>
+                                    </div>
                                 </div>
                             </div>
                         <% } %>

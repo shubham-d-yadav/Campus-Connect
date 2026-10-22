@@ -201,7 +201,7 @@ public class AdminEventServlet extends HttpServlet {
                     if (r.isAttended()) filtered.add(r);
                 }
                 exportList = filtered;
-                fileName += "_attended_duty_leave";
+                fileName += "_attended_records";
             }
 
             resp.setContentType("text/csv; charset=UTF-8");
