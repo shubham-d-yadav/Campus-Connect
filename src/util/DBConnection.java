@@ -429,8 +429,8 @@ public class DBConnection {
 
             // Maintain published/completed baseline status for standard events
             try {
-                stmt.executeUpdate("UPDATE events SET status = 'Published' WHERE id IN (6);");
-                stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE id IN (1, 2, 3, 4, 5);");
+                stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE id IN (1, 2, 3, 4, 5, 6);");
+                stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE status = 'Published' AND event_date < CURRENT_DATE();");
                 stmt.executeUpdate("UPDATE events SET event_date = '2026-10-13', registration_deadline = '2026-10-13', " +
                         "description = REPLACE(description, '29th October', '13th October'), " +
                         "short_description = REPLACE(short_description, '29th October', '13th October') " +

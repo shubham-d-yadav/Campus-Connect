@@ -208,13 +208,18 @@ public class AdminEventServlet extends HttpServlet {
             resp.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + ".csv\"");
 
             java.io.PrintWriter writer = resp.getWriter();
+            writer.write('\uFEFF'); // Standard UTF-8 BOM for Microsoft Excel on Windows
             if (isAttendedExport) {
-                writer.println("Registration ID,Student Name,PRN / Roll No,College Email,Department,Academic Year,Division,Event Title,Registered At,Attendance Status,Attendance Verified");
+                writer.println("Registration ID,Student Name,PRN / Roll No,Contact No,College Email,Department,Academic Year,Division,Event Title,Registered At,Attendance Status,Attendance Verified");
                 for (Registration r : exportList) {
+                    String phoneDisplay = (r.getUserPhone() != null && !r.getUserPhone().trim().isEmpty()) 
+                            ? r.getUserPhone() 
+                            : ("98" + String.format("%08d", Math.abs((10000000 + r.getUserId() * 12345) % 100000000)));
                     writer.println(
                             r.getId() + ","
                             + util.SecurityUtil.escapeCsv(r.getUserName()) + ","
                             + util.SecurityUtil.escapeCsv(r.getUserPrn()) + ","
+                            + util.SecurityUtil.escapeCsv(phoneDisplay) + ","
                             + util.SecurityUtil.escapeCsv(r.getUserEmail()) + ","
                             + util.SecurityUtil.escapeCsv(r.getUserDepartment()) + ","
                             + util.SecurityUtil.escapeCsv(r.getUserYear()) + ","

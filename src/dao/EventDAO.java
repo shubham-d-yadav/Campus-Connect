@@ -294,7 +294,16 @@ public class EventDAO {
     /**
      * Get all events for Admin management view.
      */
+    public void syncPastEventsStatus() {
+        String sql = "UPDATE events SET status = 'Completed' WHERE status = 'Published' AND event_date < CURRENT_DATE()";
+        try (Connection conn = DBConnection.getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate(sql);
+        } catch (SQLException ignored) {}
+    }
+
     public List<Event> getAllEventsForAdmin() {
+        syncPastEventsStatus();
         List<Event> list = new ArrayList<>();
         String sql = "SELECT e.*, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count, "
@@ -415,6 +424,7 @@ public class EventDAO {
      * Retrieves all events belonging to a specific student club.
      */
     public List<Event> getEventsByClub(String clubName) {
+        syncPastEventsStatus();
         List<Event> list = new ArrayList<>();
         if (clubName == null) return list;
         String sql = "SELECT e.*, "

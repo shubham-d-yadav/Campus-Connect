@@ -526,24 +526,29 @@
                                     <div style="font-size:0.75rem; color:#64748b;"><%= util.SecurityUtil.escapeHtml(e.getStartTime()) %></div>
                                 </td>
                                 <td style="white-space:nowrap;">
-                                    <div style="display:flex; flex-direction:column; gap:4px;">
-                                        <div style="display:flex; align-items:center; gap:5px;">
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="display:inline-flex; align-items:center; gap:3px; background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:6px; text-decoration:none;" title="View registered students">
-                                                <span>&#128101;</span> <strong><%= e.getRegisteredCount() %></strong> Reg
-                                            </a>
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>&status=ATTENDED" style="display:inline-flex; align-items:center; gap:3px; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; font-size:0.72rem; font-weight:700; padding:2px 7px; border-radius:6px; text-decoration:none;" title="View attended students">
-                                                <span>&#10003;</span> <strong><%= e.getAttendedCount() %></strong> Attended
-                                            </a>
+                                    <div style="display:flex; flex-direction:column; gap:5px; min-width:145px;">
+                                        <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.75rem;">
+                                            <span style="color:#475569; font-weight:600;">
+                                                Enrolled: <strong style="color:#1e3a8a;"><%= e.getRegisteredCount() %></strong>
+                                            </span>
+                                            <span style="color:#15803d; font-weight:700;">
+                                                <%= e.getAttendedCount() %> (<%= e.getRegisteredCount() > 0 ? (int)Math.round((e.getAttendedCount() * 100.0) / e.getRegisteredCount()) : 0 %>%)
+                                            </span>
                                         </div>
-                                        <% if (adminUser.isAdmin()) { %>
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="font-size:0.72rem; color:#1e40af; font-weight:700; text-decoration:none;">
-                                                View Roster &amp; Attendance &rarr;
-                                            </a>
-                                        <% } else { %>
-                                            <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" style="font-size:0.72rem; color:#2563eb; font-weight:700; text-decoration:underline;">
-                                                Take Attendance &rarr;
-                                            </a>
-                                        <% } %>
+                                        <div style="height:4px; width:100%; background:#e2e8f0; border-radius:2px; overflow:hidden;">
+                                            <div style="height:100%; width:<%= e.getRegisteredCount() > 0 ? Math.min(100, (int)Math.round((e.getAttendedCount() * 100.0) / e.getRegisteredCount())) : 0 %>%; background:#16a34a; border-radius:2px;"></div>
+                                        </div>
+                                        <div>
+                                            <% if (adminUser.isAdmin()) { %>
+                                                <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" class="btn btn-outline btn-xs" style="width:100%; text-align:center; font-size:0.72rem; font-weight:700; padding:3px 6px; border-color:#cbd5e1; color:#1e3a8a; background:#fff; text-decoration:none; border-radius:4px; display:inline-block;" title="Inspect student registrations">
+                                                    View Roster &amp; Attendance &rarr;
+                                                </a>
+                                            <% } else { %>
+                                                <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= e.getId() %>" class="btn btn-primary btn-xs" style="width:100%; text-align:center; font-size:0.72rem; font-weight:700; padding:4px 8px; background:<%= themeColor %>; border-color:<%= themeColor %>; color:#fff; text-decoration:none; border-radius:4px; display:inline-block;">
+                                                    Take Attendance Checklist &rarr;
+                                                </a>
+                                            <% } %>
+                                        </div>
                                     </div>
                                 </td>
                                 <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></td>

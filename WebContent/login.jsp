@@ -236,11 +236,7 @@
         
         <div class="club-modal-header">
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#2563eb; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                </div>
+                <img src="<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png" alt="CampusConnect" style="width:40px; height:40px; border-radius:10px; object-fit:contain; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,0.08); border:1px solid #e2e8f0; background:#fff; padding:2px;">
                 <div>
                     <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-navy);">
                         Official Student Chapter Leadership
@@ -525,11 +521,7 @@
         
         <div class="club-modal-header">
             <div style="display:flex; align-items:center; gap:12px;">
-                <div style="width:36px; height:36px; border-radius:10px; background:#eff6ff; color:#1e40af; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path>
-                    </svg>
-                </div>
+                <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Crest" style="width:40px; height:40px; border-radius:10px; object-fit:contain; flex-shrink:0; box-shadow:0 2px 8px rgba(0,0,0,0.08); border:1.5px solid #082c50; background:#fff; padding:2px;">
                 <div>
                     <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-navy);">
                         Central Faculty Administration (2)

@@ -208,23 +208,25 @@
         <!-- Export & Action Buttons -->
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <% if (event != null) { %>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>&status=ATTENDED" class="btn btn-outline btn-sm" style="background:#f0fdf4; border-color:#86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px;" title="Export only students who attended this event">
+                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>&status=ATTENDED" class="btn btn-sm" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Export only students who attended this event">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                     <span>Download Attended (CSV)</span>
                 </a>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>" class="btn btn-outline btn-sm" style="font-weight:600; display:inline-flex; align-items:center; gap:6px;" title="Export complete list of registered students">
+                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>" class="btn btn-sm" style="background:#fff; border:1px solid #cbd5e1; color:#082c50; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Export complete list of registered students">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     <span>Download All (CSV)</span>
                 </a>
             <% } else { %>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations?status=ATTENDED" class="btn btn-outline btn-sm" style="background:#f0fdf4; border-color:#86efac; color:#15803d; font-weight:700;" title="Download all attended students across events">
-                    &#10003; Download Attended (CSV)
+                <a href="<%= request.getContextPath() %>/admin/export-registrations?status=ATTENDED" class="btn btn-sm" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Download all attended students across events">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Download Attended (CSV)</span>
                 </a>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline btn-sm" style="font-weight:600;">
-                    Download All (CSV)
+                <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-sm" style="background:#fff; border:1px solid #cbd5e1; color:#082c50; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Download all registered students across events">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Download All (CSV)</span>
                 </a>
             <% } %>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="prepareAndPrintRoster()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border-color:#082c50; box-shadow: 0 2px 4px rgba(8,44,80,0.2);" title="Print clean official attendance roster">
+            <button type="button" class="btn btn-sm" onclick="prepareAndPrintRoster()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border:1px solid #082c50; padding:6px 14px; border-radius:6px; box-shadow:0 2px 4px rgba(8,44,80,0.2); cursor:pointer;" title="Print clean official attendance roster">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                 <span>Print Official Roster</span>
             </button>
@@ -843,23 +845,35 @@
         border: 1.5px solid #082c50 !important;
         background: #f1f5f9 !important;
         color: #082c50 !important;
-        padding: 6px 5px !important;
+        padding: 5px 3px !important;
         font-weight: 800 !important;
-        font-size: 8pt !important;
+        font-size: 7.5pt !important;
         overflow: hidden !important;
         word-wrap: break-word !important;
+        white-space: nowrap !important;
     }
 
     #attendeesTable td {
         border: 1px solid #64748b !important;
-        padding: 5px 5px !important;
+        padding: 4px 4px !important;
         color: #000 !important;
         vertical-align: middle !important;
         overflow: hidden !important;
         word-wrap: break-word !important;
+        font-size: 7.5pt !important;
     }
 
-    #attendeesTable tbody tr {
+    #attendeesTable td a {
+        color: #000 !important;
+        text-decoration: none !important;
+        font-size: 7.5pt !important;
+        font-weight: 600 !important;
+        display: block !important;
+    }
+
+    /* Guarantee all student rows are displayed in official printed audit sheet */
+    #attendeesTableBody tr.roster-row {
+        display: table-row !important;
         page-break-inside: avoid !important;
     }
 
@@ -1036,8 +1050,15 @@ function setAdminView(mode) {
 }
 
 function prepareAndPrintRoster() {
+    // 1. Unhide all student rows so official institutional document has complete records
+    var allRows = document.querySelectorAll('#attendeesTableBody tr.roster-row');
+    allRows.forEach(function(r) { r.style.display = ''; });
+
     updatePrintTime();
     window.scrollTo(0, 0);
+
+    // Force DOM layout flush
+    void document.body.offsetHeight;
 
     // Ensure all letterhead images are decoded before browser initiates print rendering
     var logos = document.querySelectorAll('.print-official-header img');
@@ -1050,11 +1071,17 @@ function prepareAndPrintRoster() {
         }
     });
 
+    var restoreFilters = function() {
+        applyRosterFilters();
+    };
+
     var executePrint = function() {
         requestAnimationFrame(function() {
             setTimeout(function() {
                 window.print();
-            }, 150);
+                // Restore active screen filter after print dialog closes
+                setTimeout(restoreFilters, 500);
+            }, 250);
         });
     };
 

@@ -111,7 +111,12 @@ public class Event {
     }
     public void setImage(String image) { this.image = image; }
 
-    public String getStatus() { return status; }
+    public String getStatus() {
+        if ("Published".equalsIgnoreCase(status) && isPastEvent()) {
+            return "Completed";
+        }
+        return status;
+    }
     public void setStatus(String status) { this.status = status; }
 
     public int getCreatedBy() { return createdBy; }
