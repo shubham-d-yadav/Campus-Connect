@@ -233,40 +233,91 @@
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                 </div>
-                <div id="printDropdownMenu" style="display:none; position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.18); min-width:280px; z-index:110; overflow:hidden;">
-                    <div style="padding:7px 12px; font-size:0.7rem; font-weight:800; color:#64748b; background:#f8fafc; border-bottom:1px solid #e2e8f0; text-transform:uppercase; letter-spacing:0.04em;">
-                        Official Department Submission
+                <div id="printDropdownMenu" class="print-dropdown-menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px);">
+                    <!-- Institutional Header Banner -->
+                    <div style="padding:11px 16px; background:linear-gradient(135deg, #082c50 0%, #0c3866 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div style="width:24px; height:24px; border-radius:6px; background:rgba(56, 189, 248, 0.18); display:flex; align-items:center; justify-content:center;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            </div>
+                            <div>
+                                <div style="font-size:0.75rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;">Official LTCE Documents</div>
+                                <div style="font-size:0.65rem; color:#93c5fd; font-weight:600;">Autonomous Mumbai University Format</div>
+                            </div>
+                        </div>
+                        <span style="font-size:0.65rem; font-weight:800; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:999px; letter-spacing:0.04em; color:#fff;">PDF Print</span>
                     </div>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster(null, null, null)" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f8fafc;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                        <span>Current Filtered View (Active Roster)</span>
+
+                    <!-- Primary Roster Options -->
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster(null, null, null)" class="dropdown-item-premium">
+                        <div class="item-icon-box blue">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        </div>
+                        <div class="item-text-group">
+                            <div class="item-title">Current Filtered View</div>
+                            <div class="item-sub">Print active year, division &amp; status selection</div>
+                        </div>
+                        <span class="item-pill-badge blue">Active View &rarr;</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', '', '')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span>Complete Event Roster (All Classes)</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', '', '')" class="dropdown-item-premium">
+                        <div class="item-icon-box navy">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div class="item-text-group">
+                            <div class="item-title">Complete Event Roster</div>
+                            <div class="item-sub">All classes, divisions &amp; registered students</div>
+                        </div>
+                        <span class="item-pill-badge navy">All Classes</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', 'ATTENDED', '')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#15803d; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f0fdf4;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                        <span>Verified Present Only (Attended Sheet)</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', 'ATTENDED', '')" class="dropdown-item-premium highlight-green">
+                        <div class="item-icon-box green">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <div class="item-text-group">
+                            <div class="item-title" style="color:#15803d;">Verified Present Only</div>
+                            <div class="item-sub">Certified present attendees (Faculty / HOD submit)</div>
+                        </div>
+                        <span class="item-pill-badge green">&check; Present</span>
                     </a>
-                    <div style="padding:5px 12px; font-size:0.68rem; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em; background:#fafafa;">
-                        Class &amp; Year-Wise Rosters:
+
+                    <!-- Class-Wise Subheading -->
+                    <div style="padding:7px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.68rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Class &amp; Year-Wise Rosters</span>
+                        <span style="font-size:0.65rem; color:#94a3b8; font-weight:600;">Individual Submissions</span>
                     </div>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('FE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
-                        <span>FE - First Year Official Roster</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print FE</span>
+
+                    <!-- Year-Wise Official Class Submissions -->
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('FE', '', '')" class="dropdown-item-premium">
+                        <div class="item-year-chip">FE</div>
+                        <div class="item-text-group">
+                            <div class="item-title">First Year (FE) Official Roster</div>
+                            <div class="item-sub">First Year Engineering Class Cohort</div>
+                        </div>
+                        <span class="item-pill-action">Print FE &rarr;</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('SE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
-                        <span>SE - Second Year Official Roster</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print SE</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('SE', '', '')" class="dropdown-item-premium">
+                        <div class="item-year-chip">SE</div>
+                        <div class="item-text-group">
+                            <div class="item-title">Second Year (SE) Official Roster</div>
+                            <div class="item-sub">Second Year Engineering Class Cohort</div>
+                        </div>
+                        <span class="item-pill-action">Print SE &rarr;</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('TE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
-                        <span>TE - Third Year Official Roster</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print TE</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('TE', '', '')" class="dropdown-item-premium">
+                        <div class="item-year-chip">TE</div>
+                        <div class="item-text-group">
+                            <div class="item-title">Third Year (TE) Official Roster</div>
+                            <div class="item-sub">Third Year Engineering Class Cohort</div>
+                        </div>
+                        <span class="item-pill-action">Print TE &rarr;</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('BE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none;">
-                        <span>BE - Final Year Official Roster</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print BE</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('BE', '', '')" class="dropdown-item-premium">
+                        <div class="item-year-chip">BE</div>
+                        <div class="item-text-group">
+                            <div class="item-title">Final Year (BE) Official Roster</div>
+                            <div class="item-sub">Graduating Class Cohort Record</div>
+                        </div>
+                        <span class="item-pill-action">Print BE &rarr;</span>
                     </a>
                 </div>
             </div>
@@ -789,6 +840,137 @@
 .year-tab-btn.active .pill-count, .div-tab-btn.active .pill-count {
     color: #ffffff !important;
     opacity: 0.95;
+}
+
+/* Executive Roster Print Dropdown Styling */
+.print-dropdown-menu {
+    min-width: 360px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    box-shadow: 0 20px 45px -8px rgba(8, 44, 80, 0.22), 0 0 0 1px rgba(8, 44, 80, 0.06);
+    overflow: hidden;
+    z-index: 120;
+}
+.dropdown-item-premium {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px;
+    text-decoration: none;
+    border-bottom: 1px solid #f1f5f9;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+    background: #ffffff;
+}
+.dropdown-item-premium:hover {
+    background: #f8fafc;
+    border-left-color: #082c50;
+}
+.dropdown-item-premium.highlight-green:hover {
+    background: #f0fdf4;
+    border-left-color: #15803d;
+}
+.item-icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.item-icon-box.blue {
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #dbeafe;
+}
+.item-icon-box.navy {
+    background: #f1f5f9;
+    color: #082c50;
+    border: 1px solid #e2e8f0;
+}
+.item-icon-box.green {
+    background: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+}
+.item-year-chip {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #082c50;
+    font-weight: 800;
+    font-size: 0.78rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+    transition: all 0.15s ease;
+}
+.dropdown-item-premium:hover .item-year-chip {
+    background: #082c50;
+    color: #ffffff;
+    border-color: #082c50;
+}
+.item-text-group {
+    flex-grow: 1;
+    min-width: 0;
+}
+.item-title {
+    font-size: 0.825rem;
+    font-weight: 700;
+    color: #082c50;
+    line-height: 1.25;
+}
+.item-sub {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-top: 1px;
+    line-height: 1.2;
+}
+.item-pill-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.item-pill-badge.blue {
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+.item-pill-badge.navy {
+    background: #f1f5f9;
+    color: #082c50;
+    border: 1px solid #cbd5e1;
+}
+.item-pill-badge.green {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+.item-pill-action {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+}
+.dropdown-item-premium:hover .item-pill-action {
+    background: #082c50;
+    color: #ffffff;
+    border-color: #082c50;
 }
 
 /* Screen visibility defaults */
