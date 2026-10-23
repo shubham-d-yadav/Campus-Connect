@@ -7,10 +7,7 @@ $csrfToken = ([regex]::Match($loginInit, 'name="csrfToken"\s+value="([^"]+)"')).
 
 # 2. Login as admin
 & curl.exe -s -i -b $cookieFile -c $cookieFile `
-    --data-urlencode "email=admin.ltce@gmail.com" `
-    --data-urlencode "password=admin123" `
-    --data-urlencode "csrfToken=$csrfToken" `
-    --data-urlencode "evaluatorPreview=true" `
+    -d "email=admin.ltce@gmail.com&password=admin123&csrfToken=$csrfToken&evaluatorPreview=true" `
     "$baseUrl/login" | Out-Null
 
 # 3. Fetch Event 2 registrations page (Overall Event)

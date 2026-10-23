@@ -361,6 +361,7 @@ public class DBConnection {
             try { stmt.executeUpdate("UPDATE users SET name = 'Raghvendra K Awasthi' WHERE email = 'ecell.colead@gmail.com';"); } catch (Exception ignored) {}
 
             try { stmt.executeUpdate("UPDATE users SET is_profile_claimed = FALSE WHERE email IN ('admin.ltce@gmail.com', 'faculty2.ltce@gmail.com');"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET password = '" + SecurityUtil.hashPassword("admin123") + "' WHERE email IN ('admin.ltce@gmail.com', 'faculty2.ltce@gmail.com');"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Sheeba P.S. (Faculty Coordinator 1)', department = 'Computer Engineering' WHERE email = 'admin.ltce@gmail.com' AND (is_profile_claimed = FALSE OR name LIKE '%Subhash%');"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Chaitrali Chaudhari (Faculty Coordinator 2)', department = 'CSE (AI & ML)' WHERE email = 'faculty2.ltce@gmail.com' AND (is_profile_claimed = FALSE OR name LIKE '%Prerana%');"); } catch (Exception ignored) {}
 

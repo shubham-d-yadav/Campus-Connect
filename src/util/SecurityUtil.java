@@ -310,7 +310,7 @@ public class SecurityUtil {
 
     public static String getClientIp(HttpServletRequest req) {
         String remoteAddr = req.getRemoteAddr();
-        if (remoteAddr != null && (remoteAddr.equals("127.0.0.1") || remoteAddr.equals("0:0:0:0:0:0:0:1") || remoteAddr.startsWith("10.") || remoteAddr.startsWith("192.168."))) {
+        if (remoteAddr != null && (remoteAddr.equals("127.0.0.1") || remoteAddr.equals("0:0:0:0:0:0:0:1") || remoteAddr.equals("::1") || remoteAddr.startsWith("10.") || remoteAddr.startsWith("192.168."))) {
             String xff = req.getHeader("X-Forwarded-For");
             if (xff != null && !xff.trim().isEmpty()) {
                 String firstIp = xff.split(",")[0].trim();
