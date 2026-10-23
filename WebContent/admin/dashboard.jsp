@@ -773,7 +773,9 @@
                                 </td>
                                 <td style="font-size:0.825rem; color:#475569;"><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></td>
                                 <td>
-                                    <% if ("Published".equalsIgnoreCase(e.getStatus())) { %>
+                                    <% if (e.isPastEvent() || "Completed".equalsIgnoreCase(e.getStatus())) { %>
+                                        <span class="seat-status-pill closed" style="font-size:0.725rem; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; font-weight:700;">Completed</span>
+                                    <% } else if ("Published".equalsIgnoreCase(e.getStatus())) { %>
                                         <span class="seat-status-pill open" style="font-size:0.725rem;">Published</span>
                                     <% } else if ("Draft".equalsIgnoreCase(e.getStatus())) { %>
                                         <span class="seat-status-pill closed" style="font-size:0.725rem; background:#f1f5f9; color:#475569;">Draft</span>
@@ -1542,8 +1544,9 @@
                             for (Registration reg : recentRegs) { 
                                 boolean isAttended = "ATTENDED".equalsIgnoreCase(reg.getStatus());
                                 String yrRaw = reg.getUserYear() != null ? reg.getUserYear().toUpperCase() : "";
-                                String yrCat = "FE";
-                                if (yrRaw.contains("SE") || yrRaw.contains("2ND") || yrRaw.contains("SECOND")) yrCat = "SE";
+                                String yrCat = "";
+                                if (yrRaw.contains("FE") || yrRaw.contains("1ST") || yrRaw.contains("FIRST")) yrCat = "FE";
+                                else if (yrRaw.contains("SE") || yrRaw.contains("2ND") || yrRaw.contains("SECOND")) yrCat = "SE";
                                 else if (yrRaw.contains("TE") || yrRaw.contains("3RD") || yrRaw.contains("THIRD")) yrCat = "TE";
                                 else if (yrRaw.contains("BE") || yrRaw.contains("4TH") || yrRaw.contains("FINAL")) yrCat = "BE";
                         %>

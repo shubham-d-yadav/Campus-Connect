@@ -605,16 +605,16 @@
                                 </th>
                             <% } %>
                             <th class="col-num" style="width: 4%; text-align:center;">#</th>
-                            <th class="col-roll" style="width: <%= event != null ? "14%" : "12%" %>; text-align:center;">Roll No</th>
+                            <th class="col-roll" style="width: <%= event != null ? "15%" : "12%" %>; text-align:center;">Roll No</th>
                             <th class="col-name" style="width: <%= event != null ? "24%" : "18%" %>;">Student Name</th>
-                            <th class="col-dept" style="width: <%= event != null ? "25%" : "20%" %>;">Department</th>
-                            <th class="col-year" style="width: <%= event != null ? "10%" : "8%" %>; text-align:center;">Year &amp; Div</th>
-                            <th class="col-contact" style="width: <%= event != null ? "13%" : "12%" %>; text-align:center;">Contact No.</th>
+                            <th class="col-dept" style="width: <%= event != null ? "24%" : "19%" %>;">Department</th>
+                            <th class="col-year" style="width: <%= event != null ? "11%" : "9%" %>; min-width:75px; text-align:center;">Year &amp; Div</th>
+                            <th class="col-contact" style="width: <%= event != null ? "12%" : "11%" %>; min-width:85px; text-align:center;">Contact No.</th>
                             <% if (event == null) { %>
-                                <th class="col-event" style="width: 16%;">Event Title</th>
+                                <th class="col-event" style="width: 15%;">Event Title</th>
                             <% } %>
                             <th class="no-print" style="min-width: 110px;">Registered At</th>
-                            <th class="col-status" style="width: 10%; text-align:center;">Attendance</th>
+                            <th class="col-status" style="width: <%= event != null ? "10%" : "9%" %>; min-width:85px; text-align:center;">Attendance</th>
                             <% if (!adminUser.isAdmin()) { %>
                                 <th class="action-col" style="text-align:right; min-width: 100px;">Quick Toggle</th>
                             <% } %>
@@ -663,44 +663,45 @@
                                 data-phone="<%= util.SecurityUtil.escapeHtml(phoneDisplay).toLowerCase() %>"
                                 data-prn="<%= util.SecurityUtil.escapeHtml(prnDisplay).toLowerCase() %>"
                                 data-dept="<%= util.SecurityUtil.escapeHtml(reg.getUserDepartment() != null ? reg.getUserDepartment() : "").toLowerCase() %>"
-                                data-year="<%= util.SecurityUtil.escapeHtml(reg.getUserYear() != null ? reg.getUserYear() : "").toUpperCase() %>"
+                                data-year="<%= yrShort %>"
+                                data-year-raw="<%= util.SecurityUtil.escapeHtml(yrRaw) %>"
                                 data-div="<%= util.SecurityUtil.escapeHtml(divDisplay).toUpperCase() %>"
-                                data-status="<%= reg.getStatus() %>">
+                                data-status="<%= isAttended ? "ATTENDED" : "CONFIRMED" %>">
                                 
                                 <% if (!adminUser.isAdmin()) { %>
                                     <td class="checkbox-col" style="text-align:center;">
                                         <input type="checkbox" name="attendedRegIds" value="<%= reg.getId() %>" class="attendee-checkbox" <%= isAttended ? "checked" : "" %> onchange="updateCheckedCounter()">
                                     </td>
                                 <% } %>
-                                <td style="text-align:center; font-weight:700;"><%= idx++ %></td>
-                                <td style="text-align:center;">
+                                <td class="col-num" style="text-align:center; font-weight:700;"><%= idx++ %></td>
+                                <td class="col-roll" style="text-align:center;">
                                     <span class="roll-text" style="font-family:monospace; font-size:0.85rem; font-weight:800; color:#0f172a; letter-spacing:0.02em;">
                                         <%= util.SecurityUtil.escapeHtml(prnDisplay) %>
                                     </span>
                                 </td>
-                                <td>
+                                <td class="col-name">
                                     <strong style="color:var(--ltce-navy); font-size:0.875rem;"><%= util.SecurityUtil.escapeHtml(reg.getUserName()) %></strong>
                                 </td>
-                                <td style="color:#334155; font-size:0.8rem; font-weight:600; line-height:1.25;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
-                                <td style="text-align:center;">
+                                <td class="col-dept" style="color:#334155; font-size:0.8rem; font-weight:600; line-height:1.25;"><%= util.SecurityUtil.escapeHtml(reg.getUserDepartment()) %></td>
+                                <td class="col-year" style="text-align:center;">
                                     <span style="font-size:0.825rem; font-weight:700; color:#1e293b; white-space:nowrap;">
                                         <%= util.SecurityUtil.escapeHtml(yrDivDisplay) %>
                                     </span>
                                 </td>
-                                <td style="text-align:center;">
+                                <td class="col-contact" style="text-align:center;">
                                     <span style="font-family:monospace; font-size:0.825rem; font-weight:700; color:#334155; white-space:nowrap;">
                                         <%= util.SecurityUtil.escapeHtml(phoneDisplay) %>
                                     </span>
                                 </td>
                                 <% if (event == null) { %>
-                                    <td style="font-size:0.825rem;">
+                                    <td class="col-event" style="font-size:0.825rem;">
                                         <a href="<%= request.getContextPath() %>/event-details?id=<%= reg.getEventId() %>" style="color:var(--primary); font-weight:600; text-decoration:none;">
                                             <%= util.SecurityUtil.escapeHtml(reg.getEventTitle()) %>
                                         </a>
                                     </td>
                                 <% } %>
                                 <td class="no-print" style="font-size:0.8rem; color:#64748b; white-space:nowrap;"><%= reg.getFormattedRegisteredAt() %></td>
-                                <td style="text-align:center;">
+                                <td class="col-status" style="text-align:center;">
                                     <% if (isAttended) { %>
                                         <span class="attendance-badge-present no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
                                             <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#16a34a;"></span>
@@ -1132,10 +1133,21 @@
         display: table-footer-group !important;
     }
 
-    #attendeesTable tbody tr {
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
+    /* Suppress repetitive event column in print; event title is prominently featured in top letterhead */
+    .col-event,
+    th.col-event,
+    td.col-event {
+        display: none !important;
     }
+
+    /* Explicit column widths for official A4 portrait attendance roster (Sum = 100%) */
+    #attendeesTable th.col-num, #attendeesTable td.col-num { width: 5% !important; min-width: 24px; text-align: center !important; }
+    #attendeesTable th.col-roll, #attendeesTable td.col-roll { width: 15% !important; min-width: 75px; text-align: center !important; }
+    #attendeesTable th.col-name, #attendeesTable td.col-name { width: 23% !important; min-width: 110px; text-align: left !important; }
+    #attendeesTable th.col-dept, #attendeesTable td.col-dept { width: 23% !important; min-width: 110px; text-align: left !important; }
+    #attendeesTable th.col-year, #attendeesTable td.col-year { width: 11% !important; min-width: 58px; text-align: center !important; }
+    #attendeesTable th.col-contact, #attendeesTable td.col-contact { width: 12% !important; min-width: 65px; text-align: center !important; }
+    #attendeesTable th.col-status, #attendeesTable td.col-status { width: 11% !important; min-width: 60px; text-align: center !important; }
 
     #attendeesTable th {
         border: 1.5px solid #082c50 !important;
@@ -1143,10 +1155,12 @@
         color: #082c50 !important;
         padding: 5px 3px !important;
         font-weight: 800 !important;
-        font-size: 7.5pt !important;
-        overflow: hidden !important;
-        word-wrap: break-word !important;
-        white-space: nowrap !important;
+        font-size: 7.2pt !important;
+        overflow: visible !important;
+        word-wrap: normal !important;
+        white-space: normal !important;
+        line-height: 1.2 !important;
+        letter-spacing: 0.02em !important;
     }
 
     #attendeesTable td {
@@ -1154,8 +1168,8 @@
         padding: 4px 4px !important;
         color: #000 !important;
         vertical-align: middle !important;
-        overflow: hidden !important;
-        word-wrap: break-word !important;
+        overflow: visible !important;
+        word-wrap: normal !important;
         font-size: 7.5pt !important;
     }
 
@@ -1167,10 +1181,20 @@
         display: block !important;
     }
 
-    /* Guarantee all student rows are displayed in official printed audit sheet */
-    #attendeesTableBody tr.roster-row {
+    /* Strict print filtering: hide any row filtered out by active selection */
+    #attendeesTableBody tr.roster-row.print-filtered-out,
+    #attendeesTableBody tr.roster-row[style*="display: none"] {
+        display: none !important;
+    }
+
+    #attendeesTableBody tr.roster-row:not(.print-filtered-out) {
         display: table-row !important;
         page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .print-hide-branch {
+        display: none !important;
     }
 
     /* Print text overrides */
@@ -1256,31 +1280,31 @@ function applyRosterFilters() {
     var yrCounts = { all: 0, FE: 0, SE: 0, TE: 0, BE: 0 };
     var divCounts = { all: 0, A: 0, B: 0, C: 0 };
 
-    var getCatYear = function(rawYr) {
-        if (!rawYr) return '';
-        var y = rawYr.toUpperCase();
-        if (y.indexOf('FE') !== -1 || y.indexOf('1ST') !== -1 || y.indexOf('FIRST') !== -1) return 'FE';
-        if (y.indexOf('SE') !== -1 || y.indexOf('2ND') !== -1 || y.indexOf('SECOND') !== -1) return 'SE';
-        if (y.indexOf('TE') !== -1 || y.indexOf('3RD') !== -1 || y.indexOf('THIRD') !== -1) return 'TE';
-        if (y.indexOf('BE') !== -1 || y.indexOf('4TH') !== -1 || y.indexOf('FINAL') !== -1) return 'BE';
+    var normalizeYear = function(row) {
+        var y = (row.getAttribute('data-year') || '').toUpperCase().trim();
+        if (y === 'FE' || y === 'SE' || y === 'TE' || y === 'BE') return y;
+        var raw = (row.getAttribute('data-year-raw') || '').toUpperCase().trim();
+        if (raw.indexOf('FE') !== -1 || raw.indexOf('1ST') !== -1 || raw.indexOf('FIRST') !== -1) return 'FE';
+        if (raw.indexOf('SE') !== -1 || raw.indexOf('2ND') !== -1 || raw.indexOf('SECOND') !== -1) return 'SE';
+        if (raw.indexOf('TE') !== -1 || raw.indexOf('3RD') !== -1 || raw.indexOf('THIRD') !== -1) return 'TE';
+        if (raw.indexOf('BE') !== -1 || raw.indexOf('4TH') !== -1 || raw.indexOf('FINAL') !== -1) return 'BE';
         return '';
     };
 
     // Pass 1: Dynamic Year and Division counting based on active criteria
     rows.forEach(function(row) {
-        var rDept = row.getAttribute('data-dept') || '';
-        var rYear = row.getAttribute('data-year') || '';
+        var rDept = (row.getAttribute('data-dept') || '').toLowerCase();
+        var catYear = normalizeYear(row);
         var rDiv = (row.getAttribute('data-div') || 'A').toUpperCase().trim();
 
         var matchesDept = !dept || rDept.indexOf(dept) !== -1;
         if (matchesDept) {
             yrCounts.all++;
-            var cat = getCatYear(rYear);
-            if (cat && yrCounts.hasOwnProperty(cat)) {
-                yrCounts[cat]++;
+            if (catYear && yrCounts.hasOwnProperty(catYear)) {
+                yrCounts[catYear]++;
             }
 
-            var matchesYear = !year || rYear.indexOf(year) !== -1;
+            var matchesYear = !year || (catYear === year);
             if (matchesYear) {
                 divCounts.all++;
                 if (divCounts.hasOwnProperty(rDiv)) {
@@ -1319,26 +1343,27 @@ function applyRosterFilters() {
         btnDivC.style.display = (divCounts.C > 0) ? 'inline-flex' : 'none';
     }
 
-    // Pass 2: Row visibility
+    // Pass 2: Row visibility & sequential numbering
     var visibleCount = 0;
     rows.forEach(function(row) {
-        var rName = row.getAttribute('data-name') || '';
-        var rEmail = row.getAttribute('data-email') || '';
-        var rPhone = row.getAttribute('data-phone') || '';
-        var rPrn = row.getAttribute('data-prn') || '';
-        var rDept = row.getAttribute('data-dept') || '';
-        var rYear = row.getAttribute('data-year') || '';
+        var rName = (row.getAttribute('data-name') || '').toLowerCase();
+        var rEmail = (row.getAttribute('data-email') || '').toLowerCase();
+        var rPhone = (row.getAttribute('data-phone') || '').toLowerCase();
+        var rPrn = (row.getAttribute('data-prn') || '').toLowerCase();
+        var rDept = (row.getAttribute('data-dept') || '').toLowerCase();
+        var catYear = normalizeYear(row);
         var rStatus = row.getAttribute('data-status') || '';
         var rDiv = (row.getAttribute('data-div') || 'A').toUpperCase().trim();
 
         var matchesSearch = !search || rName.indexOf(search) !== -1 || rEmail.indexOf(search) !== -1 || rPhone.indexOf(search) !== -1 || rPrn.indexOf(search) !== -1 || rDept.indexOf(search) !== -1;
         var matchesDept = !dept || rDept.indexOf(dept) !== -1;
         var matchesStatus = !status || rStatus === status;
-        var matchesYear = !year || rYear.indexOf(year) !== -1;
+        var matchesYear = !year || (catYear === year);
         var matchesDiv = !div || rDiv === div;
 
         if (matchesSearch && matchesDept && matchesStatus && matchesYear && matchesDiv) {
             row.style.display = '';
+            row.classList.remove('print-filtered-out');
             visibleCount++;
             var numCell = row.querySelector('.col-num');
             if (numCell) {
@@ -1346,6 +1371,7 @@ function applyRosterFilters() {
             }
         } else {
             row.style.display = 'none';
+            row.classList.add('print-filtered-out');
         }
     });
 
@@ -1448,8 +1474,7 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
     var dd = document.getElementById('printDropdownMenu');
     if (dd) dd.style.display = 'none';
 
-    // 1. Determine active target filters:
-    // If explicitly provided via argument, use it; otherwise use active UI selection
+    // 1. Synchronize target filters with UI state so UI and Print are 100% in agreement
     var targetYear = (typeof filterYear !== 'undefined' && filterYear !== null) 
         ? filterYear.toUpperCase().trim() 
         : (document.getElementById('selectedYearFilter') ? document.getElementById('selectedYearFilter').value.toUpperCase().trim() : '');
@@ -1462,46 +1487,50 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
         ? filterDiv.toUpperCase().trim() 
         : (document.getElementById('selectedDivFilter') ? document.getElementById('selectedDivFilter').value.toUpperCase().trim() : '');
 
-    var targetDept = (document.getElementById('filterDept') ? document.getElementById('filterDept').value.toLowerCase().trim() : '');
-    var targetSearch = (document.getElementById('rosterSearchInput') ? document.getElementById('rosterSearchInput').value.toLowerCase().trim() : '');
+    // Sync input values
+    var yInput = document.getElementById('selectedYearFilter');
+    if (yInput) yInput.value = targetYear;
+    var sInput = document.getElementById('filterStatus');
+    if (sInput) sInput.value = targetStatus;
+    var dInput = document.getElementById('selectedDivFilter');
+    if (dInput) dInput.value = targetDiv;
 
+    // Sync UI tab pills
+    var yTabs = document.querySelectorAll('.year-tab-btn');
+    yTabs.forEach(function(b) {
+        if ((b.getAttribute('data-year') || '').toUpperCase() === targetYear) b.classList.add('active');
+        else b.classList.remove('active');
+    });
+    var dTabs = document.querySelectorAll('.div-tab-btn');
+    dTabs.forEach(function(b) {
+        if ((b.getAttribute('data-div') || '').toUpperCase() === targetDiv) b.classList.add('active');
+        else b.classList.remove('active');
+    });
+
+    // Run applyRosterFilters to perform the deterministic filtering and re-indexing
+    applyRosterFilters();
+
+    var targetDept = (document.getElementById('filterDept') ? document.getElementById('filterDept').value.toLowerCase().trim() : '');
     var isFilteredCohort = Boolean(targetYear || targetDiv || (targetStatus === 'ATTENDED') || targetDept);
 
-    // 2. Filter Table Rows, Recount visible/attended, and Re-index Serial Numbers (# column)
+    // 2. Count visible & attended directly from visible rows
     var allRows = document.querySelectorAll('#attendeesTableBody tr.roster-row');
     var visibleTotal = 0;
     var visibleAttended = 0;
     var seq = 1;
 
     allRows.forEach(function(r) {
-        var rName = r.getAttribute('data-name') || '';
-        var rEmail = r.getAttribute('data-email') || '';
-        var rPhone = r.getAttribute('data-phone') || '';
-        var rPrn = r.getAttribute('data-prn') || '';
-        var rDept = r.getAttribute('data-dept') || '';
-        var rYear = (r.getAttribute('data-year') || '').toUpperCase();
-        var rStatus = r.getAttribute('data-status') || '';
-        var rDiv = (r.getAttribute('data-div') || 'A').toUpperCase();
-
-        var matchesY = !targetYear || rYear.indexOf(targetYear) !== -1;
-        var matchesS = !targetStatus || rStatus === targetStatus;
-        var matchesD = !targetDiv || rDiv === targetDiv;
-        var matchesDept = !targetDept || rDept.indexOf(targetDept) !== -1;
-        var matchesSearch = !targetSearch || rName.indexOf(targetSearch) !== -1 || rEmail.indexOf(targetSearch) !== -1 || rPhone.indexOf(targetSearch) !== -1 || rPrn.indexOf(targetSearch) !== -1 || rDept.indexOf(targetSearch) !== -1;
-
-        if (matchesY && matchesS && matchesD && matchesDept && matchesSearch) {
-            r.style.display = '';
+        if (!r.classList.contains('print-filtered-out') && r.style.display !== 'none') {
             visibleTotal++;
+            var rStatus = r.getAttribute('data-status') || '';
             if (rStatus === 'ATTENDED') {
                 visibleAttended++;
             }
-            // Sequential numbering for official PDF
+            // Strict sequential numbering for official PDF
             var numCell = r.querySelector('.col-num');
             if (numCell) {
                 numCell.innerText = seq++;
             }
-        } else {
-            r.style.display = 'none';
         }
     });
 
@@ -1567,16 +1596,18 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
         }
     }
 
-    // 5. Hide Overall Branch Distribution summary during class-specific print
+    // 5. Hide Overall Branch Distribution summary during class-specific print via print-hide-branch class
     var branchSec = document.querySelector('.branch-summary-section');
-    var prevBranchDisplay = branchSec ? branchSec.style.display : '';
-    if (branchSec && isFilteredCohort) {
-        branchSec.style.display = 'none';
+    if (branchSec) {
+        if (isFilteredCohort) {
+            branchSec.classList.add('print-hide-branch');
+        } else {
+            branchSec.classList.remove('print-hide-branch');
+        }
     }
 
     updatePrintTime();
     window.scrollTo(0, 0);
-    void document.body.offsetHeight;
 
     // 6. Preload logos and fonts for instant rasterization without glitch
     var logos = document.querySelectorAll('.print-official-header img');
@@ -1593,28 +1624,14 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
         decodePromises.push(document.fonts.ready.catch(function() {}));
     }
 
-    var restored = false;
-    var restoreFilters = function() {
-        if (restored) return;
-        restored = true;
-        if (branchSec) {
-            branchSec.style.display = prevBranchDisplay;
-        }
-        if (cohortRow) {
-            cohortRow.style.display = 'none';
-        }
-        applyRosterFilters();
-    };
-
     var executePrint = function() {
         requestAnimationFrame(function() {
             setTimeout(function() {
-                // Listen to standard HTML5 afterprint event
-                window.addEventListener('afterprint', restoreFilters, { once: true });
+                window.addEventListener('afterprint', function() {
+                    if (branchSec) branchSec.classList.remove('print-hide-branch');
+                }, { once: true });
                 window.print();
-                // Fallback timer for browsers that don't trigger afterprint
-                setTimeout(restoreFilters, 3000);
-            }, 180);
+            }, 120);
         });
     };
 

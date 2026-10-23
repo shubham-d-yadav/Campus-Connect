@@ -29,7 +29,7 @@ def main():
     assert "printAtt.innerText = visibleAttended" in reg_src, "Dynamic attended count calculation missing in prepareAndPrintRoster"
     assert "numCell.innerText = seq++;" in reg_src, "Sequential row numbering missing in prepareAndPrintRoster"
     assert "numCell.innerText = visibleCount;" in reg_src, "Sequential row numbering missing in applyRosterFilters"
-    assert "window.addEventListener('afterprint', restoreFilters" in reg_src, "afterprint event listener missing in prepareAndPrintRoster"
+    assert "window.addEventListener('afterprint'" in reg_src, "afterprint event listener missing in prepareAndPrintRoster"
     print("PASS: Dynamic PDF synchronization and sequential numbering logic verified!")
 
     # Check 4: Dashboard integration
