@@ -539,13 +539,13 @@
         <div class="club-modal-body" style="padding: 1.25rem 1.5rem; display:flex; flex-direction:column; gap:12px;">
             
             <!-- Faculty 1 Card -->
-            <div class="demo-chapter-card" style="border: 1.5px solid #bfdbfe; background: #f8fafc; border-radius: 10px; padding: 12px 14px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.2s ease;" onclick="pickFaculty('admin1', 'Faculty Coordinator 1', 'Dr. Sheeba P.S.', 'admin.ltce@gmail.com', 'admin123', 'HOD, Computer Engineering')">
+            <div class="demo-chapter-card" style="border: 1.5px solid #bfdbfe; background: #f8fafc; border-radius: 10px; padding: 12px 14px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.2s ease;" onclick="pickFaculty('admin1', 'Faculty Coordinator', 'Dr. Sheeba P.S.', 'admin.ltce@gmail.com', 'admin123', 'HOD, Computer Engineering')">
                 <div style="width:48px; height:48px; border-radius:10px; background:#fff; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:3px;">
                     <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Logo" style="width:100%; height:100%; object-fit:contain;">
                 </div>
                 <div style="flex:1;">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
-                        <span style="font-weight:800; font-size:0.9rem; color:#082c50;">Faculty Admin 1 &bull; Super Admin</span>
+                        <span style="font-weight:800; font-size:0.9rem; color:#082c50;">Faculty Coordinator &bull; Super Admin</span>
                         <span style="font-size:0.7rem; font-weight:800; background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:12px;">HOD Comps</span>
                     </div>
                     <div style="font-size:0.825rem; font-weight:700; color:#1e293b;">Dr. Sheeba P.S.</div>
@@ -555,13 +555,13 @@
             </div>
 
             <!-- Faculty 2 Card -->
-            <div class="demo-chapter-card" style="border: 1.5px solid #bbf7d0; background: #f8fafc; border-radius: 10px; padding: 12px 14px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.2s ease;" onclick="pickFaculty('admin2', 'Faculty Coordinator 2', 'Dr. Chaitrali Chaudhari', 'faculty2.ltce@gmail.com', 'admin123', 'HOD, CSE (AI & ML)')">
+            <div class="demo-chapter-card" style="border: 1.5px solid #bbf7d0; background: #f8fafc; border-radius: 10px; padding: 12px 14px; display:flex; align-items:center; gap:14px; cursor:pointer; transition:all 0.2s ease;" onclick="pickFaculty('admin2', 'Faculty Coordinator', 'Dr. Chaitrali Chaudhari', 'faculty2.ltce@gmail.com', 'admin123', 'HOD, CSE (AI & ML)')">
                 <div style="width:48px; height:48px; border-radius:10px; background:#fff; border:1px solid #cbd5e1; display:flex; align-items:center; justify-content:center; flex-shrink:0; padding:3px;">
                     <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Logo" style="width:100%; height:100%; object-fit:contain;">
                 </div>
                 <div style="flex:1;">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;">
-                        <span style="font-weight:800; font-size:0.9rem; color:#082c50;">Faculty Admin 2 &bull; Super Admin</span>
+                        <span style="font-weight:800; font-size:0.9rem; color:#082c50;">Faculty Coordinator &bull; Super Admin</span>
                         <span style="font-size:0.7rem; font-weight:800; background:#dcfce7; color:#166534; padding:2px 8px; border-radius:12px;">HOD AIML</span>
                     </div>
                     <div style="font-size:0.825rem; font-weight:700; color:#1e293b;">Dr. Chaitrali Chaudhari</div>
@@ -609,7 +609,7 @@ function selectRoleTab(role) {
         chipTitle.innerText = 'Rahul Sharma (Student Account)';
         chipSub.innerText = 'TE Computer Engineering • student.ltce@gmail.com';
     } else if (role === 'admin') {
-        pickFaculty('admin1', 'Faculty Coordinator 1', 'Dr. Sheeba P.S.', 'admin.ltce@gmail.com', 'admin123', 'HOD, Computer Engineering');
+        pickFaculty('admin1', 'Faculty Coordinator', 'Dr. Sheeba P.S.', 'admin.ltce@gmail.com', 'admin123', 'HOD, Computer Engineering');
     }
 }
 

@@ -24,7 +24,7 @@
             <% if (isAdminFaculty) { %>
                 <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Central Administration" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png';" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid #082c50; background: #fff; padding: 4px; box-shadow: 0 6px 18px rgba(8,44,80,0.25); margin: 0 auto 12px; display: block;">
                 <span class="role-tag" style="font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-weight:700;">
-                    Central Faculty Administration &bull; <%= currentUser.getSlotType() != null && currentUser.getSlotType().contains("2") ? "Faculty Coordinator 2" : "Faculty Coordinator 1 (Super Admin)" %>
+                    Central Faculty Administration &bull; Faculty Coordinator (Institutional Super Admin)
                 </span>
                 <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--ltce-blue-dark); letter-spacing: -0.02em; margin-top: 8px;">
                     Claim Your Faculty Administrator Profile

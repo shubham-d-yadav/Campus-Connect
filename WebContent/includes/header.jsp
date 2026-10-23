@@ -194,10 +194,6 @@
                                 <svg class="nav-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                                 <span>Admin Console</span>
                             </a></li>
-                            <li><a href="<%= cp %>/profile" class="nav-item <%= curUri.contains("profile") || curUri.contains("settings") ? "active" : "" %>" title="My Profile &amp; Settings">
-                                <svg class="nav-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                <span>Profile</span>
-                            </a></li>
                         <% } else if (authUser.isClubPresident()) { %>
                             <li><a href="<%= cp %>/admin/dashboard" class="nav-item nav-portal-badge <%= curUri.contains("admin/dashboard") ? "active" : "" %>" title="<%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %> Official Dashboard">
                                 <svg class="nav-svg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
@@ -207,10 +203,6 @@
                         <% } else { %>
                             <li><a href="<%= cp %>/my-registrations" class="nav-item <%= curUri.contains("registrations") ? "active" : "" %>">My Passes</a></li>
                             <li><a href="<%= cp %>/saved-events" class="nav-item <%= curUri.contains("saved") ? "active" : "" %>">Saved</a></li>
-                        <li><a href="<%= cp %>/profile" class="nav-item <%= curUri.contains("profile") || curUri.contains("settings") ? "active" : "" %>" title="My Profile &amp; Settings">
-                            <svg class="nav-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                            <span>Profile</span>
-                        </a></li>
                         <% } %>
                     <% } %>
                 </ul>
@@ -235,37 +227,38 @@
                     <a href="<%= cp %>/login" class="btn-clean-ghost">Sign In</a>
                     <a href="<%= cp %>/register" class="btn-clean-primary">Get Started</a>
                 <% } else { %>
-                    <div class="user-pill <%= authUser.isAdmin() ? "user-pill-admin" : (authUser.isClubPresident() ? "user-pill-president" : "") %>" title="<%= SecurityUtil.escapeHtml(authUser.getName()) %> &bull; My Profile &amp; Settings">
-                        <a href="<%= cp %>/profile" style="display:flex; align-items:center; gap:8px; text-decoration:none; color:inherit;">
-                        <div class="user-avatar-initial <%= authUser.isAdmin() ? "avatar-admin" : (authUser.isClubPresident() ? "avatar-president" : "avatar-student") %>" style="display:flex; align-items:center; justify-content:center; overflow:hidden;">
-                            <% if (authUser.hasCustomAvatar()) { %>
-                                <img src="<%= authUser.getAvatarUrl(cp) %>" alt="<%= SecurityUtil.escapeHtml(authUser.getName()) %>" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display:block;">
-                            <% } else if (authUser.isClubPresident()) { %>
-                                <img src="<%= cp %>/images/clubs/<%= authUser.getClubLogo() %>" alt="<%= SecurityUtil.escapeHtml(authUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= cp %>/images/ltce_official_logo.png';" style="width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: #fff; padding: 1.5px; border: 1.5px solid <%= authUser.getClubThemeColor() %>; display:block;">
-                            <% } else if (authUser.isAdmin()) { %>
-                                <img src="<%= cp %>/images/ltce_official_logo.png" alt="Faculty" style="width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: #fff; padding: 1px; display:block;">
-                            <% } else { %>
-                                <%= authUser.getName().substring(0, 1).toUpperCase() %>
-                            <% } %>
-                        </div>
-                        <div class="user-pill-meta">
-                            <span class="user-pill-name"><%= SecurityUtil.escapeHtml(authUser.getName()) %></span>
-                            <span class="user-pill-role-badge <%= authUser.isAdmin() ? "badge-super-admin" : (authUser.isClubPresident() ? "badge-president" : "badge-student") %>">
-                                <% if (authUser.isAdmin()) { %>
-                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Super Admin
+                    <div class="user-pill <%= authUser.isAdmin() ? "user-pill-admin" : (authUser.isClubPresident() ? "user-pill-president" : "") %>" title="<%= SecurityUtil.escapeHtml(authUser.getName()) %> &bull; Profile &amp; Settings">
+                        <a href="<%= cp %>/profile" class="user-pill-link" title="Open My Profile &amp; Account Settings">
+                            <div class="user-avatar-initial <%= authUser.isAdmin() ? "avatar-admin" : (authUser.isClubPresident() ? "avatar-president" : "avatar-student") %>">
+                                <% if (authUser.hasCustomAvatar()) { %>
+                                    <img src="<%= authUser.getAvatarUrl(cp) %>" alt="<%= SecurityUtil.escapeHtml(authUser.getName()) %>" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display:block;">
                                 <% } else if (authUser.isClubPresident()) { %>
-                                    <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:<%= authUser.getClubThemeColor() %>; margin-right:4px; vertical-align:middle;"></span><%= authUser.getClubName() != null ? SecurityUtil.escapeHtml(authUser.getClubName().split(" ")[0]) : "Club" %> <%= "ORGANIZER".equalsIgnoreCase(authUser.getSlotType()) ? "Org." : (authUser.isCoLead() ? "Co-Lead" : "Lead") %>
+                                    <img src="<%= cp %>/images/clubs/<%= authUser.getClubLogo() %>" alt="<%= SecurityUtil.escapeHtml(authUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= cp %>/images/ltce_official_logo.png';" style="width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: #fff; padding: 1.5px; border: 1.5px solid <%= authUser.getClubThemeColor() %>; display:block;">
+                                <% } else if (authUser.isAdmin()) { %>
+                                    <img src="<%= cp %>/images/ltce_official_logo.png" alt="Faculty" style="width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: #fff; padding: 1px; display:block;">
                                 <% } else { %>
-                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block; vertical-align:middle; margin-right:3px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>Student
+                                    <%= authUser.getName().substring(0, 1).toUpperCase() %>
                                 <% } %>
-                            </span>
-                        </div>
+                            </div>
+                            <div class="user-pill-meta">
+                                <span class="user-pill-name"><%= SecurityUtil.escapeHtml(authUser.getName()) %></span>
+                                <span class="user-pill-role-badge <%= authUser.isAdmin() ? "badge-super-admin" : (authUser.isClubPresident() ? "badge-president" : "badge-student") %>">
+                                    <% if (authUser.isAdmin()) { %>
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Super Admin
+                                    <% } else if (authUser.isClubPresident()) { %>
+                                        <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:<%= authUser.getClubThemeColor() %>; margin-right:4px; vertical-align:middle;"></span><%= authUser.getClubName() != null ? SecurityUtil.escapeHtml(authUser.getClubName().split(" ")[0]) : "Club" %> <%= "ORGANIZER".equalsIgnoreCase(authUser.getSlotType()) ? "Org." : (authUser.isCoLead() ? "Co-Lead" : "Lead") %>
+                                    <% } else { %>
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block; vertical-align:middle; margin-right:3px;"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>Student
+                                    <% } %>
+                                </span>
+                            </div>
                         </a>
-                        <a href="<%= cp %>/profile" class="user-pill-profile" title="Account Settings" style="display:inline-flex; align-items:center; justify-content:center; color:#64748b; padding:2px 4px; border-radius:4px; margin-left:2px;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <div class="user-pill-sep"></div>
+                        <a href="<%= cp %>/profile" class="user-pill-icon-btn" title="Account Settings &amp; Profile">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                         </a>
-                        <a href="<%= cp %>/logout" onclick="purgeClientSession()" class="user-pill-logout" title="Sign Out Securely" style="display:inline-flex; align-items:center; justify-content:center;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <a href="<%= cp %>/logout" onclick="purgeClientSession()" class="user-pill-icon-btn user-pill-logout" title="Sign Out Securely">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                         </a>
                     </div>
                 <% } %>

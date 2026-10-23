@@ -74,7 +74,10 @@ public class User {
     public String getSlotType() { return slotType != null ? slotType : "LEAD"; }
     public void setSlotType(String slotType) { this.slotType = slotType; }
 
-    public String getDivision() { return (division != null && !division.trim().isEmpty()) ? division : "A"; }
+    public String getDivision() {
+        if (isAdmin()) return null;
+        return (division != null && !division.trim().isEmpty()) ? division : "A";
+    }
     public void setDivision(String division) { this.division = division; }
 
     public String getProfilePicture() { return profilePicture; }

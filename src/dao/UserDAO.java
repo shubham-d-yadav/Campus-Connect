@@ -519,7 +519,7 @@ public class UserDAO {
             ps.setString(2, (phone != null) ? phone.trim() : "");
             ps.setString(3, (department != null) ? department.trim() : "");
             ps.setString(4, (academicYear != null) ? academicYear.trim() : "");
-            ps.setString(5, (division != null && !division.trim().isEmpty()) ? division.trim().toUpperCase() : "A");
+            ps.setString(5, (division != null && !division.trim().isEmpty()) ? division.trim().toUpperCase() : null);
             ps.setString(6, (prn != null) ? prn.trim() : "");
             int idx = 7;
             if (updatePic) {

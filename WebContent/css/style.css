@@ -623,13 +623,54 @@ button {
 .user-pill {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    padding: 3px 12px 3px 4px;
+    padding: 3px 6px 3px 4px;
     border-radius: var(--radius-full);
     backdrop-filter: blur(12px);
     transition: all 0.25s ease;
+}
+.user-pill-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--radius-full);
+    padding: 1px 4px 1px 0;
+    transition: opacity 0.2s ease;
+}
+.user-pill-link:hover {
+    opacity: 0.92;
+}
+.user-pill-sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.22);
+    margin: 0 1px;
+    flex-shrink: 0;
+}
+.user-pill-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    color: #94a3b8;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+.user-pill-icon-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.14);
+}
+.user-pill-icon-btn.user-pill-logout:hover {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.22);
+    transform: translateX(1px);
 }
 
 .user-pill:hover {
@@ -693,7 +734,7 @@ button {
     font-size: 0.825rem;
     font-weight: 600;
     color: #f8fafc;
-    max-width: 170px;
+    max-width: 230px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

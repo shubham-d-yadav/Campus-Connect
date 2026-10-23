@@ -308,9 +308,22 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                             <%= SecurityUtil.escapeHtml(pUser.getDepartment() != null ? pUser.getDepartment() : "LTCE") %>
                         </span>
-                        <% if (pUser.getYear() != null && !pUser.getYear().isEmpty()) { %>
+                        <% if (pUser.isAdmin()) { %>
                             <span>&bull;</span>
-                            <span style="font-weight:700; color:#334155;">Class <%= SecurityUtil.escapeHtml(pUser.getYear()) %> (Div <%= SecurityUtil.escapeHtml(pUser.getDivision()) %>)</span>
+                            <span style="display:inline-flex; align-items:center; gap:4px; font-weight:700; color:#082c50; background:#fef3c7; border:1px solid #fde68a; padding:2px 8px; border-radius:6px; font-size:0.75rem;">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                Institutional Coordinator
+                            </span>
+                        <% } else if (pUser.isClubPresident()) { %>
+                            <% if (pUser.getYear() != null && !pUser.getYear().isEmpty()) { %>
+                                <span>&bull;</span>
+                                <span style="font-weight:700; color:#334155;">Cohort <%= SecurityUtil.escapeHtml(pUser.getYear()) %> (Div <%= SecurityUtil.escapeHtml(pUser.getDivision()) %>)</span>
+                            <% } %>
+                        <% } else { %>
+                            <% if (pUser.getYear() != null && !pUser.getYear().isEmpty()) { %>
+                                <span>&bull;</span>
+                                <span style="font-weight:700; color:#334155;">Class <%= SecurityUtil.escapeHtml(pUser.getYear()) %> (Div <%= SecurityUtil.escapeHtml(pUser.getDivision()) %>)</span>
+                            <% } %>
                         <% } %>
                     </div>
                 </div>
@@ -346,7 +359,7 @@
     <div class="profile-nav-tabs">
         <button type="button" class="profile-tab-btn active" id="tabBtn-personal" onclick="switchProfileTab('personal')">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>Personal Information</span>
+            <span><%= pUser.isAdmin() ? "Faculty Profile" : (pUser.isClubPresident() ? "Leadership Profile" : "Personal Information") %></span>
         </button>
 
         <button type="button" class="profile-tab-btn" id="tabBtn-avatar" onclick="switchProfileTab('avatar')">
@@ -359,7 +372,7 @@
             <span>Password &amp; Security</span>
         </button>
 
-        <% if (pUser.isClubPresident() || pUser.isAdmin()) { %>
+        <% if (pUser.isClubPresident()) { %>
             <button type="button" class="profile-tab-btn" id="tabBtn-club" onclick="switchProfileTab('club')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
                 <span>Club Social Handles</span>
@@ -375,9 +388,23 @@
             <div class="settings-card-header">
                 <h3 class="settings-card-title">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                    <span>General Profile Details</span>
+                    <% if (pUser.isAdmin()) { %>
+                        <span>Institutional Faculty Profile</span>
+                    <% } else if (pUser.isClubPresident()) { %>
+                        <span>Club Leadership &amp; Student Credentials</span>
+                    <% } else { %>
+                        <span>General Student Profile Details</span>
+                    <% } %>
                 </h3>
-                <p class="settings-card-sub">Update your legal name, contact number, academic cohort, and official college roll number.</p>
+                <p class="settings-card-sub">
+                    <% if (pUser.isAdmin()) { %>
+                        Manage your institutional faculty profile, academic department, official contact, and college designation.
+                    <% } else if (pUser.isClubPresident()) { %>
+                        Manage your student leadership profile, academic cohort, division, and official contact.
+                    <% } else { %>
+                        Update your legal name, contact number, academic cohort, and official college roll number.
+                    <% } %>
+                </p>
             </div>
 
             <form action="<%= cp %>/profile" method="post" enctype="multipart/form-data" id="profileForm">
@@ -389,85 +416,163 @@
                 <!-- Hidden file input triggered by hero camera icon or direct pick -->
                 <input type="file" id="directAvatarInput" name="avatarFile" accept="image/png, image/jpeg, image/webp, image/svg+xml" style="display:none;" onchange="onDirectAvatarSelected(this)">
 
-                <div class="form-grid-2">
-                    <div class="form-group">
-                        <label class="form-label" for="inputName">Full Legal Name <span style="color:#ef4444;">*</span></label>
-                        <input type="text" id="inputName" name="name" class="form-control" value="<%= SecurityUtil.escapeHtml(pUser.getName()) %>" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="inputEmail">Official College Email</label>
-                        <div style="position:relative;">
-                            <input type="email" id="inputEmail" class="form-control" value="<%= SecurityUtil.escapeHtml(pUser.getEmail()) %>" readonly style="background:#f8fafc; cursor:not-allowed; padding-right:90px;">
-                            <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:0.72rem; font-weight:800; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:3px;">
-                                &#10003; Verified
-                            </span>
+                <% if (pUser.isAdmin()) { %>
+                    <!-- ================= FACULTY COORDINATOR / ADMIN FORM ================= -->
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="inputName">Faculty Full Name <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="inputName" name="name" class="form-control" value="<%= SecurityUtil.escapeHtml(pUser.getName()) %>" required placeholder="e.g. Dr. Chaitrali Chaudhari">
                         </div>
-                        <span style="font-size:0.72rem; color:#94a3b8; margin-top:2px; display:block;">Email is tied to your institutional records and cannot be modified directly.</span>
-                    </div>
 
-                    <div class="form-group">
-                        <label class="form-label" for="inputPhone">Contact Phone Number</label>
-                        <input type="tel" id="inputPhone" name="phone" class="form-control" placeholder="10-digit Mobile (e.g. 9820145812)" value="<%= SecurityUtil.escapeHtml(pUser.getPhone() != null ? pUser.getPhone() : "") %>" pattern="[0-9]{10}">
-                    </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputEmail">Official Institutional Email</label>
+                            <div style="position:relative;">
+                                <input type="email" id="inputEmail" class="form-control" value="<%= SecurityUtil.escapeHtml(pUser.getEmail()) %>" readonly style="background:#f8fafc; cursor:not-allowed; padding-right:140px;">
+                                <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:0.72rem; font-weight:800; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:3px;">
+                                    &#10003; Verified Faculty
+                                </span>
+                            </div>
+                            <span style="font-size:0.72rem; color:#94a3b8; margin-top:2px; display:block;">Email is tied to your institutional LTCE administration account.</span>
+                        </div>
 
-                    <div class="form-group">
-                        <label class="form-label" for="inputPrn">College PRN / Roll No</label>
-                        <input type="text" id="inputPrn" name="prn" class="form-control" placeholder="e.g. CSEA173 or PRN Number" value="<%= SecurityUtil.escapeHtml(pUser.getPrn() != null ? pUser.getPrn() : "") %>">
-                    </div>
+                        <div class="form-group">
+                            <label class="form-label" for="inputPhone">Official Contact / Mobile Number</label>
+                            <input type="tel" id="inputPhone" name="phone" class="form-control" placeholder="10-digit Mobile (e.g. 9820145812)" value="<%= SecurityUtil.escapeHtml(pUser.getPhone() != null ? pUser.getPhone() : "") %>" pattern="[0-9]{10}">
+                        </div>
 
-                    <div class="form-group">
-                        <label class="form-label" for="inputDept">Academic Department</label>
-                        <select id="inputDept" name="department" class="form-control">
-                            <%
-                                String curDept = pUser.getDepartment() != null ? pUser.getDepartment() : "";
-                                String[] depts = {
-                                    "Computer Engineering",
-                                    "CSE (AI & ML)",
-                                    "CSE (Data Science)",
-                                    "Mechanical Engineering",
-                                    "Civil Engineering",
-                                    "Electrical Engineering",
-                                    "Electronics & Telecommunication",
-                                    "IoT & Cyber Security",
-                                    "Faculty Central Administration"
-                                };
-                                for (String d : depts) {
-                                    boolean sel = curDept.equalsIgnoreCase(d) || (curDept.contains("AI") && d.contains("AI")) || (curDept.contains("Data") && d.contains("Data"));
-                            %>
-                                <option value="<%= d %>" <%= sel ? "selected" : "" %>><%= d %></option>
-                            <% } %>
-                        </select>
-                    </div>
-
-                    <div class="form-group" style="display:flex; gap:12px;">
-                        <div style="flex:1;">
-                            <label class="form-label" for="inputYear">Year of Study</label>
-                            <select id="inputYear" name="academicYear" class="form-control">
+                        <div class="form-group">
+                            <label class="form-label" for="inputDept">Academic Department</label>
+                            <select id="inputDept" name="department" class="form-control">
                                 <%
-                                    String curYr = pUser.getYear() != null ? pUser.getYear().toUpperCase() : "FE";
-                                    String[] yrs = {"FE", "SE", "TE", "BE", "Faculty"};
-                                    for (String y : yrs) {
-                                        boolean sel = curYr.contains(y);
+                                    String curDept = pUser.getDepartment() != null ? pUser.getDepartment() : "";
+                                    String[] facultyDepts = {
+                                        "CSE (AI & ML)",
+                                        "Computer Engineering",
+                                        "CSE (Data Science)",
+                                        "Mechanical Engineering",
+                                        "Civil Engineering",
+                                        "Electrical Engineering",
+                                        "Electronics & Telecommunication",
+                                        "IoT & Cyber Security",
+                                        "Applied Sciences & Humanities",
+                                        "LTCE Central Administration"
+                                    };
+                                    for (String d : facultyDepts) {
+                                        boolean sel = curDept.equalsIgnoreCase(d) || (curDept.contains("AI") && d.contains("AI")) || (curDept.contains("Data") && d.contains("Data"));
                                 %>
-                                    <option value="<%= y %>" <%= sel ? "selected" : "" %>><%= y %> (<%= "FE".equals(y) ? "First Year" : ("SE".equals(y) ? "Second Year" : ("TE".equals(y) ? "Third Year" : ("BE".equals(y) ? "Final Year" : "Staff"))) %>)</option>
+                                    <option value="<%= d %>" <%= sel ? "selected" : "" %>><%= d %></option>
                                 <% } %>
                             </select>
                         </div>
-                        <div style="width:110px;">
-                            <label class="form-label" for="inputDiv">Division</label>
-                            <select id="inputDiv" name="division" class="form-control">
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputDesignation">Faculty Academic Designation</label>
+                            <select id="inputDesignation" name="academicYear" class="form-control">
                                 <%
-                                    String curDiv = pUser.getDivision() != null ? pUser.getDivision().trim().toUpperCase() : "A";
-                                    String[] divs = {"A", "B", "C", "D"};
-                                    for (String dv : divs) {
+                                    String curDesig = pUser.getYear() != null ? pUser.getYear() : "Faculty Coordinator";
+                                    String[] desigs = {
+                                        "Faculty Coordinator & HOD",
+                                        "Professor & Faculty Coordinator",
+                                        "Associate Professor & Coordinator",
+                                        "Assistant Professor",
+                                        "Senior Faculty Coordinator",
+                                        "Dean & Institutional Head"
+                                    };
+                                    for (String ds : desigs) {
+                                        boolean sel = curDesig.equalsIgnoreCase(ds) || (curDesig.contains("Coordinator") && ds.contains("Coordinator"));
                                 %>
-                                    <option value="<%= dv %>" <%= curDiv.equals(dv) ? "selected" : "" %>>Div <%= dv %></option>
+                                    <option value="<%= ds %>" <%= sel ? "selected" : "" %>><%= ds %></option>
                                 <% } %>
                             </select>
                         </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputFacultyId">Faculty Staff ID / Office Location</label>
+                            <input type="text" id="inputFacultyId" name="prn" class="form-control" placeholder="e.g. LTCE-FAC-042 or Room 302, Academic Block" value="<%= SecurityUtil.escapeHtml(pUser.getPrn() != null ? pUser.getPrn() : "") %>">
+                        </div>
                     </div>
-                </div>
+                    <input type="hidden" name="division" value="">
+                <% } else { %>
+                    <!-- ================= STUDENT & CLUB PRESIDENT FORM ================= -->
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="inputName">Full Legal Name <span style="color:#ef4444;">*</span></label>
+                            <input type="text" id="inputName" name="name" class="form-control" value="<%= SecurityUtil.escapeHtml(pUser.getName()) %>" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputEmail">Official College Email</label>
+                            <div style="position:relative;">
+                                <input type="email" id="inputEmail" class="form-control" value="<%= SecurityUtil.escapeHtml(pUser.getEmail()) %>" readonly style="background:#f8fafc; cursor:not-allowed; padding-right:90px;">
+                                <span style="position:absolute; right:8px; top:50%; transform:translateY(-50%); font-size:0.72rem; font-weight:800; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; padding:2px 8px; border-radius:4px; display:inline-flex; align-items:center; gap:3px;">
+                                    &#10003; Verified
+                                </span>
+                            </div>
+                            <span style="font-size:0.72rem; color:#94a3b8; margin-top:2px; display:block;">Email is tied to your institutional records and cannot be modified directly.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputPhone">Contact Phone Number</label>
+                            <input type="tel" id="inputPhone" name="phone" class="form-control" placeholder="10-digit Mobile (e.g. 9820145812)" value="<%= SecurityUtil.escapeHtml(pUser.getPhone() != null ? pUser.getPhone() : "") %>" pattern="[0-9]{10}">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputPrn"><%= pUser.isClubPresident() ? "Student Roll No / PRN" : "College PRN / Roll No" %></label>
+                            <input type="text" id="inputPrn" name="prn" class="form-control" placeholder="e.g. CSEA173 or PRN Number" value="<%= SecurityUtil.escapeHtml(pUser.getPrn() != null ? pUser.getPrn() : "") %>">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="inputDept">Academic Department</label>
+                            <select id="inputDept" name="department" class="form-control">
+                                <%
+                                    String curDept = pUser.getDepartment() != null ? pUser.getDepartment() : "";
+                                    String[] depts = {
+                                        "Computer Engineering",
+                                        "CSE (AI & ML)",
+                                        "CSE (Data Science)",
+                                        "Mechanical Engineering",
+                                        "Civil Engineering",
+                                        "Electrical Engineering",
+                                        "Electronics & Telecommunication",
+                                        "IoT & Cyber Security"
+                                    };
+                                    for (String d : depts) {
+                                        boolean sel = curDept.equalsIgnoreCase(d) || (curDept.contains("AI") && d.contains("AI")) || (curDept.contains("Data") && d.contains("Data"));
+                                %>
+                                    <option value="<%= d %>" <%= sel ? "selected" : "" %>><%= d %></option>
+                                <% } %>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="display:flex; gap:12px;">
+                            <div style="flex:1;">
+                                <label class="form-label" for="inputYear">Year of Study</label>
+                                <select id="inputYear" name="academicYear" class="form-control">
+                                    <%
+                                        String curYr = pUser.getYear() != null ? pUser.getYear().toUpperCase() : "FE";
+                                        String[] yrs = {"FE", "SE", "TE", "BE"};
+                                        for (String y : yrs) {
+                                            boolean sel = curYr.contains(y);
+                                    %>
+                                        <option value="<%= y %>" <%= sel ? "selected" : "" %>><%= y %> (<%= "FE".equals(y) ? "First Year" : ("SE".equals(y) ? "Second Year" : ("TE".equals(y) ? "Third Year" : "Final Year")) %>)</option>
+                                    <% } %>
+                                </select>
+                            </div>
+                            <div style="width:110px;">
+                                <label class="form-label" for="inputDiv">Division</label>
+                                <select id="inputDiv" name="division" class="form-control">
+                                    <%
+                                        String curDiv = pUser.getDivision() != null ? pUser.getDivision().trim().toUpperCase() : "A";
+                                        String[] divs = {"A", "B", "C", "D"};
+                                        for (String dv : divs) {
+                                    %>
+                                        <option value="<%= dv %>" <%= curDiv.equals(dv) ? "selected" : "" %>>Div <%= dv %></option>
+                                    <% } %>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
 
                 <!-- Preview notice if user picked a new file via camera -->
                 <div id="avatarSelectedNotice" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:8px; padding:10px 14px; margin-top:1.25rem; font-size:0.85rem; align-items:center; gap:8px;">
@@ -635,7 +740,7 @@
     <!-- ========================================================================================= -->
     <!-- TAB 4: CLUB SOCIAL HANDLES (FOR PRESIDENTS / ADMINS) -->
     <!-- ========================================================================================= -->
-    <% if (pUser.isClubPresident() || pUser.isAdmin()) { %>
+    <% if (pUser.isClubPresident()) { %>
         <div id="pane-club" class="profile-pane">
             <div class="settings-card">
                 <div class="settings-card-header">

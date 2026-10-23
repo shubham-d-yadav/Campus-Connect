@@ -196,14 +196,15 @@ public class ProfileServlet extends HttpServlet {
         String avatarParam = avatarModified ? newAvatarFileName : null;
 
         // Clean division fallback
-        String cleanDiv = (division != null && !division.trim().isEmpty()) ? division.trim().toUpperCase() : sessionUser.getDivision();
+        String cleanDiv = sessionUser.isAdmin() ? null : ((division != null && !division.trim().isEmpty()) ? division.trim().toUpperCase() : sessionUser.getDivision());
+        String cleanYear = (academicYear != null && !academicYear.trim().isEmpty()) ? academicYear.trim() : (sessionUser.isAdmin() ? "Faculty Coordinator" : sessionUser.getYear());
 
         boolean updated = userDAO.updateUserProfile(
                 sessionUser.getId(),
                 name.trim(),
                 phone != null ? phone.trim() : "",
                 department != null ? department.trim() : sessionUser.getDepartment(),
-                academicYear != null ? academicYear.trim() : sessionUser.getYear(),
+                cleanYear,
                 cleanDiv,
                 prn != null ? prn.trim() : sessionUser.getPrn(),
                 avatarParam
