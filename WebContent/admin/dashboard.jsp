@@ -433,12 +433,31 @@
         /* Executive Roster Print Dropdown Styling */
         .print-dropdown-menu {
             min-width: 360px;
+            max-width: 420px;
+            max-height: min(440px, calc(100vh - 120px));
+            overflow-y: auto;
+            overflow-x: hidden;
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 12px;
             box-shadow: 0 20px 45px -8px rgba(8, 44, 80, 0.22), 0 0 0 1px rgba(8, 44, 80, 0.06);
-            overflow: hidden;
             z-index: 120;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f8fafc;
+        }
+        .print-dropdown-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+        .print-dropdown-menu::-webkit-scrollbar-track {
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        .print-dropdown-menu::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .print-dropdown-menu::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
         .dropdown-item-premium {
             display: flex;
@@ -1368,7 +1387,7 @@
                         </div>
                         <div id="dashboardPrintDropdown" class="print-dropdown-menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px);">
                             <!-- Institutional Header Banner -->
-                            <div style="padding:11px 16px; background:linear-gradient(135deg, #082c50 0%, #0c3866 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between;">
+                            <div style="padding:11px 16px; background:linear-gradient(135deg, #082c50 0%, #0c3866 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10;">
                                 <div style="display:flex; align-items:center; gap:8px;">
                                     <div style="width:24px; height:24px; border-radius:6px; background:rgba(56, 189, 248, 0.18); display:flex; align-items:center; justify-content:center;">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -1381,40 +1400,30 @@
                                 <span style="font-size:0.65rem; font-weight:800; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:999px; letter-spacing:0.04em; color:#fff;">PDF Print</span>
                             </div>
 
-                            <!-- Primary Roster Options -->
-                            <a href="javascript:void(0)" onclick="triggerDashboardPrint(null, null)" class="dropdown-item-premium">
-                                <div class="item-icon-box blue">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                                </div>
-                                <div class="item-text-group">
-                                    <div class="item-title">Current Filtered View</div>
-                                    <div class="item-sub">Print active year, division &amp; status selection</div>
-                                </div>
-                                <span class="item-pill-badge blue">Active View &rarr;</span>
-                            </a>
+                            <!-- Primary Roster Options: Exactly 2 options as requested -->
                             <a href="javascript:void(0)" onclick="triggerDashboardPrint('', '')" class="dropdown-item-premium">
                                 <div class="item-icon-box navy">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                                 </div>
                                 <div class="item-text-group">
-                                    <div class="item-title">Complete Event Roster</div>
-                                    <div class="item-sub">All classes, divisions &amp; registered students</div>
+                                    <div class="item-title">All Registered Students</div>
+                                    <div class="item-sub">Complete event roster &bull; All enrolled students</div>
                                 </div>
-                                <span class="item-pill-badge navy">All Classes</span>
+                                <span class="item-pill-badge navy">All Students &rarr;</span>
                             </a>
                             <a href="javascript:void(0)" onclick="triggerDashboardPrint('', 'ATTENDED')" class="dropdown-item-premium highlight-green">
                                 <div class="item-icon-box green">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                                 </div>
                                 <div class="item-text-group">
-                                    <div class="item-title" style="color:#15803d;">Verified Present Only</div>
-                                    <div class="item-sub">Certified present attendees (Faculty / HOD submit)</div>
+                                    <div class="item-title" style="color:#15803d;">All Present Students</div>
+                                    <div class="item-sub">Certified present attendees only (HOD / Faculty Record)</div>
                                 </div>
-                                <span class="item-pill-badge green">&check; Present</span>
+                                <span class="item-pill-badge green">&check; Present &rarr;</span>
                             </a>
 
                             <!-- Class-Wise Subheading -->
-                            <div style="padding:7px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                            <div style="padding:7px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; position:sticky; top:46px; z-index:9;">
                                 <span style="font-size:0.68rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Class &amp; Year-Wise Rosters</span>
                                 <span style="font-size:0.65rem; color:#94a3b8; font-weight:600;">Individual Submissions</span>
                             </div>

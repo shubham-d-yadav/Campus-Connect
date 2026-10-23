@@ -340,6 +340,9 @@ public class DBConnection {
             createIndexSafe(stmt, "leadership_handovers", "idx_handover_status", "status, club_name");
             createIndexSafe(stmt, "audit_logs", "idx_audit_user_time", "user_id, created_at");
             createIndexSafe(stmt, "club_profiles", "idx_club_profiles_name", "club_name");
+            createIndexSafe(stmt, "users", "idx_users_div_prn", "division, prn");
+            createIndexSafe(stmt, "users", "idx_users_yr_div_prn", "academic_year, division, prn");
+            createIndexSafe(stmt, "registrations", "idx_reg_event_user", "event_id, user_id, status");
 
             // Dynamic Club Description and Focus Tags support
             try { stmt.executeUpdate("ALTER TABLE club_profiles ADD COLUMN IF NOT EXISTS description TEXT;"); } catch (Exception ignored) {}

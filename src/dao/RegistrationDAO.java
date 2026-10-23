@@ -284,7 +284,18 @@ public class RegistrationDAO {
                 + "INNER JOIN users u ON r.user_id = u.id "
                 + "INNER JOIN events e ON r.event_id = e.id "
                 + "WHERE r.event_id = ? AND r.status != 'CANCELLED' "
-                + "ORDER BY r.registered_at ASC";
+                + "ORDER BY "
+                + "CASE "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%FE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%1%' THEN 1 "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%SE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%2%' THEN 2 "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%TE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%3%' THEN 3 "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%BE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%4%' THEN 4 "
+                + "  ELSE 5 "
+                + "END ASC, "
+                + "COALESCE(NULLIF(TRIM(u.division), ''), 'A') ASC, "
+                + "COALESCE(NULLIF(TRIM(u.prn), ''), '') ASC, "
+                + "u.name ASC, "
+                + "r.id ASC";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -429,7 +440,18 @@ public class RegistrationDAO {
                 + "INNER JOIN users u ON r.user_id = u.id "
                 + "INNER JOIN events e ON r.event_id = e.id "
                 + "WHERE r.event_id = ? AND LOWER(e.organizer_name) LIKE ? AND r.status != 'CANCELLED' "
-                + "ORDER BY r.registered_at ASC";
+                + "ORDER BY "
+                + "CASE "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%FE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%1%' THEN 1 "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%SE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%2%' THEN 2 "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%TE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%3%' THEN 3 "
+                + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%BE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%4%' THEN 4 "
+                + "  ELSE 5 "
+                + "END ASC, "
+                + "COALESCE(NULLIF(TRIM(u.division), ''), 'A') ASC, "
+                + "COALESCE(NULLIF(TRIM(u.prn), ''), '') ASC, "
+                + "u.name ASC, "
+                + "r.id ASC";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

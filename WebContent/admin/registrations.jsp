@@ -15,6 +15,43 @@
     request.setAttribute("pageTitle", "Attendee Roster & Attendance");
     Event event = (Event) request.getAttribute("event");
     List<Registration> attendees = (List<Registration>) request.getAttribute("attendees");
+    if (attendees != null && attendees.size() > 1) {
+        attendees.sort(new java.util.Comparator<Registration>() {
+            private int getYearWeight(Registration r) {
+                String yr = r.getUserYear() != null ? r.getUserYear().toUpperCase() : "";
+                if (yr.contains("FE") || yr.contains("1ST") || yr.contains("FIRST")) return 1;
+                if (yr.contains("SE") || yr.contains("2ND") || yr.contains("SECOND")) return 2;
+                if (yr.contains("TE") || yr.contains("3RD") || yr.contains("THIRD")) return 3;
+                if (yr.contains("BE") || yr.contains("4TH") || yr.contains("FINAL")) return 4;
+                return 5;
+            }
+            @Override
+            public int compare(Registration r1, Registration r2) {
+                int yCmp = Integer.compare(getYearWeight(r1), getYearWeight(r2));
+                if (yCmp != 0) return yCmp;
+
+                String div1 = (r1.getUserDivision() != null && !r1.getUserDivision().trim().isEmpty()) ? r1.getUserDivision().trim().toUpperCase() : "A";
+                String div2 = (r2.getUserDivision() != null && !r2.getUserDivision().trim().isEmpty()) ? r2.getUserDivision().trim().toUpperCase() : "A";
+                int divCmp = div1.compareTo(div2);
+                if (divCmp != 0) return divCmp;
+
+                String prn1 = r1.getUserPrn() != null ? r1.getUserPrn().trim() : "";
+                String prn2 = r2.getUserPrn() != null ? r2.getUserPrn().trim() : "";
+                if (!prn1.isEmpty() && !prn2.isEmpty()) {
+                    int pCmp = prn1.compareToIgnoreCase(prn2);
+                    if (pCmp != 0) return pCmp;
+                } else if (!prn1.isEmpty()) {
+                    return -1;
+                } else if (!prn2.isEmpty()) {
+                    return 1;
+                }
+
+                String n1 = r1.getUserName() != null ? r1.getUserName() : "";
+                String n2 = r2.getUserName() != null ? r2.getUserName() : "";
+                return n1.compareToIgnoreCase(n2);
+            }
+        });
+    }
 
     EventDAO eventDAO = new EventDAO();
     List<Event> allEvents = adminUser.isAdmin() ? eventDAO.getAllEventsForAdmin() : eventDAO.getEventsByClub(adminUser.getClubName());
@@ -235,7 +272,7 @@
                 </div>
                 <div id="printDropdownMenu" class="print-dropdown-menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px);">
                     <!-- Institutional Header Banner -->
-                    <div style="padding:11px 16px; background:linear-gradient(135deg, #082c50 0%, #0c3866 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between;">
+                    <div style="padding:11px 16px; background:linear-gradient(135deg, #082c50 0%, #0c3866 100%); color:#ffffff; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <div style="width:24px; height:24px; border-radius:6px; background:rgba(56, 189, 248, 0.18); display:flex; align-items:center; justify-content:center;">
                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -248,40 +285,30 @@
                         <span style="font-size:0.65rem; font-weight:800; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:999px; letter-spacing:0.04em; color:#fff;">PDF Print</span>
                     </div>
 
-                    <!-- Primary Roster Options -->
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster(null, null, null)" class="dropdown-item-premium">
-                        <div class="item-icon-box blue">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                        </div>
-                        <div class="item-text-group">
-                            <div class="item-title">Current Filtered View</div>
-                            <div class="item-sub">Print active year, division &amp; status selection</div>
-                        </div>
-                        <span class="item-pill-badge blue">Active View &rarr;</span>
-                    </a>
+                    <!-- Primary Roster Options: Exactly 2 options as requested -->
                     <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', '', '')" class="dropdown-item-premium">
                         <div class="item-icon-box navy">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                         </div>
                         <div class="item-text-group">
-                            <div class="item-title">Complete Event Roster</div>
-                            <div class="item-sub">All classes, divisions &amp; registered students</div>
+                            <div class="item-title">All Registered Students</div>
+                            <div class="item-sub">Complete event roster &bull; All enrolled students</div>
                         </div>
-                        <span class="item-pill-badge navy">All Classes</span>
+                        <span class="item-pill-badge navy">All Students &rarr;</span>
                     </a>
                     <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', 'ATTENDED', '')" class="dropdown-item-premium highlight-green">
                         <div class="item-icon-box green">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                         </div>
                         <div class="item-text-group">
-                            <div class="item-title" style="color:#15803d;">Verified Present Only</div>
-                            <div class="item-sub">Certified present attendees (Faculty / HOD submit)</div>
+                            <div class="item-title" style="color:#15803d;">All Present Students</div>
+                            <div class="item-sub">Certified present attendees only (HOD / Faculty Record)</div>
                         </div>
-                        <span class="item-pill-badge green">&check; Present</span>
+                        <span class="item-pill-badge green">&check; Present &rarr;</span>
                     </a>
 
                     <!-- Class-Wise Subheading -->
-                    <div style="padding:7px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="padding:7px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; position:sticky; top:46px; z-index:9;">
                         <span style="font-size:0.68rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Class &amp; Year-Wise Rosters</span>
                         <span style="font-size:0.65rem; color:#94a3b8; font-weight:600;">Individual Submissions</span>
                     </div>
@@ -850,7 +877,26 @@
     border: 1px solid #cbd5e1;
     border-radius: 12px;
     box-shadow: 0 20px 45px -8px rgba(8, 44, 80, 0.22), 0 0 0 1px rgba(8, 44, 80, 0.06);
-    overflow: hidden;
+    max-width: 420px;
+    max-height: min(440px, calc(100vh - 120px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f8fafc;
+}
+.print-dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+}
+.print-dropdown-menu::-webkit-scrollbar-track {
+    background: #f8fafc;
+    border-radius: 8px;
+}
+.print-dropdown-menu::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 8px;
+}
+.print-dropdown-menu::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
     z-index: 120;
 }
 .dropdown-item-premium {
@@ -1267,7 +1313,58 @@ function setDivFilter(div, btn) {
     applyRosterFilters();
 }
 
+function sortRosterRows() {
+    var tbody = document.getElementById('attendeesTableBody');
+    if (!tbody) return;
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr.roster-row'));
+    if (rows.length <= 1) return;
+
+    var yearWeight = function(y) {
+        if (!y) return 5;
+        if (y === 'FE' || y.indexOf('1ST') !== -1 || y.indexOf('FIRST') !== -1) return 1;
+        if (y === 'SE' || y.indexOf('2ND') !== -1 || y.indexOf('SECOND') !== -1) return 2;
+        if (y === 'TE' || y.indexOf('3RD') !== -1 || y.indexOf('THIRD') !== -1) return 3;
+        if (y === 'BE' || y.indexOf('4TH') !== -1 || y.indexOf('FINAL') !== -1) return 4;
+        return 5;
+    };
+
+    rows.sort(function(a, b) {
+        // 1. Year sequence: FE -> SE -> TE -> BE
+        var yA = yearWeight((a.getAttribute('data-year') || a.getAttribute('data-year-raw') || '').toUpperCase().trim());
+        var yB = yearWeight((b.getAttribute('data-year') || b.getAttribute('data-year-raw') || '').toUpperCase().trim());
+        if (yA !== yB) return yA - yB;
+
+        // 2. Division sequence: Division A on top, followed by Division B, then Division C
+        var divA = (a.getAttribute('data-div') || 'A').toUpperCase().trim();
+        var divB = (b.getAttribute('data-div') || 'A').toUpperCase().trim();
+        if (divA !== divB) return divA.localeCompare(divB);
+
+        // 3. Roll Number / PRN sequence within each division (natural numeric sorting: e.g. CSEA001, CSEA002...)
+        var prnA = (a.getAttribute('data-prn') || '').toUpperCase().trim();
+        var prnB = (b.getAttribute('data-prn') || '').toUpperCase().trim();
+        if (prnA && prnB) {
+            var prnCmp = prnA.localeCompare(prnB, undefined, { numeric: true, sensitivity: 'base' });
+            if (prnCmp !== 0) return prnCmp;
+        } else if (prnA) {
+            return -1;
+        } else if (prnB) {
+            return 1;
+        }
+
+        // 4. Student Name alphabetical tiebreaker
+        var nameA = (a.getAttribute('data-name') || '').toLowerCase();
+        var nameB = (b.getAttribute('data-name') || '').toLowerCase();
+        return nameA.localeCompare(nameB);
+    });
+
+    // Reattach all sorted rows in a single batch using DocumentFragment (O(N) single DOM reflow)
+    var frag = document.createDocumentFragment();
+    rows.forEach(function(r) { frag.appendChild(r); });
+    tbody.appendChild(frag);
+}
+
 function applyRosterFilters() {
+    sortRosterRows();
     var search = (document.getElementById('rosterSearchInput').value || '').toLowerCase().trim();
     var dept = (document.getElementById('filterDept').value || '').toLowerCase().trim();
     var status = (document.getElementById('filterStatus').value || '').trim();

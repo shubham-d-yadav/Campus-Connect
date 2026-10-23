@@ -34,7 +34,8 @@ def main():
 
     # Check 4: Dashboard integration
     assert "triggerDashboardPrint(null, null)" in dash_src, "triggerDashboardPrint(null, null) missing in dashboard.jsp"
-    assert "Current Filtered View" in dash_src, "Current Filtered View missing in dashboard print dropdown"
+    assert "All Registered Students" in dash_src, "All Registered Students missing in dashboard print dropdown"
+    assert "All Present Students" in dash_src, "All Present Students missing in dashboard print dropdown"
     print("PASS: Dashboard print dropdown integration verified!")
 
     # Check 5: Live HTTP rendering test
