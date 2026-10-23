@@ -39,6 +39,7 @@
     int totalCount = (attendees != null) ? attendees.size() : 0;
     int attendedCount = 0;
     int feCount = 0, seCount = 0, teCount = 0, beCount = 0;
+    int divACount = 0, divBCount = 0, divCCount = 0;
     if (attendees != null) {
         for (Registration r : attendees) {
             boolean isAtt = r.isAttended();
@@ -49,6 +50,11 @@
             else if (yr.contains("SE") || yr.contains("2ND") || yr.contains("SECOND")) seCount++;
             else if (yr.contains("TE") || yr.contains("3RD") || yr.contains("THIRD")) teCount++;
             else if (yr.contains("BE") || yr.contains("4TH") || yr.contains("FINAL")) beCount++;
+
+            String div = r.getUserDivision() != null ? r.getUserDivision().trim().toUpperCase() : "A";
+            if ("A".equals(div)) divACount++;
+            else if ("B".equals(div)) divBCount++;
+            else if ("C".equals(div)) divCCount++;
 
             // Department categorization
             String rawDept = r.getUserDepartment() != null ? r.getUserDepartment().trim() : "Other";
@@ -140,10 +146,10 @@
 
         <!-- Official Document Sub-Header / Title Banner -->
         <div style="text-align: center; background: #f8fafc; border: 1.5px solid #082c50; padding: 7px 12px; margin-bottom: 14px; border-radius: 4px;">
-            <h2 style="font-size: 14px; font-weight: 900; color: #082c50; margin: 0; text-transform: uppercase; letter-spacing: 1px;">
+            <h2 id="printDocTitle" style="font-size: 14px; font-weight: 900; color: #082c50; margin: 0; text-transform: uppercase; letter-spacing: 1px;">
                 OFFICIAL EVENT ATTENDEE ROSTER &amp; ATTENDANCE AUDIT SHEET
             </h2>
-            <div style="font-size: 10px; font-weight: 700; color: #475569; margin-top: 2px;">
+            <div id="printDocSubtitle" style="font-size: 10px; font-weight: 700; color: #475569; margin-top: 2px;">
                 Academic Year 2025-2026 &bull; Verified Student Activity &amp; Attendance Record
             </div>
         </div>
@@ -206,60 +212,60 @@
         </div>
 
         <!-- Export & Action Buttons -->
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;" class="no-print">
             <% 
                 String evPrefix = (event != null) ? ("eventId=" + event.getId() + "&") : "";
             %>
-            <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>status=ATTENDED" class="btn btn-sm" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Download verified attended students (CSV)">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>Download Attended (CSV)</span>
-            </a>
-
-            <!-- Year-Wise & Master Roster Download Dropdown -->
+            <!-- Print Official Roster (Split Dropdown with Class & Year-Wise Rosters) -->
             <div class="dropdown" style="position:relative; display:inline-block;">
-                <button type="button" class="btn btn-sm" onclick="toggleRegDlDropdown(event)" style="background:#fff; border:1.5px solid #082c50; color:#082c50; font-weight:700; font-size:0.8rem; padding:6px 14px; border-radius:6px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Download Year-Wise and Complete Rosters">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Download Roster (CSV)</span>
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-                </button>
-                <div id="regDlDropdown" style="display:none; position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.15); min-width:270px; z-index:100; overflow:hidden;">
+                <div style="display:inline-flex; border-radius:6px; box-shadow:0 2px 4px rgba(8,44,80,0.2);">
+                    <button type="button" class="btn btn-sm" onclick="prepareAndPrintRoster()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border:1px solid #082c50; border-top-right-radius:0; border-bottom-right-radius:0; padding:6px 14px; cursor:pointer;" title="Print official attendance roster with current active filters">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                        <span>Print Official Roster</span>
+                    </button>
+                    <button type="button" class="btn btn-sm" onclick="togglePrintDropdown(event)" style="font-weight:700; background:#082c50; color:#fff; border:1px solid #082c50; border-left:1px solid rgba(255,255,255,0.25); border-top-left-radius:0; border-bottom-left-radius:0; padding:6px 9px; cursor:pointer;" title="Choose specific class or cohort roster to print">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                </div>
+                <div id="printDropdownMenu" style="display:none; position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.18); min-width:280px; z-index:110; overflow:hidden;">
                     <div style="padding:7px 12px; font-size:0.7rem; font-weight:800; color:#64748b; background:#f8fafc; border-bottom:1px solid #e2e8f0; text-transform:uppercase; letter-spacing:0.04em;">
                         Official Department Submission
                     </div>
-                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>format=detailed" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', '')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span>Master Roster (Registered + Attended)</span>
+                        <span>Complete Event Roster (All Classes)</span>
                     </a>
-                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>status=ATTENDED" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#15803d; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f0fdf4;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', 'ATTENDED')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#15803d; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f0fdf4;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                        <span>All Present Students (Attended Only)</span>
+                        <span>Verified Present Only (Attended Sheet)</span>
                     </a>
                     <div style="padding:5px 12px; font-size:0.68rem; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em; background:#fafafa;">
-                        Year-Wise Class Rosters:
+                        Class &amp; Year-Wise Rosters:
                     </div>
-                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=FE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
-                        <span>FE - First Year Students</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">FE CSV</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('FE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                        <span>FE - First Year Official Roster</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print FE</span>
                     </a>
-                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=SE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
-                        <span>SE - Second Year Students</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">SE CSV</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('SE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                        <span>SE - Second Year Official Roster</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print SE</span>
                     </a>
-                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=TE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
-                        <span>TE - Third Year Students</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">TE CSV</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('TE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                        <span>TE - Third Year Official Roster</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print TE</span>
                     </a>
-                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=BE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none;">
-                        <span>BE - Final Year Students</span>
-                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">BE CSV</span>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('BE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none;">
+                        <span>BE - Final Year Official Roster</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print BE</span>
                     </a>
                 </div>
             </div>
 
-            <button type="button" class="btn btn-sm" onclick="prepareAndPrintRoster()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border:1px solid #082c50; padding:6px 14px; border-radius:6px; box-shadow:0 2px 4px rgba(8,44,80,0.2); cursor:pointer;" title="Print clean official attendance roster">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                <span>Print Official Roster</span>
-            </button>
+            <!-- Single Clean Secondary CSV Export Link -->
+            <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>format=detailed" class="btn btn-sm" style="background:#fff; border:1px solid #cbd5e1; color:#475569; font-weight:600; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Download CSV spreadsheet for Excel / records">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Export CSV</span>
+            </a>
         </div>
     </div>
 
@@ -449,7 +455,7 @@
                         <select id="filterStatus" onchange="applyRosterFilters()" style="padding: 6px 10px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px; background:#fff; cursor:pointer;">
                             <option value="">All Statuses</option>
                             <option value="ATTENDED">&#10003; Present (Verified)</option>
-                            <option value="CONFIRMED">&#9203; Pending Check-in</option>
+                            <option value="CONFIRMED">Registered</option>
                         </select>
                     </div>
 
@@ -487,15 +493,27 @@
                     <% } %>
                 </div>
 
-                <!-- Filter Row 2: Year Segregation Tabs -->
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; border-top: 1px dashed #e2e8f0; padding-top: 0.65rem;">
-                    <span style="font-size:0.75rem; font-weight:800; color:#64748b; margin-right:4px;">Filter Year:</span>
-                    <button type="button" class="year-tab-btn active" onclick="setYearFilter('', this)">All (<%= totalCount %>)</button>
-                    <button type="button" class="year-tab-btn" onclick="setYearFilter('FE', this)">FE - 1st Year (<%= feCount %>)</button>
-                    <button type="button" class="year-tab-btn" onclick="setYearFilter('SE', this)">SE - 2nd Year (<%= seCount %>)</button>
-                    <button type="button" class="year-tab-btn" onclick="setYearFilter('TE', this)">TE - 3rd Year (<%= teCount %>)</button>
-                    <button type="button" class="year-tab-btn" onclick="setYearFilter('BE', this)">BE - Final Year (<%= beCount %>)</button>
-                    <input type="hidden" id="selectedYearFilter" value="">
+                <!-- Filter Row 2: Year & Division Segregation Tabs -->
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top: 1px dashed #e2e8f0; padding-top: 0.65rem;">
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:0.75rem; font-weight:800; color:#64748b; margin-right:4px;">Filter Year:</span>
+                        <button type="button" class="year-tab-btn active" data-year="" onclick="setYearFilter('', this)">All (<%= totalCount %>)</button>
+                        <button type="button" class="year-tab-btn" data-year="FE" onclick="setYearFilter('FE', this)">FE - 1st Year (<%= feCount %>)</button>
+                        <button type="button" class="year-tab-btn" data-year="SE" onclick="setYearFilter('SE', this)">SE - 2nd Year (<%= seCount %>)</button>
+                        <button type="button" class="year-tab-btn" data-year="TE" onclick="setYearFilter('TE', this)">TE - 3rd Year (<%= teCount %>)</button>
+                        <button type="button" class="year-tab-btn" data-year="BE" onclick="setYearFilter('BE', this)">BE - Final Year (<%= beCount %>)</button>
+                        <input type="hidden" id="selectedYearFilter" value="">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:0.75rem; font-weight:800; color:#64748b; margin-right:4px;">Division:</span>
+                        <button type="button" class="div-tab-btn active" data-div="" onclick="setDivFilter('', this)">All Divs</button>
+                        <button type="button" class="div-tab-btn" data-div="A" onclick="setDivFilter('A', this)">Div A (<%= divACount %>)</button>
+                        <button type="button" class="div-tab-btn" data-div="B" onclick="setDivFilter('B', this)">Div B (<%= divBCount %>)</button>
+                        <% if (divCCount > 0) { %>
+                            <button type="button" class="div-tab-btn" data-div="C" onclick="setDivFilter('C', this)">Div C (<%= divCCount %>)</button>
+                        <% } %>
+                        <input type="hidden" id="selectedDivFilter" value="">
+                    </div>
                 </div>
             </div>
 
@@ -569,6 +587,7 @@
                                 data-prn="<%= util.SecurityUtil.escapeHtml(prnDisplay).toLowerCase() %>"
                                 data-dept="<%= util.SecurityUtil.escapeHtml(reg.getUserDepartment() != null ? reg.getUserDepartment() : "").toLowerCase() %>"
                                 data-year="<%= util.SecurityUtil.escapeHtml(reg.getUserYear() != null ? reg.getUserYear() : "").toUpperCase() %>"
+                                data-div="<%= util.SecurityUtil.escapeHtml(divDisplay).toUpperCase() %>"
                                 data-status="<%= reg.getStatus() %>">
                                 
                                 <% if (!adminUser.isAdmin()) { %>
@@ -606,18 +625,20 @@
                                 <td class="no-print" style="font-size:0.8rem; color:#64748b; white-space:nowrap;"><%= reg.getFormattedRegisteredAt() %></td>
                                 <td style="text-align:center;">
                                     <% if (isAttended) { %>
-                                        <span class="attendance-badge-present no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
-                                            &#10003; Present (Verified)
+                                        <span class="attendance-badge-present no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; white-space:nowrap;">
+                                            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#16a34a;"></span>
+                                            &check; Present
                                         </span>
                                         <span class="print-only-status" style="display:none; font-weight:800; color:#15803d; font-size:8pt;">
                                             Present
                                         </span>
                                     <% } else { %>
-                                        <span class="attendance-badge-pending no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#fef3c7; color:#92400e; border:1px solid #fde68a; white-space:nowrap;">
-                                            &#9203; Pending Check-in
+                                        <span class="attendance-badge-pending no-print" style="display:inline-flex; align-items:center; gap:5px; font-weight:600; font-size:0.75rem; padding:3px 9px; border-radius:20px; background:#f8fafc; color:#475569; border:1px solid #cbd5e1; white-space:nowrap;">
+                                            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#94a3b8;"></span>
+                                            Registered
                                         </span>
-                                        <span class="print-only-status" style="display:none; font-weight:700; color:#92400e; font-size:8pt;">
-                                            Pending
+                                        <span class="print-only-status" style="display:none; font-weight:600; color:#475569; font-size:8pt;">
+                                            Registered
                                         </span>
                                     <% } %>
                                 </td>
@@ -700,7 +721,8 @@
 </div>
 
 <style>
-.year-tab-btn {
+.year-tab-btn,
+    .div-tab-btn, .div-tab-btn {
     border: 1px solid #cbd5e1;
     background: #fff;
     color: #475569;
@@ -711,11 +733,11 @@
     cursor: pointer;
     transition: all 0.15s ease;
 }
-.year-tab-btn:hover {
+.year-tab-btn:hover, .div-tab-btn:hover {
     border-color: #94a3b8;
     color: #0f172a;
 }
-.year-tab-btn.active {
+.year-tab-btn.active, .div-tab-btn.active {
     background: var(--primary, #082c50);
     border-color: var(--primary, #082c50);
     color: #fff;
@@ -745,6 +767,7 @@
     .btn,
     button,
     .year-tab-btn,
+    .div-tab-btn,
     .role-tag,
     .no-print,
     .checkbox-col,
@@ -945,9 +968,33 @@
 
 <!-- Roster Filtering & Attendance Scripts -->
 <script>
+function togglePrintDropdown(e) {
+    if (e) e.stopPropagation();
+    var dd = document.getElementById('printDropdownMenu');
+    if (dd) {
+        dd.style.display = (dd.style.display === 'block') ? 'none' : 'block';
+    }
+}
+
+document.addEventListener('click', function(e) {
+    var dd = document.getElementById('printDropdownMenu');
+    if (dd && dd.style.display === 'block') {
+        dd.style.display = 'none';
+    }
+});
+
 function setYearFilter(year, btn) {
     document.getElementById('selectedYearFilter').value = year;
     var tabs = document.querySelectorAll('.year-tab-btn');
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    applyRosterFilters();
+}
+
+function setDivFilter(div, btn) {
+    var input = document.getElementById('selectedDivFilter');
+    if (input) input.value = div;
+    var tabs = document.querySelectorAll('.div-tab-btn');
     tabs.forEach(function(t) { t.classList.remove('active'); });
     if (btn) btn.classList.add('active');
     applyRosterFilters();
@@ -958,6 +1005,7 @@ function applyRosterFilters() {
     var dept = (document.getElementById('filterDept').value || '').toLowerCase().trim();
     var status = (document.getElementById('filterStatus').value || '').trim();
     var year = (document.getElementById('selectedYearFilter').value || '').toUpperCase().trim();
+    var div = (document.getElementById('selectedDivFilter') ? document.getElementById('selectedDivFilter').value : '').toUpperCase().trim();
 
     var rows = document.querySelectorAll('#attendeesTableBody tr.roster-row');
     var visibleCount = 0;
@@ -970,13 +1018,15 @@ function applyRosterFilters() {
         var rDept = row.getAttribute('data-dept') || '';
         var rYear = row.getAttribute('data-year') || '';
         var rStatus = row.getAttribute('data-status') || '';
+        var rDiv = (row.getAttribute('data-div') || 'A').toUpperCase().trim();
 
         var matchesSearch = !search || rName.indexOf(search) !== -1 || rEmail.indexOf(search) !== -1 || rPhone.indexOf(search) !== -1 || rPrn.indexOf(search) !== -1 || rDept.indexOf(search) !== -1;
         var matchesDept = !dept || rDept.indexOf(dept) !== -1;
         var matchesStatus = !status || rStatus === status;
         var matchesYear = !year || rYear.indexOf(year) !== -1;
+        var matchesDiv = !div || rDiv === div;
 
-        if (matchesSearch && matchesDept && matchesStatus && matchesYear) {
+        if (matchesSearch && matchesDept && matchesStatus && matchesYear && matchesDiv) {
             row.style.display = '';
             visibleCount++;
         } else {
@@ -1079,18 +1129,54 @@ function setAdminView(mode) {
     applyRosterFilters();
 }
 
-function prepareAndPrintRoster() {
-    // 1. Unhide all student rows so official institutional document has complete records
+function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
+    var dd = document.getElementById('printDropdownMenu');
+    if (dd) dd.style.display = 'none';
+
+    var targetYear = (typeof filterYear !== 'undefined' && filterYear !== null && filterYear !== '') ? filterYear.toUpperCase().trim() : (document.getElementById('selectedYearFilter') ? document.getElementById('selectedYearFilter').value.toUpperCase().trim() : '');
+    var targetStatus = (typeof filterStatus !== 'undefined' && filterStatus !== null && filterStatus !== '') ? filterStatus.trim() : (document.getElementById('filterStatus') ? document.getElementById('filterStatus').value.trim() : '');
+    var targetDiv = (typeof filterDiv !== 'undefined' && filterDiv !== null && filterDiv !== '') ? filterDiv.toUpperCase().trim() : (document.getElementById('selectedDivFilter') ? document.getElementById('selectedDivFilter').value.toUpperCase().trim() : '');
+
     var allRows = document.querySelectorAll('#attendeesTableBody tr.roster-row');
-    allRows.forEach(function(r) { r.style.display = ''; });
+    allRows.forEach(function(r) {
+        var rYear = (r.getAttribute('data-year') || '').toUpperCase();
+        var rStatus = r.getAttribute('data-status') || '';
+        var rDiv = (r.getAttribute('data-div') || 'A').toUpperCase();
+
+        var matchesY = !targetYear || rYear.indexOf(targetYear) !== -1;
+        var matchesS = !targetStatus || rStatus === targetStatus;
+        var matchesD = !targetDiv || rDiv === targetDiv;
+
+        if (matchesY && matchesS && matchesD) {
+            r.style.display = '';
+        } else {
+            r.style.display = 'none';
+        }
+    });
+
+    var docTitle = document.getElementById('printDocTitle');
+    var docSub = document.getElementById('printDocSubtitle');
+    if (docTitle && docSub) {
+        if (targetYear && targetDiv) {
+            docTitle.innerText = targetYear + " - DIVISION " + targetDiv + " OFFICIAL CLASS ATTENDANCE ROSTER";
+            docSub.innerHTML = "Class: " + targetYear + " Division " + targetDiv + " &bull; Academic Year 2025-2026 &bull; Verified Institutional Record";
+        } else if (targetYear) {
+            var yrFull = (targetYear === 'FE') ? 'First Year (FE)' : ((targetYear === 'SE') ? 'Second Year (SE)' : ((targetYear === 'TE') ? 'Third Year (TE)' : 'Final Year (BE)'));
+            docTitle.innerText = yrFull.toUpperCase() + " OFFICIAL CLASS ATTENDANCE ROSTER";
+            docSub.innerHTML = "Class: " + yrFull + " &bull; Academic Year 2025-2026 &bull; Verified Institutional Record";
+        } else if (targetStatus === 'ATTENDED') {
+            docTitle.innerText = "OFFICIAL VERIFIED ATTENDANCE SHEET (PRESENT ATTENDEES ONLY)";
+            docSub.innerHTML = "Academic Year 2025-2026 &bull; Certified Present Attendees &bull; Faculty Submission Record";
+        } else {
+            docTitle.innerText = "OFFICIAL EVENT ATTENDEE ROSTER & ATTENDANCE AUDIT SHEET";
+            docSub.innerHTML = "Academic Year 2025-2026 &bull; Verified Student Activity & Attendance Record";
+        }
+    }
 
     updatePrintTime();
     window.scrollTo(0, 0);
-
-    // Force DOM layout flush
     void document.body.offsetHeight;
 
-    // Ensure all letterhead images are decoded before browser initiates print rendering
     var logos = document.querySelectorAll('.print-official-header img');
     var decodePromises = [];
     logos.forEach(function(img) {
@@ -1109,7 +1195,6 @@ function prepareAndPrintRoster() {
         requestAnimationFrame(function() {
             setTimeout(function() {
                 window.print();
-                // Restore active screen filter after print dialog closes
                 setTimeout(restoreFilters, 500);
             }, 250);
         });
@@ -1121,6 +1206,43 @@ function prepareAndPrintRoster() {
         executePrint();
     }
 }
+
+// Auto-route on DOM load for query parameters (e.g. ?year=FE&autoPrint=true)
+document.addEventListener('DOMContentLoaded', function() {
+    var urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('year')) {
+        var yVal = urlParams.get('year').toUpperCase();
+        var yInput = document.getElementById('selectedYearFilter');
+        if (yInput) yInput.value = yVal;
+        var yBtn = document.querySelector('.year-tab-btn[data-year="' + yVal + '"]');
+        if (yBtn) {
+            document.querySelectorAll('.year-tab-btn').forEach(function(b){ b.classList.remove('active'); });
+            yBtn.classList.add('active');
+        }
+    }
+    if (urlParams.get('division')) {
+        var dVal = urlParams.get('division').toUpperCase();
+        var dInput = document.getElementById('selectedDivFilter');
+        if (dInput) dInput.value = dVal;
+        var dBtn = document.querySelector('.div-tab-btn[data-div="' + dVal + '"]');
+        if (dBtn) {
+            document.querySelectorAll('.div-tab-btn').forEach(function(b){ b.classList.remove('active'); });
+            dBtn.classList.add('active');
+        }
+    }
+    if (urlParams.get('status')) {
+        var sVal = urlParams.get('status');
+        var sInput = document.getElementById('filterStatus');
+        if (sInput) sInput.value = sVal;
+    }
+    applyRosterFilters();
+
+    if (urlParams.get('autoPrint') === 'true') {
+        setTimeout(function() {
+            prepareAndPrintRoster();
+        }, 400);
+    }
+});
 
 function updatePrintTime() {
     try {
