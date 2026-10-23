@@ -194,6 +194,25 @@ public class AdminEventServlet extends HttpServlet {
                 }
             }
 
+            String yearFilter = req.getParameter("year");
+            boolean hasYearFilter = (yearFilter != null && !yearFilter.trim().isEmpty());
+            if (hasYearFilter) {
+                String yrNormalized = yearFilter.trim().toUpperCase();
+                List<Registration> yrFiltered = new ArrayList<>();
+                for (Registration r : exportList) {
+                    String rYr = r.getUserYear() != null ? r.getUserYear().toUpperCase() : "";
+                    if (rYr.contains(yrNormalized)
+                            || ("FE".equals(yrNormalized) && (rYr.contains("1ST") || rYr.contains("FIRST")))
+                            || ("SE".equals(yrNormalized) && (rYr.contains("2ND") || rYr.contains("SECOND")))
+                            || ("TE".equals(yrNormalized) && (rYr.contains("3RD") || rYr.contains("THIRD")))
+                            || ("BE".equals(yrNormalized) && (rYr.contains("4TH") || rYr.contains("FINAL")))) {
+                        yrFiltered.add(r);
+                    }
+                }
+                exportList = yrFiltered;
+                fileName += "_" + yrNormalized + "_students";
+            }
+
             boolean isAttendedExport = (statusFilter != null && "ATTENDED".equalsIgnoreCase(statusFilter.trim()));
             if (isAttendedExport) {
                 List<Registration> filtered = new ArrayList<>();
@@ -204,12 +223,16 @@ public class AdminEventServlet extends HttpServlet {
                 fileName += "_attended_records";
             }
 
+            boolean isDetailedExport = isAttendedExport || hasYearFilter 
+                    || "detailed".equalsIgnoreCase(req.getParameter("format"))
+                    || (eventIdStr != null && !eventIdStr.trim().isEmpty());
+
             resp.setContentType("text/csv; charset=UTF-8");
             resp.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + ".csv\"");
 
             java.io.PrintWriter writer = resp.getWriter();
             writer.write('\uFEFF'); // Standard UTF-8 BOM for Microsoft Excel on Windows
-            if (isAttendedExport) {
+            if (isDetailedExport) {
                 writer.println("Registration ID,Student Name,PRN / Roll No,Contact No,College Email,Department,Academic Year,Division,Event Title,Registered At,Attendance Status,Attendance Verified");
                 for (Registration r : exportList) {
                     String phoneDisplay = (r.getUserPhone() != null && !r.getUserPhone().trim().isEmpty()) 
@@ -218,16 +241,16 @@ public class AdminEventServlet extends HttpServlet {
                     writer.println(
                             r.getId() + ","
                             + util.SecurityUtil.escapeCsv(r.getUserName()) + ","
-                            + util.SecurityUtil.escapeCsv(r.getUserPrn()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserPrn() != null ? r.getUserPrn() : "N/A") + ","
                             + util.SecurityUtil.escapeCsv(phoneDisplay) + ","
                             + util.SecurityUtil.escapeCsv(r.getUserEmail()) + ","
                             + util.SecurityUtil.escapeCsv(r.getUserDepartment()) + ","
                             + util.SecurityUtil.escapeCsv(r.getUserYear()) + ","
-                            + util.SecurityUtil.escapeCsv(r.getUserDivision()) + ","
+                            + util.SecurityUtil.escapeCsv(r.getUserDivision() != null ? r.getUserDivision() : "A") + ","
                             + util.SecurityUtil.escapeCsv(r.getEventTitle()) + ","
                             + util.SecurityUtil.escapeCsv(r.getFormattedRegisteredAt()) + ","
                             + util.SecurityUtil.escapeCsv(r.getStatus()) + ","
-                            + "YES"
+                            + (r.isAttended() ? "YES" : "NO")
                     );
                 }
             } else {

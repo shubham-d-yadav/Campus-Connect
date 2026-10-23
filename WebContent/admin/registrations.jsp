@@ -207,25 +207,55 @@
 
         <!-- Export & Action Buttons -->
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <% if (event != null) { %>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>&status=ATTENDED" class="btn btn-sm" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Export only students who attended this event">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>Download Attended (CSV)</span>
-                </a>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations?eventId=<%= event.getId() %>" class="btn btn-sm" style="background:#fff; border:1px solid #cbd5e1; color:#082c50; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Export complete list of registered students">
+            <% 
+                String evPrefix = (event != null) ? ("eventId=" + event.getId() + "&") : "";
+            %>
+            <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>status=ATTENDED" class="btn btn-sm" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Download verified attended students (CSV)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>Download Attended (CSV)</span>
+            </a>
+
+            <!-- Year-Wise & Master Roster Download Dropdown -->
+            <div class="dropdown" style="position:relative; display:inline-block;">
+                <button type="button" class="btn btn-sm" onclick="toggleRegDlDropdown(event)" style="background:#fff; border:1.5px solid #082c50; color:#082c50; font-weight:700; font-size:0.8rem; padding:6px 14px; border-radius:6px; display:inline-flex; align-items:center; gap:6px; cursor:pointer;" title="Download Year-Wise and Complete Rosters">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Download All (CSV)</span>
-                </a>
-            <% } else { %>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations?status=ATTENDED" class="btn btn-sm" style="background:#f0fdf4; border:1px solid #86efac; color:#15803d; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Download all attended students across events">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span>Download Attended (CSV)</span>
-                </a>
-                <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-sm" style="background:#fff; border:1px solid #cbd5e1; color:#082c50; font-weight:700; display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:6px; text-decoration:none;" title="Download all registered students across events">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Download All (CSV)</span>
-                </a>
-            <% } %>
+                    <span>Download Roster (CSV)</span>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="regDlDropdown" style="display:none; position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 10px 25px -5px rgba(0,0,0,0.15); min-width:270px; z-index:100; overflow:hidden;">
+                    <div style="padding:7px 12px; font-size:0.7rem; font-weight:800; color:#64748b; background:#f8fafc; border-bottom:1px solid #e2e8f0; text-transform:uppercase; letter-spacing:0.04em;">
+                        Official Department Submission
+                    </div>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>format=detailed" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Master Roster (Registered + Attended)</span>
+                    </a>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>status=ATTENDED" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#15803d; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f0fdf4;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>All Present Students (Attended Only)</span>
+                    </a>
+                    <div style="padding:5px 12px; font-size:0.68rem; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em; background:#fafafa;">
+                        Year-Wise Class Rosters:
+                    </div>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=FE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                        <span>FE - First Year Students</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">FE CSV</span>
+                    </a>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=SE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                        <span>SE - Second Year Students</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">SE CSV</span>
+                    </a>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=TE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                        <span>TE - Third Year Students</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">TE CSV</span>
+                    </a>
+                    <a href="<%= request.getContextPath() %>/admin/export-registrations?<%= evPrefix %>year=BE" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none;">
+                        <span>BE - Final Year Students</span>
+                        <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">BE CSV</span>
+                    </a>
+                </div>
+            </div>
+
             <button type="button" class="btn btn-sm" onclick="prepareAndPrintRoster()" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:#082c50; color:#fff; border:1px solid #082c50; padding:6px 14px; border-radius:6px; box-shadow:0 2px 4px rgba(8,44,80,0.2); cursor:pointer;" title="Print clean official attendance roster">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                 <span>Print Official Roster</span>
@@ -1119,6 +1149,21 @@ window.addEventListener('DOMContentLoaded', function() {
     }
 });
 window.addEventListener('beforeprint', updatePrintTime);
+
+function toggleRegDlDropdown(e) {
+    if (e) e.stopPropagation();
+    var dd = document.getElementById('regDlDropdown');
+    if (dd) {
+        dd.style.display = (dd.style.display === 'block') ? 'none' : 'block';
+    }
+}
+document.addEventListener('click', function(e) {
+    var dd = document.getElementById('regDlDropdown');
+    if (dd && dd.style.display === 'block') {
+        dd.style.display = 'none';
+    }
+});
+
 </script>
 
 <jsp:include page="../includes/footer.jsp" />
