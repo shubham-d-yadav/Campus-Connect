@@ -82,10 +82,10 @@
         <div style="position: absolute; top:0; left:0; right:0; height: 6px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
         <div style="display:flex; align-items:center; gap:1.25rem;">
             <% if (adminUser.isClubPresident()) { %>
-                <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex-shrink: 0;">
+                <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/ltce_official_logo.png';" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex-shrink: 0;">
             <% } else { %>
                 <div style="position:relative; flex-shrink:0;">
-                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="Lokmanya Tilak College of Engineering" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2px solid #082c50; background: #fff; padding: 3px; box-shadow: 0 4px 14px rgba(8,44,80,0.18);">
+                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="Lokmanya Tilak College of Engineering" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png';" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2px solid #082c50; background: #fff; padding: 3px; box-shadow: 0 4px 14px rgba(8,44,80,0.18);">
                 </div>
             <% } %>
             <div>
@@ -1946,7 +1946,7 @@
         <div style="position: absolute; top:0; left:0; right:0; height: 4px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
             <div style="display:flex; align-items:center; gap:10px;">
-                <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="Club Logo" style="width:36px; height:36px; border-radius:50%; object-fit:contain; border:2px solid <%= themeColor %>; padding:2px; flex-shrink:0;">
+                <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="Club Logo" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/ltce_official_logo.png';" style="width:36px; height:36px; border-radius:50%; object-fit:contain; border:2px solid <%= themeColor %>; padding:2px; flex-shrink:0;">
                 <div>
                     <h3 id="modalClubTitle" style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-blue-dark);">Edit Club Profile &amp; Handles</h3>
                     <span id="modalClubSubtitle" style="font-size:0.75rem; color:#64748b;">Configure official description, key tags, web portals and social handles</span>

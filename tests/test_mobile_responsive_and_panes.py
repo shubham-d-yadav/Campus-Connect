@@ -96,7 +96,22 @@ def main():
     print("PASS 8: Live HTTP registrations response verified (200 OK)!")
 
     print("=" * 65)
-    print(" ALL 8 MOBILE RESPONSIVE & SCALABILITY CHECKS PASSED (100%)")
+    # 4. Live Logo Asset Verification & Fallback Resilience
+    logo_urls = [
+        f"{base_url}/images/ltce_official_logo.png",
+        f"{base_url}/images/clubs/ltce_official_logo.png",
+        f"{base_url}/ltce_official_logo.png"
+    ]
+    for url in logo_urls:
+        resp = opener.open(url)
+        assert resp.status == 200, f"Logo asset failed {url} -> status {resp.status}"
+        data = resp.read()
+        assert len(data) > 10000, f"Logo asset file size unexpectedly small for {url}: {len(data)}"
+    assert "onerror=" in dash_src, "onerror fallback missing in dashboard.jsp"
+    print("PASS 9: Live logo asset availability & onerror fallbacks verified (200 OK, 0 404s)!")
+
+    print("=" * 65)
+    print(" ALL 9 MOBILE RESPONSIVE, SCALABILITY & ASSET CHECKS PASSED (100%)")
     print("=" * 65)
 
 if __name__ == "__main__":

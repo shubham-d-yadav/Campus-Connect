@@ -22,7 +22,7 @@
         
         <div style="text-align: center; margin-bottom: 1.75rem;">
             <% if (isAdminFaculty) { %>
-                <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Central Administration" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid #082c50; background: #fff; padding: 4px; box-shadow: 0 6px 18px rgba(8,44,80,0.25); margin: 0 auto 12px; display: block;">
+                <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="LTCE Central Administration" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png';" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid #082c50; background: #fff; padding: 4px; box-shadow: 0 6px 18px rgba(8,44,80,0.25); margin: 0 auto 12px; display: block;">
                 <span class="role-tag" style="font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-weight:700;">
                     Central Faculty Administration &bull; <%= currentUser.getSlotType() != null && currentUser.getSlotType().contains("2") ? "Faculty Coordinator 2" : "Faculty Coordinator 1 (Super Admin)" %>
                 </span>
@@ -33,7 +33,7 @@
                     Welcome to CampusConnect LTCE! Before managing institutional events, please verify your official faculty credentials and establish your confidential password.
                 </p>
             <% } else { %>
-                <img src="<%= request.getContextPath() %>/images/clubs/<%= currentUser.getClubLogo() %>" alt="<%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %>" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= currentUser.getClubThemeColor() %>; background: #fff; padding: 4px; box-shadow: 0 6px 18px <%= currentUser.getClubThemeColor() %>30; margin: 0 auto 12px; display: block;">
+                <img src="<%= request.getContextPath() %>/images/clubs/<%= currentUser.getClubLogo() %>" alt="<%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/ltce_official_logo.png';" style="width: 74px; height: 74px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= currentUser.getClubThemeColor() %>; background: #fff; padding: 4px; box-shadow: 0 6px 18px <%= currentUser.getClubThemeColor() %>30; margin: 0 auto 12px; display: block;">
                 <span class="role-tag president" style="font-size:0.75rem; letter-spacing:0.5px; text-transform:uppercase; background: #fff; border: 1px solid <%= currentUser.getClubThemeColor() %>44; color: <%= currentUser.getClubThemeColor() %>; font-weight:700;">
                     <%= util.SecurityUtil.escapeHtml(currentUser.getClubName()) %> &bull; <%= "ORGANIZER".equalsIgnoreCase(currentUser.getSlotType()) ? "Organizer" : (currentUser.isCoLead() ? "Co-Lead" : "Lead") %>
                 </span>
