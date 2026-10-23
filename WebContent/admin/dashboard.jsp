@@ -352,15 +352,82 @@
     
         .event-roster-card {
             transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease;
+            position: relative;
         }
         .event-roster-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 18px rgba(8, 44, 80, 0.08) !important;
             border-color: #94a3b8 !important;
         }
-        .yr-filter-btn:hover, .div-filter-btn:hover, .status-filter-btn:hover {
-            border-color: #94a3b8 !important;
-            color: #082c50 !important;
+        .event-roster-card.active-card {
+            border-color: #082c50 !important;
+            box-shadow: 0 0 0 2px #082c50, 0 8px 20px rgba(8, 44, 80, 0.14) !important;
+            background: #f8fafc !important;
+        }
+
+        /* Institutional Filter Tab Pills (Year, Division, Status) */
+        .filter-tab-pill {
+            padding: 4px 11px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.25;
+            text-decoration: none;
+            user-select: none;
+        }
+        .filter-tab-pill:hover:not(.active) {
+            border-color: #94a3b8;
+            background: #f8fafc;
+            color: #082c50;
+        }
+        .filter-tab-pill.active {
+            background: #082c50 !important;
+            border-color: #082c50 !important;
+            color: #ffffff !important;
+            box-shadow: 0 1px 2px rgba(8, 44, 80, 0.15);
+        }
+        .filter-tab-pill.active:hover {
+            background: #0a3765 !important;
+            border-color: #0a3765 !important;
+            color: #ffffff !important;
+        }
+        .filter-tab-pill .pill-count {
+            font-size: 0.7rem;
+            font-weight: 700;
+            opacity: 0.85;
+            display: inline-block;
+        }
+        .filter-tab-pill.active .pill-count {
+            color: #ffffff !important;
+            opacity: 0.95;
+        }
+
+        /* Status Pill Variations */
+        .status-pill-present {
+            color: #15803d;
+        }
+        .status-pill-present:hover:not(.active) {
+            border-color: #86efac;
+            background: #f0fdf4;
+            color: #15803d;
+        }
+        .status-pill-present.active {
+            background: #15803d !important;
+            border-color: #15803d !important;
+            color: #ffffff !important;
+        }
+        .status-pill-present.active:hover {
+            background: #166534 !important;
+            border-color: #166534 !important;
+            color: #ffffff !important;
         }
     </style>
 
@@ -1119,10 +1186,10 @@
 
                                     <!-- Single Clean Action Row -->
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                                        <span style="font-size: 0.75rem; font-weight: 700; color: #082c50; display: inline-flex; align-items: center; gap: 4px;">
-                                            Filter Table &darr;
+                                        <span id="cardStatus_<%= evCard.getId() %>" class="card-select-hint" style="font-size: 0.75rem; font-weight: 700; color: #082c50; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease;">
+                                            View Students &rarr;
                                         </span>
-                                        <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-xs" style="font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 6px; border: 1px solid #cbd5e1; color: #082c50; background: #f8fafc; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" onclick="event.stopPropagation();" title="Open full attendance checklist">
+                                        <a href="<%= request.getContextPath() %>/admin/registrations?eventId=<%= evCard.getId() %>" class="btn btn-xs" style="font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 6px; border: 1px solid #cbd5e1; color: #082c50; background: #ffffff; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" onclick="event.stopPropagation();" title="Open full attendance checklist">
                                             <span>Mark Attendance &rarr;</span>
                                         </a>
                                     </div>
@@ -1213,30 +1280,52 @@
                 <!-- Year Segregation Tabs -->
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <span style="font-size:0.75rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-right:4px;">Year:</span>
-                    <button type="button" class="yr-filter-btn active" id="btnYr_all" onclick="setDashboardYear('', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #082c50; background:#082c50; color:#fff; cursor:pointer;">All Years</button>
-                    <button type="button" class="yr-filter-btn" id="btnYr_FE" onclick="setDashboardYear('FE', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">FE (<%= dFeCount %>)</button>
-                    <button type="button" class="yr-filter-btn" id="btnYr_SE" onclick="setDashboardYear('SE', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">SE (<%= dSeCount %>)</button>
-                    <button type="button" class="yr-filter-btn" id="btnYr_TE" onclick="setDashboardYear('TE', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">TE (<%= dTeCount %>)</button>
-                    <button type="button" class="yr-filter-btn" id="btnYr_BE" onclick="setDashboardYear('BE', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">BE (<%= dBeCount %>)</button>
+                    <button type="button" class="filter-tab-pill active" id="btnYr_all" onclick="setDashboardYear('', this)">
+                        All Years <span class="pill-count" id="countYr_all">(<%= dTotalRegs %>)</span>
+                    </button>
+                    <button type="button" class="filter-tab-pill" id="btnYr_FE" onclick="setDashboardYear('FE', this)">
+                        FE <span class="pill-count" id="countYr_FE">(<%= dFeCount %>)</span>
+                    </button>
+                    <button type="button" class="filter-tab-pill" id="btnYr_SE" onclick="setDashboardYear('SE', this)">
+                        SE <span class="pill-count" id="countYr_SE">(<%= dSeCount %>)</span>
+                    </button>
+                    <button type="button" class="filter-tab-pill" id="btnYr_TE" onclick="setDashboardYear('TE', this)">
+                        TE <span class="pill-count" id="countYr_TE">(<%= dTeCount %>)</span>
+                    </button>
+                    <button type="button" class="filter-tab-pill" id="btnYr_BE" onclick="setDashboardYear('BE', this)">
+                        BE <span class="pill-count" id="countYr_BE">(<%= dBeCount %>)</span>
+                    </button>
                 </div>
 
                 <!-- Division Segregation Tabs -->
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                     <span style="font-size:0.75rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.04em; margin-right:4px;">Division:</span>
-                    <button type="button" class="div-filter-btn active" id="btnDiv_all" onclick="setDashboardDiv('', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #082c50; background:#082c50; color:#fff; cursor:pointer;">All Divs</button>
-                    <button type="button" class="div-filter-btn" id="btnDiv_A" onclick="setDashboardDiv('A', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">Div A (<%= dDivACount %>)</button>
-                    <button type="button" class="div-filter-btn" id="btnDiv_B" onclick="setDashboardDiv('B', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">Div B (<%= dDivBCount %>)</button>
-                    <% if (dDivCCount > 0) { %>
-                        <button type="button" class="div-filter-btn" id="btnDiv_C" onclick="setDashboardDiv('C', this)" style="padding:3px 10px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">Div C (<%= dDivCCount %>)</button>
-                    <% } %>
+                    <button type="button" class="filter-tab-pill active" id="btnDiv_all" onclick="setDashboardDiv('', this)">
+                        All Divs <span class="pill-count" id="countDiv_all">(<%= dTotalRegs %>)</span>
+                    </button>
+                    <button type="button" class="filter-tab-pill" id="btnDiv_A" onclick="setDashboardDiv('A', this)">
+                        Div A <span class="pill-count" id="countDiv_A">(<%= dDivACount %>)</span>
+                    </button>
+                    <button type="button" class="filter-tab-pill" id="btnDiv_B" onclick="setDashboardDiv('B', this)">
+                        Div B <span class="pill-count" id="countDiv_B">(<%= dDivBCount %>)</span>
+                    </button>
+                    <button type="button" class="filter-tab-pill" id="btnDiv_C" onclick="setDashboardDiv('C', this)" style="<%= dDivCCount > 0 ? "" : "display:none;" %>">
+                        Div C <span class="pill-count" id="countDiv_C">(<%= dDivCCount %>)</span>
+                    </button>
                 </div>
 
                 <!-- Status Tabs & Instant Search -->
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <div style="display:flex; align-items:center; gap:4px;">
-                        <button type="button" class="status-filter-btn active" id="btnSt_all" onclick="setDashboardStatus('', this)" style="padding:3px 9px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #082c50; background:#082c50; color:#fff; cursor:pointer;">All</button>
-                        <button type="button" class="status-filter-btn" id="btnSt_att" onclick="setDashboardStatus('ATTENDED', this)" style="padding:3px 9px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#15803d; cursor:pointer;">&check; Present</button>
-                        <button type="button" class="status-filter-btn" id="btnSt_pend" onclick="setDashboardStatus('CONFIRMED', this)" style="padding:3px 9px; font-size:0.75rem; font-weight:700; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#475569; cursor:pointer;">Registered</button>
+                        <button type="button" class="filter-tab-pill active" id="btnSt_all" onclick="setDashboardStatus('', this)">
+                            All <span class="pill-count" id="countSt_all">(<%= dTotalRegs %>)</span>
+                        </button>
+                        <button type="button" class="filter-tab-pill status-pill-present" id="btnSt_att" onclick="setDashboardStatus('ATTENDED', this)">
+                            &check; Present <span class="pill-count" id="countSt_att">(0)</span>
+                        </button>
+                        <button type="button" class="filter-tab-pill" id="btnSt_pend" onclick="setDashboardStatus('CONFIRMED', this)">
+                            Registered <span class="pill-count" id="countSt_pend">(<%= dTotalRegs %>)</span>
+                        </button>
                     </div>
                     <div style="position:relative;">
                         <input type="text" id="rosterSearchInput" onkeyup="applyDashboardFilters()" placeholder="Search name, PRN, email..." style="padding: 5px 10px 5px 28px; font-size: 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 180px;">
@@ -1693,16 +1782,24 @@ function selectDashboardEvent(eventId, title, organizer, date, regCount, attCoun
     // Highlight active card
     var cards = document.querySelectorAll('.event-roster-card');
     cards.forEach(function(c) {
-        c.style.boxShadow = '0 1px 3px rgba(0,0,0,0.03)';
-        c.style.borderColor = '#e2e8f0';
-        c.style.background = '#fff';
+        c.classList.remove('active-card');
+        var hint = c.querySelector('.card-select-hint');
+        if (hint) {
+            hint.innerHTML = 'View Students &rarr;';
+            hint.style.color = '#082c50';
+            hint.style.background = '#f1f5f9';
+        }
     });
     if (currentEventId) {
         var activeCard = document.getElementById('evCard_' + currentEventId);
         if (activeCard) {
-            activeCard.style.boxShadow = '0 0 0 2.5px #082c50, 0 8px 16px -4px rgba(8,44,80,0.12)';
-            activeCard.style.borderColor = '#082c50';
-            activeCard.style.background = '#fcfdfe';
+            activeCard.classList.add('active-card');
+            var hint = activeCard.querySelector('.card-select-hint');
+            if (hint) {
+                hint.innerHTML = '&#10003; Active Roster';
+                hint.style.color = '#15803d';
+                hint.style.background = '#dcfce7';
+            }
         }
     }
 
@@ -1761,57 +1858,108 @@ function selectDashboardEvent(eventId, title, organizer, date, regCount, attCoun
 
 function setDashboardYear(year, btn) {
     currentYear = year || '';
-    var btns = document.querySelectorAll('.yr-filter-btn');
-    btns.forEach(function(b) {
-        b.style.background = '#fff';
-        b.style.color = '#334155';
-        b.style.borderColor = '#cbd5e1';
+    document.querySelectorAll('.filter-tab-pill[id^="btnYr_"]').forEach(function(b) {
+        b.classList.remove('active');
     });
-    if (btn) {
-        btn.style.background = '#082c50';
-        btn.style.color = '#fff';
-        btn.style.borderColor = '#082c50';
-    }
+    if (btn) btn.classList.add('active');
     applyDashboardFilters();
 }
 
 function setDashboardDiv(div, btn) {
     currentDivision = div || '';
-    var btns = document.querySelectorAll('.div-filter-btn');
-    btns.forEach(function(b) {
-        b.style.background = '#fff';
-        b.style.color = '#334155';
-        b.style.borderColor = '#cbd5e1';
+    document.querySelectorAll('.filter-tab-pill[id^="btnDiv_"]').forEach(function(b) {
+        b.classList.remove('active');
     });
-    if (btn) {
-        btn.style.background = '#082c50';
-        btn.style.color = '#fff';
-        btn.style.borderColor = '#082c50';
-    }
+    if (btn) btn.classList.add('active');
     applyDashboardFilters();
 }
 
 function setDashboardStatus(status, btn) {
     currentStatus = status || '';
-    var btns = document.querySelectorAll('.status-filter-btn');
-    btns.forEach(function(b) {
-        b.style.background = '#fff';
-        b.style.color = '#334155';
-        b.style.borderColor = '#cbd5e1';
+    document.querySelectorAll('.filter-tab-pill[id^="btnSt_"]').forEach(function(b) {
+        b.classList.remove('active');
     });
-    if (btn) {
-        btn.style.background = '#082c50';
-        btn.style.color = '#fff';
-        btn.style.borderColor = '#082c50';
-    }
+    if (btn) btn.classList.add('active');
     applyDashboardFilters();
 }
 
 function applyDashboardFilters() {
     var query = (document.getElementById('rosterSearchInput') ? document.getElementById('rosterSearchInput').value : '').trim().toLowerCase();
     var rows = document.querySelectorAll('.dashboard-roster-row');
-    var visibleCount = 0;
 
+    // Dynamic Live Counters:
+    // 1. Year counts for current event scope
+    var yrCounts = { all: 0, FE: 0, SE: 0, TE: 0, BE: 0 };
+    // 2. Division counts for current event scope + current year scope
+    var divCounts = { all: 0, A: 0, B: 0, C: 0 };
+    // 3. Status counts for current event scope + current year scope + current division scope
+    var statusCounts = { all: 0, ATTENDED: 0, CONFIRMED: 0 };
+
+    // Pass 1: Tally Year counts and Division counts
+    rows.forEach(function(r) {
+        var rowEv = r.getAttribute('data-event-id') || '';
+        var rowYr = r.getAttribute('data-year') || '';
+        var rowDiv = r.getAttribute('data-division') || 'A';
+        var rowSt = r.getAttribute('data-status') || '';
+
+        var evMatch = (!currentEventId || rowEv === currentEventId);
+        if (evMatch) {
+            yrCounts.all++;
+            if (yrCounts.hasOwnProperty(rowYr)) {
+                yrCounts[rowYr]++;
+            }
+
+            var yrMatch = (!currentYear || rowYr === currentYear);
+            if (yrMatch) {
+                divCounts.all++;
+                if (divCounts.hasOwnProperty(rowDiv)) {
+                    divCounts[rowDiv]++;
+                }
+
+                var divMatch = (!currentDivision || rowDiv === currentDivision);
+                if (divMatch) {
+                    statusCounts.all++;
+                    if (rowSt === 'ATTENDED') statusCounts.ATTENDED++;
+                    else statusCounts.CONFIRMED++;
+                }
+            }
+        }
+    });
+
+    // Gracefully handle resetting division if selected division has 0 students in the newly selected year
+    if (currentDivision && divCounts[currentDivision] === 0) {
+        currentDivision = '';
+        document.querySelectorAll('.filter-tab-pill[id^="btnDiv_"]').forEach(function(b) {
+            b.classList.remove('active');
+        });
+        var btnDivAll = document.getElementById('btnDiv_all');
+        if (btnDivAll) btnDivAll.classList.add('active');
+    }
+
+    // Update Year Pill Counter Labels
+    var elYrAll = document.getElementById('countYr_all'); if (elYrAll) elYrAll.innerText = '(' + yrCounts.all + ')';
+    var elYrFE = document.getElementById('countYr_FE'); if (elYrFE) elYrFE.innerText = '(' + yrCounts.FE + ')';
+    var elYrSE = document.getElementById('countYr_SE'); if (elYrSE) elYrSE.innerText = '(' + yrCounts.SE + ')';
+    var elYrTE = document.getElementById('countYr_TE'); if (elYrTE) elYrTE.innerText = '(' + yrCounts.TE + ')';
+    var elYrBE = document.getElementById('countYr_BE'); if (elYrBE) elYrBE.innerText = '(' + yrCounts.BE + ')';
+
+    // Update Division Pill Counter Labels
+    var elDivAll = document.getElementById('countDiv_all'); if (elDivAll) elDivAll.innerText = '(' + divCounts.all + ')';
+    var elDivA = document.getElementById('countDiv_A'); if (elDivA) elDivA.innerText = '(' + divCounts.A + ')';
+    var elDivB = document.getElementById('countDiv_B'); if (elDivB) elDivB.innerText = '(' + divCounts.B + ')';
+    var elDivC = document.getElementById('countDiv_C'); if (elDivC) elDivC.innerText = '(' + divCounts.C + ')';
+    var btnDivC = document.getElementById('btnDiv_C');
+    if (btnDivC) {
+        btnDivC.style.display = (divCounts.C > 0) ? 'inline-flex' : 'none';
+    }
+
+    // Update Status Pill Counter Labels
+    var elStAll = document.getElementById('countSt_all'); if (elStAll) elStAll.innerText = '(' + statusCounts.all + ')';
+    var elStAtt = document.getElementById('countSt_att'); if (elStAtt) elStAtt.innerText = '(' + statusCounts.ATTENDED + ')';
+    var elStPend = document.getElementById('countSt_pend'); if (elStPend) elStPend.innerText = '(' + statusCounts.CONFIRMED + ')';
+
+    // Pass 2: Apply table row visibility
+    var visibleCount = 0;
     rows.forEach(function(r) {
         var rowEv = r.getAttribute('data-event-id') || '';
         var rowYr = r.getAttribute('data-year') || '';

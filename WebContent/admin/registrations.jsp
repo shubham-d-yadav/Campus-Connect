@@ -497,21 +497,37 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top: 1px dashed #e2e8f0; padding-top: 0.65rem;">
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <span style="font-size:0.75rem; font-weight:800; color:#64748b; margin-right:4px;">Filter Year:</span>
-                        <button type="button" class="year-tab-btn active" data-year="" onclick="setYearFilter('', this)">All (<%= totalCount %>)</button>
-                        <button type="button" class="year-tab-btn" data-year="FE" onclick="setYearFilter('FE', this)">FE - 1st Year (<%= feCount %>)</button>
-                        <button type="button" class="year-tab-btn" data-year="SE" onclick="setYearFilter('SE', this)">SE - 2nd Year (<%= seCount %>)</button>
-                        <button type="button" class="year-tab-btn" data-year="TE" onclick="setYearFilter('TE', this)">TE - 3rd Year (<%= teCount %>)</button>
-                        <button type="button" class="year-tab-btn" data-year="BE" onclick="setYearFilter('BE', this)">BE - Final Year (<%= beCount %>)</button>
+                        <button type="button" class="year-tab-btn active" data-year="" onclick="setYearFilter('', this)">
+                            All <span class="pill-count" id="rosterYrCount_all">(<%= totalCount %>)</span>
+                        </button>
+                        <button type="button" class="year-tab-btn" data-year="FE" onclick="setYearFilter('FE', this)">
+                            FE - 1st Year <span class="pill-count" id="rosterYrCount_FE">(<%= feCount %>)</span>
+                        </button>
+                        <button type="button" class="year-tab-btn" data-year="SE" onclick="setYearFilter('SE', this)">
+                            SE - 2nd Year <span class="pill-count" id="rosterYrCount_SE">(<%= seCount %>)</span>
+                        </button>
+                        <button type="button" class="year-tab-btn" data-year="TE" onclick="setYearFilter('TE', this)">
+                            TE - 3rd Year <span class="pill-count" id="rosterYrCount_TE">(<%= teCount %>)</span>
+                        </button>
+                        <button type="button" class="year-tab-btn" data-year="BE" onclick="setYearFilter('BE', this)">
+                            BE - Final Year <span class="pill-count" id="rosterYrCount_BE">(<%= beCount %>)</span>
+                        </button>
                         <input type="hidden" id="selectedYearFilter" value="">
                     </div>
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                         <span style="font-size:0.75rem; font-weight:800; color:#64748b; margin-right:4px;">Division:</span>
-                        <button type="button" class="div-tab-btn active" data-div="" onclick="setDivFilter('', this)">All Divs</button>
-                        <button type="button" class="div-tab-btn" data-div="A" onclick="setDivFilter('A', this)">Div A (<%= divACount %>)</button>
-                        <button type="button" class="div-tab-btn" data-div="B" onclick="setDivFilter('B', this)">Div B (<%= divBCount %>)</button>
-                        <% if (divCCount > 0) { %>
-                            <button type="button" class="div-tab-btn" data-div="C" onclick="setDivFilter('C', this)">Div C (<%= divCCount %>)</button>
-                        <% } %>
+                        <button type="button" class="div-tab-btn active" data-div="" onclick="setDivFilter('', this)">
+                            All Divs <span class="pill-count" id="rosterDivCount_all">(<%= totalCount %>)</span>
+                        </button>
+                        <button type="button" class="div-tab-btn" data-div="A" onclick="setDivFilter('A', this)">
+                            Div A <span class="pill-count" id="rosterDivCount_A">(<%= divACount %>)</span>
+                        </button>
+                        <button type="button" class="div-tab-btn" data-div="B" onclick="setDivFilter('B', this)">
+                            Div B <span class="pill-count" id="rosterDivCount_B">(<%= divBCount %>)</span>
+                        </button>
+                        <button type="button" class="div-tab-btn" id="rosterDivBtn_C" data-div="C" onclick="setDivFilter('C', this)" style="<%= divCCount > 0 ? "" : "display:none;" %>">
+                            Div C <span class="pill-count" id="rosterDivCount_C">(<%= divCCount %>)</span>
+                        </button>
                         <input type="hidden" id="selectedDivFilter" value="">
                     </div>
                 </div>
@@ -722,25 +738,47 @@
 
 <style>
 .year-tab-btn,
-    .div-tab-btn, .div-tab-btn {
+.div-tab-btn {
     border: 1px solid #cbd5e1;
     background: #fff;
-    color: #475569;
+    color: #334155;
     font-size: 0.75rem;
     font-weight: 700;
-    padding: 3px 10px;
+    padding: 4px 11px;
     border-radius: 6px;
     cursor: pointer;
     transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.25;
+    user-select: none;
 }
-.year-tab-btn:hover, .div-tab-btn:hover {
+.year-tab-btn:hover:not(.active), .div-tab-btn:hover:not(.active) {
     border-color: #94a3b8;
-    color: #0f172a;
+    background: #f8fafc;
+    color: #082c50;
 }
 .year-tab-btn.active, .div-tab-btn.active {
-    background: var(--primary, #082c50);
-    border-color: var(--primary, #082c50);
-    color: #fff;
+    background: #082c50 !important;
+    border-color: #082c50 !important;
+    color: #ffffff !important;
+    box-shadow: 0 1px 2px rgba(8, 44, 80, 0.15);
+}
+.year-tab-btn.active:hover, .div-tab-btn.active:hover {
+    background: #0a3765 !important;
+    border-color: #0a3765 !important;
+    color: #ffffff !important;
+}
+.year-tab-btn .pill-count, .div-tab-btn .pill-count {
+    font-size: 0.7rem;
+    font-weight: 700;
+    opacity: 0.85;
+    display: inline-block;
+}
+.year-tab-btn.active .pill-count, .div-tab-btn.active .pill-count {
+    color: #ffffff !important;
+    opacity: 0.95;
 }
 
 /* Screen visibility defaults */
@@ -1008,8 +1046,76 @@ function applyRosterFilters() {
     var div = (document.getElementById('selectedDivFilter') ? document.getElementById('selectedDivFilter').value : '').toUpperCase().trim();
 
     var rows = document.querySelectorAll('#attendeesTableBody tr.roster-row');
-    var visibleCount = 0;
 
+    // Dynamic Live Counters
+    var yrCounts = { all: 0, FE: 0, SE: 0, TE: 0, BE: 0 };
+    var divCounts = { all: 0, A: 0, B: 0, C: 0 };
+
+    var getCatYear = function(rawYr) {
+        if (!rawYr) return '';
+        var y = rawYr.toUpperCase();
+        if (y.indexOf('FE') !== -1 || y.indexOf('1ST') !== -1 || y.indexOf('FIRST') !== -1) return 'FE';
+        if (y.indexOf('SE') !== -1 || y.indexOf('2ND') !== -1 || y.indexOf('SECOND') !== -1) return 'SE';
+        if (y.indexOf('TE') !== -1 || y.indexOf('3RD') !== -1 || y.indexOf('THIRD') !== -1) return 'TE';
+        if (y.indexOf('BE') !== -1 || y.indexOf('4TH') !== -1 || y.indexOf('FINAL') !== -1) return 'BE';
+        return '';
+    };
+
+    // Pass 1: Dynamic Year and Division counting based on active criteria
+    rows.forEach(function(row) {
+        var rDept = row.getAttribute('data-dept') || '';
+        var rYear = row.getAttribute('data-year') || '';
+        var rDiv = (row.getAttribute('data-div') || 'A').toUpperCase().trim();
+
+        var matchesDept = !dept || rDept.indexOf(dept) !== -1;
+        if (matchesDept) {
+            yrCounts.all++;
+            var cat = getCatYear(rYear);
+            if (cat && yrCounts.hasOwnProperty(cat)) {
+                yrCounts[cat]++;
+            }
+
+            var matchesYear = !year || rYear.indexOf(year) !== -1;
+            if (matchesYear) {
+                divCounts.all++;
+                if (divCounts.hasOwnProperty(rDiv)) {
+                    divCounts[rDiv]++;
+                }
+            }
+        }
+    });
+
+    // Gracefully handle resetting division if selected division has 0 students in the newly selected year
+    if (div && divCounts[div] === 0) {
+        div = '';
+        var inputDiv = document.getElementById('selectedDivFilter');
+        if (inputDiv) inputDiv.value = '';
+        var divTabs = document.querySelectorAll('.div-tab-btn');
+        divTabs.forEach(function(t) {
+            if (t.getAttribute('data-div') === '') t.classList.add('active');
+            else t.classList.remove('active');
+        });
+    }
+
+    // Update Year Pill Counter Labels
+    var elYrAll = document.getElementById('rosterYrCount_all'); if (elYrAll) elYrAll.innerText = '(' + yrCounts.all + ')';
+    var elYrFE = document.getElementById('rosterYrCount_FE'); if (elYrFE) elYrFE.innerText = '(' + yrCounts.FE + ')';
+    var elYrSE = document.getElementById('rosterYrCount_SE'); if (elYrSE) elYrSE.innerText = '(' + yrCounts.SE + ')';
+    var elYrTE = document.getElementById('rosterYrCount_TE'); if (elYrTE) elYrTE.innerText = '(' + yrCounts.TE + ')';
+    var elYrBE = document.getElementById('rosterYrCount_BE'); if (elYrBE) elYrBE.innerText = '(' + yrCounts.BE + ')';
+
+    // Update Division Pill Counter Labels
+    var elDivAll = document.getElementById('rosterDivCount_all'); if (elDivAll) elDivAll.innerText = '(' + divCounts.all + ')';
+    var elDivA = document.getElementById('rosterDivCount_A'); if (elDivA) elDivA.innerText = '(' + divCounts.A + ')';
+    var elDivB = document.getElementById('rosterDivCount_B'); if (elDivB) elDivB.innerText = '(' + divCounts.B + ')';
+    var elDivC = document.getElementById('rosterDivCount_C'); if (elDivC) elDivC.innerText = '(' + divCounts.C + ')';
+    var btnDivC = document.getElementById('rosterDivBtn_C');
+    if (btnDivC) {
+        btnDivC.style.display = (divCounts.C > 0) ? 'inline-flex' : 'none';
+    }
+
+    // Pass 2: Row visibility
+    var visibleCount = 0;
     rows.forEach(function(row) {
         var rName = row.getAttribute('data-name') || '';
         var rEmail = row.getAttribute('data-email') || '';
