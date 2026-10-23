@@ -282,7 +282,7 @@
                                 <div style="font-size:0.65rem; color:#93c5fd; font-weight:600;">Autonomous Mumbai University Format</div>
                             </div>
                         </div>
-                        <span style="font-size:0.65rem; font-weight:800; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:999px; letter-spacing:0.04em; color:#fff;">PDF Print</span>
+                        <div style="display:flex; align-items:center; gap:6px;"><span style="font-size:0.65rem; font-weight:800; background:rgba(255,255,255,0.18); padding:3px 8px; border-radius:999px; letter-spacing:0.04em; color:#fff;">PDF Print</span><button type="button" onclick="closePrintDropdown()" style="background:none; border:none; color:#fff; cursor:pointer; font-size:1.15rem; line-height:1; padding:0 4px;" title="Close">&times;</button></div>
                     </div>
 
                     <!-- Primary Roster Options: Exactly 2 options as requested -->
@@ -308,7 +308,7 @@
                     </a>
 
                     <!-- Class-Wise Subheading -->
-                    <div style="padding:7px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; position:sticky; top:46px; z-index:9;">
+                    <div style="padding:7px 16px; background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
                         <span style="font-size:0.68rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Class &amp; Year-Wise Rosters</span>
                         <span style="font-size:0.65rem; color:#94a3b8; font-weight:600;">Individual Submissions</span>
                     </div>
@@ -872,15 +872,16 @@
 
 /* Executive Roster Print Dropdown Styling */
 .print-dropdown-menu {
-    min-width: 360px;
+    min-width: 320px;
+    max-width: min(420px, calc(100vw - 24px));
+    max-height: min(440px, calc(100vh - 120px));
+    overflow-y: auto;
+    overflow-x: hidden;
     background: #ffffff;
     border: 1px solid #cbd5e1;
     border-radius: 12px;
     box-shadow: 0 20px 45px -8px rgba(8, 44, 80, 0.22), 0 0 0 1px rgba(8, 44, 80, 0.06);
-    max-width: 420px;
-    max-height: min(440px, calc(100vh - 120px));
-    overflow-y: auto;
-    overflow-x: hidden;
+    z-index: 120;
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 #f8fafc;
 }
@@ -897,7 +898,74 @@
 }
 .print-dropdown-menu::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
-    z-index: 120;
+}
+
+@media (max-width: 640px) {
+    .print-dropdown-menu.mobile-modal {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) !important;
+        width: calc(100vw - 28px) !important;
+        min-width: unset !important;
+        max-width: 400px !important;
+        max-height: 85vh !important;
+        box-shadow: 0 25px 60px rgba(8, 44, 80, 0.45) !important;
+        z-index: 99999 !important;
+    }
+}
+
+/* Comprehensive Mobile & Tablet Responsive Layout */
+@media (max-width: 768px) {
+    body, html {
+        overflow-x: hidden !important;
+        max-width: 100vw !important;
+    }
+    .page-container, .main-content {
+        padding: 0.75rem !important;
+        max-width: 100% !important;
+        overflow-x: hidden !important;
+    }
+    .no-print {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+    .page-title {
+        font-size: 1.25rem !important;
+        word-break: break-word !important;
+    }
+    .dropdown {
+        width: 100% !important;
+    }
+    .dropdown > div {
+        width: 100% !important;
+        display: flex !important;
+    }
+    .dropdown > div > button:first-child {
+        flex-grow: 1 !important;
+        justify-content: center !important;
+    }
+    .year-tabs-container, .div-tabs-container {
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        flex-wrap: nowrap !important;
+        padding-bottom: 4px !important;
+        -webkit-overflow-scrolling: touch !important;
+        width: 100% !important;
+    }
+    .table-responsive {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 8px !important;
+    }
+    .admin-table {
+        min-width: 680px !important;
+    }
 }
 .dropdown-item-premium {
     display: flex;
@@ -1281,18 +1349,76 @@
 
 <!-- Roster Filtering & Attendance Scripts -->
 <script>
-function togglePrintDropdown(e) {
-    if (e) e.stopPropagation();
+function closePrintDropdown() {
     var dd = document.getElementById('printDropdownMenu');
-    if (dd) {
-        dd.style.display = (dd.style.display === 'block') ? 'none' : 'block';
+    var backdrop = document.getElementById('printDropdownBackdrop');
+    if (dd) dd.style.display = 'none';
+    if (backdrop) backdrop.style.display = 'none';
+}
+
+function positionDropdownSafely(menu) {
+    if (!menu) return;
+    menu.scrollTop = 0;
+
+    if (window.innerWidth <= 640) {
+        menu.classList.add('mobile-modal');
+        menu.style.position = 'fixed';
+        menu.style.top = '50%';
+        menu.style.left = '50%';
+        menu.style.right = 'auto';
+        menu.style.transform = 'translate(-50%, -50%)';
+        menu.style.width = 'calc(100vw - 32px)';
+        menu.style.maxWidth = '390px';
+        menu.style.zIndex = '99999';
+        return;
+    }
+
+    menu.classList.remove('mobile-modal');
+    menu.style.position = 'absolute';
+    menu.style.top = 'calc(100% + 6px)';
+    menu.style.transform = 'none';
+    menu.style.right = '0';
+    menu.style.left = 'auto';
+    menu.style.width = '370px';
+    menu.style.maxWidth = 'min(400px, calc(100vw - 24px))';
+
+    var rect = menu.getBoundingClientRect();
+    if (rect.left < 16) {
+        var shift = 16 - rect.left;
+        menu.style.right = (-shift) + 'px';
+    }
+    var rect2 = menu.getBoundingClientRect();
+    if (rect2.right > window.innerWidth - 16) {
+        var shiftR = rect2.right - (window.innerWidth - 16);
+        var currR = parseFloat(menu.style.right) || 0;
+        menu.style.right = (currR + shiftR) + 'px';
+    }
+}
+
+function togglePrintDropdown(e) {
+    if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+    }
+    var dd = document.getElementById('printDropdownMenu');
+    var backdrop = document.getElementById('printDropdownBackdrop');
+    if (!dd) return;
+    var isOpen = dd.style.display === 'block';
+    if (isOpen) {
+        closePrintDropdown();
+    } else {
+        dd.style.display = 'block';
+        positionDropdownSafely(dd);
+        if (backdrop && window.innerWidth <= 640) backdrop.style.display = 'block';
     }
 }
 
 document.addEventListener('click', function(e) {
     var dd = document.getElementById('printDropdownMenu');
     if (dd && dd.style.display === 'block') {
-        dd.style.display = 'none';
+        if (!dd.contains(e.target)) {
+            closePrintDropdown();
+        }
     }
 });
 
