@@ -78,8 +78,8 @@
 <div class="container">
 
     <!-- Admin Top Banner / Club Council Portal Hero -->
-    <div style="position:relative; overflow:hidden; background: <%= themeLightBg %>; border: 1.5px solid <%= themeColor %>33; border-radius: 14px; padding: 1.75rem 2rem; margin-bottom: 2rem; box-shadow: 0 8px 24px <%= themeColor %>14; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
-        <div style="position: absolute; top:0; left:0; right:0; height: 6px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
+    <div style="position:relative; overflow:hidden; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.6rem 2rem; margin-bottom: 1.75rem; box-shadow: 0 4px 16px rgba(8, 44, 80, 0.05); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
+        <div style="position: absolute; top:0; left:0; right:0; height: 4px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
         <div style="display:flex; align-items:center; gap:1.25rem;">
             <% if (adminUser.isClubPresident()) { %>
                 <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/ltce_official_logo.png';" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex-shrink: 0;">
@@ -91,15 +91,15 @@
             <div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <% if (adminUser.isAdmin()) { %>
-                        <span style="display:inline-flex; align-items:center; gap:6px; background:#082c50; color:#ffffff; padding:4px 12px; border-radius:6px; font-size:0.75rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; box-shadow:0 2px 6px rgba(8,44,80,0.18);">
+                        <span style="display:inline-flex; align-items:center; gap:6px; background:#082c50; color:#ffffff; padding:3px 11px; border-radius:6px; font-size:0.75rem; font-weight:700; letter-spacing:0.03em;">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                            <span>Faculty Central Governance</span>
+                            <span>Faculty Coordinator</span>
                         </span>
-                        <span style="display:inline-flex; align-items:center; gap:4px; background:#dbeafe; color:#1e40af; border:1px solid #bfdbfe; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; text-transform:uppercase;">
-                            Verified Academic Executive
+                        <span style="display:inline-flex; align-items:center; gap:4px; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:700;">
+                            Dept. of <%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %>
                         </span>
                     <% } else { %>
-                        <span style="display:inline-flex; align-items:center; gap:6px; background:#082c50; color:#ffffff; padding:4px 12px; border-radius:6px; font-size:0.75rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase; box-shadow:0 2px 6px rgba(8,44,80,0.18);">
+                        <span style="display:inline-flex; align-items:center; gap:6px; background:#082c50; color:#ffffff; padding:3px 11px; border-radius:6px; font-size:0.75rem; font-weight:700; letter-spacing:0.03em;">
                             <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:<%= themeColor %>;"></span>
                             <span><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %> Official Council</span>
                         </span>
@@ -114,9 +114,9 @@
                 </h1>
                 <p class="page-subtitle" style="font-size:0.88rem; color:#64748b; margin-top:3px;">
                     <% if (adminUser.isAdmin()) { %>
-                        Executive academic administration, event approvals, inter-collegiate coordination, and student attendance audit &bull; <strong>Department of <%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %></strong>
+                        Lokmanya Tilak College of Engineering (Autonomous) &bull; Academic Year 2026–27 &bull; Central Faculty Portal
                     <% } else { %>
-                        Official council leadership portal for <strong><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></strong> &bull; Department of <%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %> &bull; Academic Term 2026-27 &bull; <span style="color:#16a34a; font-weight:700;">&#10003; Certified Council Active</span>
+                        Official Council Portal &bull; Department of <%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %> &bull; Academic Term 2026–27 &bull; <span style="color:#16a34a; font-weight:700;">&#10003; Certified Council</span>
                     <% } %>
                 </p>
                 <% if (adminUser.isClubPresident() && clubProfile != null) { %>
@@ -161,9 +161,9 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Post New Event</span>
             </a>
-            <a href="<%= request.getContextPath() %>/admin/export-registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:600;" title="Export Attendee List as CSV">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>Export CSV</span>
+            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:700; color:var(--ltce-navy);" title="Open Official Attendance Roster Portal">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <span>Official Attendance Rosters</span>
             </a>
         </div>
     </div>
@@ -698,7 +698,7 @@
             <div>
                 <div class="metric-label">Total Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("totalEvents") != null) ? stats.get("totalEvents") : 0 %></div>
-                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Published on Campus</div>
+                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Campus Events</div>
             </div>
         </div>
 
@@ -712,7 +712,7 @@
             <div>
                 <div class="metric-label">Upcoming Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("upcomingEvents") != null) ? stats.get("upcomingEvents") : 0 %></div>
-                <div style="font-size:0.72rem; color:#16a34a; font-weight:700; margin-top:2px; display:flex; align-items:center; gap:5px;"><span class="live-pulse-dot"></span> Live &amp; Accepting</div>
+                <div style="font-size:0.72rem; color:#16a34a; font-weight:700; margin-top:2px; display:flex; align-items:center; gap:5px;"><span class="live-pulse-dot"></span> Active &amp; Open</div>
             </div>
         </div>
 
@@ -728,7 +728,7 @@
             <div>
                 <div class="metric-label">Total Registrations</div>
                 <div class="metric-number"><%= (stats != null && stats.get("totalRegistrations") != null) ? stats.get("totalRegistrations") : 0 %></div>
-                <div style="font-size:0.72rem; color:#d97706; font-weight:600; margin-top:2px;">Confirmed Passes</div>
+                <div style="font-size:0.72rem; color:#d97706; font-weight:600; margin-top:2px;">Enrolled Students</div>
             </div>
         </div>
 
@@ -742,7 +742,7 @@
             <div>
                 <div class="metric-label">Completed Events</div>
                 <div class="metric-number"><%= (stats != null && stats.get("pastEvents") != null) ? stats.get("pastEvents") : 0 %></div>
-                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Concluded Sessions</div>
+                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Concluded Events</div>
             </div>
         </div>
     </div>
@@ -769,14 +769,14 @@
 
             <button type="button" class="tab-btn" id="tabBtn-leadership" onclick="switchConsoleTab('leadership')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M12 2l10 5H2l10-5z"></path></svg>
-                <span>Leadership Succession</span>
+                <span>Council Leadership</span>
             </button>
         <% } %>
 
         <% if (adminUser.isAdmin()) { %>
             <button type="button" class="tab-btn" id="tabBtn-audit" onclick="switchConsoleTab('audit')">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                <span>Security &amp; Audit Trail</span>
+                <span>Audit &amp; Compliance Logs</span>
             </button>
         <% } %>
 
@@ -1044,7 +1044,7 @@
                         <span>Attendee Rosters &amp; Student Registrations</span>
                     </h3>
                     <p style="font-size:0.8rem; color:var(--text-muted); margin:3px 0 0;">
-                        Real-time student registration logs, verified college PRNs, and attendance verification.
+                        Department attendance records, division-wise segregation, and official print rosters.
                     </p>
                 </div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1266,7 +1266,7 @@
                     <!-- Clean Secondary CSV Export Link -->
                     <a id="btnExportCsv" href="<%= request.getContextPath() %>/admin/export-registrations?format=detailed" class="btn btn-sm" style="background:#fff; border:1px solid #cbd5e1; color:#475569; font-weight:600; font-size:0.78rem; padding:6px 12px; border-radius:7px; display:inline-flex; align-items:center; gap:6px; text-decoration:none;" title="Export CSV spreadsheet for backup and Excel">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        <span>Export CSV</span>
+                        <span>Download CSV</span>
                     </a>
                 </div>
             </div>
@@ -1806,10 +1806,10 @@
                     <div>
                         <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--ltce-navy); margin:0; display:flex; align-items:center; gap:8px;">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                            <span>Institutional Compliance &amp; Security Audit Trail</span>
+                            <span>Institutional Compliance &amp; Audit Trail</span>
                         </h3>
                         <p style="font-size:0.775rem; color:var(--text-muted); margin:2px 0 0;">
-                            Immutable audit logs for password resets, identity claims, role transitions, and event moderation.
+                            Official audit records for administrative actions, credential verifications, and event changes.
                         </p>
                     </div>
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
