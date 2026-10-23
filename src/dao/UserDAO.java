@@ -56,8 +56,8 @@ public class UserDAO {
         if (email == null || password == null) return null;
 
         String lookupEmail = resolveEmailAlias(email);
-        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
-                   + "FROM users WHERE LOWER(email) = LOWER(?)";
+        String sql = "SELECT * FROM users WHERE LOWER(email) = LOWER(?)";
+
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -158,8 +158,7 @@ public class UserDAO {
     }
 
     public User getUserById(int userId) {
-        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
-                   + "FROM users WHERE id = ?";
+        String sql = "SELECT * FROM users WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, userId);
@@ -177,8 +176,8 @@ public class UserDAO {
     public User getUserByEmail(String email) {
         if (email == null) return null;
         String lookupEmail = resolveEmailAlias(email);
-        String sql = "SELECT id, name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, created_at "
-                   + "FROM users WHERE LOWER(email) = LOWER(?)";
+        String sql = "SELECT * FROM users WHERE LOWER(email) = LOWER(?)";
+
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, lookupEmail);
@@ -412,6 +411,8 @@ public class UserDAO {
         user.setDepartment(rs.getString("department"));
         user.setYear(rs.getString("academic_year"));
         user.setClubName(rs.getString("club_name"));
+        try { user.setDivision(rs.getString("division")); } catch (Exception ignored) {}
+        try { user.setProfilePicture(rs.getString("profile_picture")); } catch (Exception ignored) {}
         try { user.setPhone(rs.getString("phone")); } catch (Exception ignored) {}
         try { user.setPrn(rs.getString("prn")); } catch (Exception ignored) {}
         try { user.setProfileClaimed(rs.getBoolean("is_profile_claimed")); } catch (Exception ignored) {}
@@ -503,4 +504,68 @@ public class UserDAO {
         if (password == null || password.isEmpty()) return "";
         return SecurityUtil.hashPassword(password);
     }
+
+    public boolean updateUserProfile(int userId, String name, String phone, String department, String academicYear, String division, String prn, String profilePicture) {
+        StringBuilder sql = new StringBuilder("UPDATE users SET name = ?, phone = ?, department = ?, academic_year = ?, division = ?, prn = ?");
+        boolean updatePic = (profilePicture != null);
+        if (updatePic) {
+            sql.append(", profile_picture = ?");
+        }
+        sql.append(" WHERE id = ?");
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            ps.setString(1, (name != null) ? name.trim() : "");
+            ps.setString(2, (phone != null) ? phone.trim() : "");
+            ps.setString(3, (department != null) ? department.trim() : "");
+            ps.setString(4, (academicYear != null) ? academicYear.trim() : "");
+            ps.setString(5, (division != null && !division.trim().isEmpty()) ? division.trim().toUpperCase() : "A");
+            ps.setString(6, (prn != null) ? prn.trim() : "");
+            int idx = 7;
+            if (updatePic) {
+                ps.setString(idx++, profilePicture.trim().isEmpty() ? null : profilePicture.trim());
+            }
+            ps.setInt(idx, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.updateUserProfile] " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean updateProfilePicture(int userId, String profilePicture) {
+        String sql = "UPDATE users SET profile_picture = ? WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, (profilePicture != null && !profilePicture.trim().isEmpty()) ? profilePicture.trim() : null);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.updateProfilePicture] " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean changeUserPassword(int userId, String currentPassword, String newPassword) {
+        if (currentPassword == null || newPassword == null || newPassword.trim().length() < 6) {
+            return false;
+        }
+        User user = getUserById(userId);
+        if (user == null) return false;
+        if (!SecurityUtil.verifyPassword(currentPassword, user.getPassword())) {
+            return false;
+        }
+        String newHash = SecurityUtil.hashPassword(newPassword.trim());
+        String sql = "UPDATE users SET password = ? WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, newHash);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.changeUserPassword] " + e.getMessage());
+            return false;
+        }
+    }
+
 }

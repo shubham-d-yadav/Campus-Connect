@@ -19,6 +19,7 @@ public class User {
     private boolean isProfileClaimed = false;
     private String slotType = "LEAD"; // 'LEAD' or 'CO_LEAD'
     private String division = "A";
+    private String profilePicture;
     private Timestamp createdAt;
 
     public User() {}
@@ -75,6 +76,30 @@ public class User {
 
     public String getDivision() { return (division != null && !division.trim().isEmpty()) ? division : "A"; }
     public void setDivision(String division) { this.division = division; }
+
+    public String getProfilePicture() { return profilePicture; }
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
+
+    public boolean hasCustomAvatar() {
+        return profilePicture != null && !profilePicture.trim().isEmpty();
+    }
+
+    public String getAvatarUrl(String contextPath) {
+        String cp = (contextPath != null) ? contextPath : "";
+        if (hasCustomAvatar()) {
+            if (profilePicture.startsWith("http://") || profilePicture.startsWith("https://")) {
+                return profilePicture;
+            }
+            return cp + "/images/avatars/" + profilePicture;
+        }
+        if (isClubPresident()) {
+            return cp + "/images/clubs/" + getClubLogo();
+        }
+        if (isAdmin()) {
+            return cp + "/images/ltce_official_logo.png";
+        }
+        return null;
+    }
 
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }

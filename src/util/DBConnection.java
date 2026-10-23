@@ -202,6 +202,7 @@ public class DBConnection {
                     + "is_profile_claimed BOOLEAN DEFAULT FALSE,"
                     + "slot_type VARCHAR(20) DEFAULT 'LEAD',"
                     + "division VARCHAR(20) DEFAULT 'A',"
+                    + "profile_picture VARCHAR(255),"
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                     + ");");
 
@@ -245,6 +246,7 @@ public class DBConnection {
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_profile_claimed BOOLEAN DEFAULT FALSE;"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS slot_type VARCHAR(20) DEFAULT 'LEAD';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS division VARCHAR(20) DEFAULT 'A';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture VARCHAR(255);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ALTER COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users MODIFY COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
 
