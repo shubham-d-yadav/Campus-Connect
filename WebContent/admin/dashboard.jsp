@@ -1225,7 +1225,7 @@
                     <!-- Print Official Roster Dropdown -->
                     <div class="dropdown" style="position:relative; display:inline-block;">
                         <div style="display:inline-flex; border-radius:6px; box-shadow:0 1px 3px rgba(8,44,80,0.15);">
-                            <button type="button" class="btn btn-sm" onclick="triggerDashboardPrint('')" style="background:#fff; border:1.5px solid #082c50; color:#082c50; font-weight:700; font-size:0.78rem; padding:6px 12px; border-top-right-radius:0; border-bottom-right-radius:0; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Print official attendance roster">
+                            <button type="button" class="btn btn-sm" onclick="triggerDashboardPrint(null, null)" style="background:#fff; border:1.5px solid #082c50; color:#082c50; font-weight:700; font-size:0.78rem; padding:6px 12px; border-top-right-radius:0; border-bottom-right-radius:0; cursor:pointer; display:inline-flex; align-items:center; gap:6px;" title="Print official attendance roster">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                                 <span>Print Official Roster</span>
                             </button>
@@ -1237,7 +1237,11 @@
                             <div style="padding:7px 12px; font-size:0.7rem; font-weight:800; color:#64748b; background:#f8fafc; border-bottom:1px solid #e2e8f0; text-transform:uppercase; letter-spacing:0.04em;">
                                 Official Faculty &amp; HOD Submission
                             </div>
-                            <a href="javascript:void(0)" onclick="triggerDashboardPrint('')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                            <a href="javascript:void(0)" onclick="triggerDashboardPrint(null, null)" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f8fafc;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                                <span>Current Filtered View (Active Roster)</span>
+                            </a>
+                            <a href="javascript:void(0)" onclick="triggerDashboardPrint('', '')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                 <span>Complete Event Roster (All Classes)</span>
                             </a>
@@ -1768,11 +1772,14 @@ function triggerDashboardPrint(year, status) {
     if (dd) dd.style.display = 'none';
     var url = '<%= request.getContextPath() %>/admin/registrations?autoPrint=true';
     if (currentEventId) url += '&eventId=' + currentEventId;
-    if (year) url += '&year=' + year;
-    else if (currentYear) url += '&year=' + currentYear;
-    if (currentDivision) url += '&division=' + currentDivision;
-    if (status) url += '&status=' + status;
-    else if (currentStatus) url += '&status=' + currentStatus;
+    if (year === null) {
+        if (currentYear) url += '&year=' + currentYear;
+        if (currentDivision) url += '&division=' + currentDivision;
+        if (currentStatus) url += '&status=' + currentStatus;
+    } else {
+        if (year) url += '&year=' + year;
+        if (status) url += '&status=' + status;
+    }
     window.location.href = url;
 }
 

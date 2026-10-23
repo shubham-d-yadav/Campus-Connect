@@ -176,14 +176,20 @@
                     <%= event != null ? util.SecurityUtil.escapeHtml(event.getVenue()) : "LTCE Campus, Navi Mumbai" %>
                 </td>
             </tr>
+            <tr id="printCohortRow" style="display:none;">
+                <td style="font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Roster Scope:</td>
+                <td colspan="3" style="padding: 5px 8px; border: 1px solid #94a3b8; font-weight: 800; color: #082c50;" id="printCohortText">
+                    Complete Student Enrollment (All Classes &amp; Divisions)
+                </td>
+            </tr>
             <tr>
                 <td style="font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Total Registered:</td>
                 <td style="padding: 5px 8px; border: 1px solid #94a3b8; font-weight: 800; color: #1e3a8a;">
-                    <%= totalCount %> Students
+                    <span id="printTotalRegistered"><%= totalCount %> Students</span>
                 </td>
                 <td style="font-weight: 700; background: #f1f5f9; padding: 5px 8px; border: 1px solid #94a3b8;">Verified Attended:</td>
                 <td style="padding: 5px 8px; border: 1px solid #94a3b8; font-weight: 800; color: #15803d;">
-                    <%= attendedCount %> Students (<%= totalCount > 0 ? ((int) Math.round((attendedCount * 100.0) / totalCount)) : 0 %>%)
+                    <span id="printVerifiedAttended"><%= attendedCount %> Students (<%= totalCount > 0 ? ((int) Math.round((attendedCount * 100.0) / totalCount)) : 0 %>%)</span>
                 </td>
             </tr>
         </table>
@@ -231,30 +237,34 @@
                     <div style="padding:7px 12px; font-size:0.7rem; font-weight:800; color:#64748b; background:#f8fafc; border-bottom:1px solid #e2e8f0; text-transform:uppercase; letter-spacing:0.04em;">
                         Official Department Submission
                     </div>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', '')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster(null, null, null)" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f8fafc;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                        <span>Current Filtered View (Active Roster)</span>
+                    </a>
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', '', '')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#082c50; text-decoration:none; border-bottom:1px solid #f1f5f9;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                         <span>Complete Event Roster (All Classes)</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', 'ATTENDED')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#15803d; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f0fdf4;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('', 'ATTENDED', '')" style="display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:0.8rem; font-weight:700; color:#15803d; text-decoration:none; border-bottom:1px solid #f1f5f9; background:#f0fdf4;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                         <span>Verified Present Only (Attended Sheet)</span>
                     </a>
                     <div style="padding:5px 12px; font-size:0.68rem; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em; background:#fafafa;">
                         Class &amp; Year-Wise Rosters:
                     </div>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('FE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('FE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
                         <span>FE - First Year Official Roster</span>
                         <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print FE</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('SE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('SE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
                         <span>SE - Second Year Official Roster</span>
                         <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print SE</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('TE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('TE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none; border-bottom:1px solid #f1f5f9;">
                         <span>TE - Third Year Official Roster</span>
                         <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print TE</span>
                     </a>
-                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('BE', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none;">
+                    <a href="javascript:void(0)" onclick="prepareAndPrintRoster('BE', '', '')" style="display:flex; align-items:center; justify-content:space-between; padding:7px 12px; font-size:0.8rem; font-weight:600; color:#334155; text-decoration:none;">
                         <span>BE - Final Year Official Roster</span>
                         <span style="font-size:0.7rem; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 6px; border-radius:4px;">Print BE</span>
                     </a>
@@ -932,6 +942,19 @@
         page-break-inside: auto !important;
     }
 
+    #attendeesTable thead {
+        display: table-header-group !important;
+    }
+
+    #attendeesTable tfoot {
+        display: table-footer-group !important;
+    }
+
+    #attendeesTable tbody tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
     #attendeesTable th {
         border: 1.5px solid #082c50 !important;
         background: #f1f5f9 !important;
@@ -1135,6 +1158,10 @@ function applyRosterFilters() {
         if (matchesSearch && matchesDept && matchesStatus && matchesYear && matchesDiv) {
             row.style.display = '';
             visibleCount++;
+            var numCell = row.querySelector('.col-num');
+            if (numCell) {
+                numCell.innerText = visibleCount;
+            }
         } else {
             row.style.display = 'none';
         }
@@ -1239,12 +1266,37 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
     var dd = document.getElementById('printDropdownMenu');
     if (dd) dd.style.display = 'none';
 
-    var targetYear = (typeof filterYear !== 'undefined' && filterYear !== null && filterYear !== '') ? filterYear.toUpperCase().trim() : (document.getElementById('selectedYearFilter') ? document.getElementById('selectedYearFilter').value.toUpperCase().trim() : '');
-    var targetStatus = (typeof filterStatus !== 'undefined' && filterStatus !== null && filterStatus !== '') ? filterStatus.trim() : (document.getElementById('filterStatus') ? document.getElementById('filterStatus').value.trim() : '');
-    var targetDiv = (typeof filterDiv !== 'undefined' && filterDiv !== null && filterDiv !== '') ? filterDiv.toUpperCase().trim() : (document.getElementById('selectedDivFilter') ? document.getElementById('selectedDivFilter').value.toUpperCase().trim() : '');
+    // 1. Determine active target filters:
+    // If explicitly provided via argument, use it; otherwise use active UI selection
+    var targetYear = (typeof filterYear !== 'undefined' && filterYear !== null) 
+        ? filterYear.toUpperCase().trim() 
+        : (document.getElementById('selectedYearFilter') ? document.getElementById('selectedYearFilter').value.toUpperCase().trim() : '');
+    
+    var targetStatus = (typeof filterStatus !== 'undefined' && filterStatus !== null) 
+        ? filterStatus.trim() 
+        : (document.getElementById('filterStatus') ? document.getElementById('filterStatus').value.trim() : '');
+    
+    var targetDiv = (typeof filterDiv !== 'undefined' && filterDiv !== null) 
+        ? filterDiv.toUpperCase().trim() 
+        : (document.getElementById('selectedDivFilter') ? document.getElementById('selectedDivFilter').value.toUpperCase().trim() : '');
 
+    var targetDept = (document.getElementById('filterDept') ? document.getElementById('filterDept').value.toLowerCase().trim() : '');
+    var targetSearch = (document.getElementById('rosterSearchInput') ? document.getElementById('rosterSearchInput').value.toLowerCase().trim() : '');
+
+    var isFilteredCohort = Boolean(targetYear || targetDiv || (targetStatus === 'ATTENDED') || targetDept);
+
+    // 2. Filter Table Rows, Recount visible/attended, and Re-index Serial Numbers (# column)
     var allRows = document.querySelectorAll('#attendeesTableBody tr.roster-row');
+    var visibleTotal = 0;
+    var visibleAttended = 0;
+    var seq = 1;
+
     allRows.forEach(function(r) {
+        var rName = r.getAttribute('data-name') || '';
+        var rEmail = r.getAttribute('data-email') || '';
+        var rPhone = r.getAttribute('data-phone') || '';
+        var rPrn = r.getAttribute('data-prn') || '';
+        var rDept = r.getAttribute('data-dept') || '';
         var rYear = (r.getAttribute('data-year') || '').toUpperCase();
         var rStatus = r.getAttribute('data-status') || '';
         var rDiv = (r.getAttribute('data-div') || 'A').toUpperCase();
@@ -1252,24 +1304,61 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
         var matchesY = !targetYear || rYear.indexOf(targetYear) !== -1;
         var matchesS = !targetStatus || rStatus === targetStatus;
         var matchesD = !targetDiv || rDiv === targetDiv;
+        var matchesDept = !targetDept || rDept.indexOf(targetDept) !== -1;
+        var matchesSearch = !targetSearch || rName.indexOf(targetSearch) !== -1 || rEmail.indexOf(targetSearch) !== -1 || rPhone.indexOf(targetSearch) !== -1 || rPrn.indexOf(targetSearch) !== -1 || rDept.indexOf(targetSearch) !== -1;
 
-        if (matchesY && matchesS && matchesD) {
+        if (matchesY && matchesS && matchesD && matchesDept && matchesSearch) {
             r.style.display = '';
+            visibleTotal++;
+            if (rStatus === 'ATTENDED') {
+                visibleAttended++;
+            }
+            // Sequential numbering for official PDF
+            var numCell = r.querySelector('.col-num');
+            if (numCell) {
+                numCell.innerText = seq++;
+            }
         } else {
             r.style.display = 'none';
         }
     });
 
+    // 3. Dynamic Letterhead Document Titles & Subtitle
     var docTitle = document.getElementById('printDocTitle');
     var docSub = document.getElementById('printDocSubtitle');
+    var printReg = document.getElementById('printTotalRegistered');
+    var printAtt = document.getElementById('printVerifiedAttended');
+    var cohortRow = document.getElementById('printCohortRow');
+    var cohortText = document.getElementById('printCohortText');
+
+    var yrLabel = '';
+    if (targetYear === 'FE') yrLabel = 'First Year (FE)';
+    else if (targetYear === 'SE') yrLabel = 'Second Year (SE)';
+    else if (targetYear === 'TE') yrLabel = 'Third Year (TE)';
+    else if (targetYear === 'BE') yrLabel = 'Final Year (BE)';
+
+    var scopeParts = [];
+    if (yrLabel) scopeParts.push(yrLabel);
+    if (targetDiv) scopeParts.push('Division ' + targetDiv);
+    if (targetDept) {
+        var selDeptEl = document.getElementById('filterDept');
+        var deptText = (selDeptEl && selDeptEl.selectedIndex >= 0) ? selDeptEl.options[selDeptEl.selectedIndex].text : targetDept;
+        scopeParts.push(deptText);
+    }
+    if (targetStatus === 'ATTENDED') scopeParts.push('Verified Present Attendees Only');
+
+    var scopeDesc = scopeParts.length > 0 ? scopeParts.join(' &bull; ') : 'Complete Student Enrollment (All Classes & Divisions)';
+
     if (docTitle && docSub) {
         if (targetYear && targetDiv) {
-            docTitle.innerText = targetYear + " - DIVISION " + targetDiv + " OFFICIAL CLASS ATTENDANCE ROSTER";
+            docTitle.innerText = targetYear + " - DIVISION " + targetDiv + (targetStatus === 'ATTENDED' ? " (PRESENT ONLY)" : "") + " OFFICIAL CLASS ATTENDANCE ROSTER";
             docSub.innerHTML = "Class: " + targetYear + " Division " + targetDiv + " &bull; Academic Year 2025-2026 &bull; Verified Institutional Record";
         } else if (targetYear) {
-            var yrFull = (targetYear === 'FE') ? 'First Year (FE)' : ((targetYear === 'SE') ? 'Second Year (SE)' : ((targetYear === 'TE') ? 'Third Year (TE)' : 'Final Year (BE)'));
-            docTitle.innerText = yrFull.toUpperCase() + " OFFICIAL CLASS ATTENDANCE ROSTER";
-            docSub.innerHTML = "Class: " + yrFull + " &bull; Academic Year 2025-2026 &bull; Verified Institutional Record";
+            docTitle.innerText = yrLabel.toUpperCase() + (targetStatus === 'ATTENDED' ? " (PRESENT ONLY)" : "") + " OFFICIAL CLASS ATTENDANCE ROSTER";
+            docSub.innerHTML = "Class: " + yrLabel + " &bull; Academic Year 2025-2026 &bull; Verified Institutional Record";
+        } else if (targetDiv) {
+            docTitle.innerText = "DIVISION " + targetDiv + (targetStatus === 'ATTENDED' ? " (PRESENT ONLY)" : "") + " OFFICIAL CLASS ATTENDANCE ROSTER";
+            docSub.innerHTML = "Division: " + targetDiv + " &bull; Academic Year 2025-2026 &bull; Verified Institutional Record";
         } else if (targetStatus === 'ATTENDED') {
             docTitle.innerText = "OFFICIAL VERIFIED ATTENDANCE SHEET (PRESENT ATTENDEES ONLY)";
             docSub.innerHTML = "Academic Year 2025-2026 &bull; Certified Present Attendees &bull; Faculty Submission Record";
@@ -1279,10 +1368,35 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
         }
     }
 
+    // 4. Update Header Metrics Table (Total Registered & Verified Attended in filtered cohort)
+    var pct = visibleTotal > 0 ? Math.round((visibleAttended * 100.0) / visibleTotal) : 0;
+    if (printReg) {
+        printReg.innerText = visibleTotal + " Students" + (isFilteredCohort ? " (in filtered cohort)" : "");
+    }
+    if (printAtt) {
+        printAtt.innerText = visibleAttended + " Students (" + pct + "%)";
+    }
+    if (cohortRow && cohortText) {
+        if (isFilteredCohort) {
+            cohortRow.style.display = '';
+            cohortText.innerHTML = scopeDesc;
+        } else {
+            cohortRow.style.display = 'none';
+        }
+    }
+
+    // 5. Hide Overall Branch Distribution summary during class-specific print
+    var branchSec = document.querySelector('.branch-summary-section');
+    var prevBranchDisplay = branchSec ? branchSec.style.display : '';
+    if (branchSec && isFilteredCohort) {
+        branchSec.style.display = 'none';
+    }
+
     updatePrintTime();
     window.scrollTo(0, 0);
     void document.body.offsetHeight;
 
+    // 6. Preload logos and fonts for instant rasterization without glitch
     var logos = document.querySelectorAll('.print-official-header img');
     var decodePromises = [];
     logos.forEach(function(img) {
@@ -1293,16 +1407,32 @@ function prepareAndPrintRoster(filterYear, filterStatus, filterDiv) {
         }
     });
 
+    if (document.fonts && document.fonts.ready) {
+        decodePromises.push(document.fonts.ready.catch(function() {}));
+    }
+
+    var restored = false;
     var restoreFilters = function() {
+        if (restored) return;
+        restored = true;
+        if (branchSec) {
+            branchSec.style.display = prevBranchDisplay;
+        }
+        if (cohortRow) {
+            cohortRow.style.display = 'none';
+        }
         applyRosterFilters();
     };
 
     var executePrint = function() {
         requestAnimationFrame(function() {
             setTimeout(function() {
+                // Listen to standard HTML5 afterprint event
+                window.addEventListener('afterprint', restoreFilters, { once: true });
                 window.print();
-                setTimeout(restoreFilters, 500);
-            }, 250);
+                // Fallback timer for browsers that don't trigger afterprint
+                setTimeout(restoreFilters, 3000);
+            }, 180);
         });
     };
 
