@@ -77,72 +77,69 @@
 
 <div class="container">
 
-    <!-- Admin Top Banner / Club Council Portal Hero -->
-    <div style="position:relative; overflow:hidden; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.6rem 2rem; margin-bottom: 1.75rem; box-shadow: 0 4px 16px rgba(8, 44, 80, 0.05); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
-        <div style="position: absolute; top:0; left:0; right:0; height: 4px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
-        <div style="display:flex; align-items:center; gap:1.25rem;">
+    <!-- Admin Top Banner / Executive Command Hub Hero -->
+    <div style="position:relative; overflow:hidden; background: linear-gradient(135deg, #071e3d 0%, #0d2d56 50%, #082142 100%); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 1.85rem 2.25rem; margin-bottom: 1.75rem; box-shadow: 0 16px 36px -8px rgba(8, 44, 80, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem; color:#ffffff;">
+        <div style="position: absolute; top:0; left:0; right:0; height: 3.5px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
+        <!-- Ambient micro glow -->
+        <div style="position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 70%); pointer-events: none;"></div>
+
+        <div style="display:flex; align-items:center; gap:1.35rem; position:relative; z-index:2;">
             <% if (adminUser.isClubPresident()) { %>
-                <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/ltce_official_logo.png';" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); flex-shrink: 0;">
+                <img src="<%= request.getContextPath() %>/images/clubs/<%= clubLogo %>" alt="<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/ltce_official_logo.png';" style="width: 64px; height: 64px; border-radius: 50%; object-fit: contain; border: 2.5px solid <%= themeColor %>; background: #fff; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); flex-shrink: 0;">
             <% } else { %>
                 <div style="position:relative; flex-shrink:0;">
-                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="Lokmanya Tilak College of Engineering" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png';" style="width: 58px; height: 58px; border-radius: 50%; object-fit: contain; border: 2px solid #082c50; background: #fff; padding: 3px; box-shadow: 0 4px 14px rgba(8,44,80,0.18);">
+                    <img src="<%= request.getContextPath() %>/images/ltce_official_logo.png" alt="Lokmanya Tilak College of Engineering" onerror="this.onerror=null; this.src='<%= request.getContextPath() %>/images/campusconnect-final-logo-128.png';" style="width: 64px; height: 64px; border-radius: 50%; object-fit: contain; border: 2.5px solid #fbbf24; background: #fff; padding: 3px; box-shadow: 0 8px 24px rgba(0,0,0,0.28);">
                 </div>
             <% } %>
             <div>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <% if (adminUser.isAdmin()) { %>
-                        <span style="display:inline-flex; align-items:center; gap:6px; background:#082c50; color:#ffffff; padding:3px 11px; border-radius:6px; font-size:0.75rem; font-weight:700; letter-spacing:0.03em;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(251, 191, 36, 0.16); color:#fbbf24; border:1px solid rgba(251, 191, 36, 0.35); padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                             <span>Faculty Coordinator</span>
                         </span>
-                        <span style="display:inline-flex; align-items:center; gap:4px; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:700;">
+                        <span style="display:inline-flex; align-items:center; gap:4px; background:rgba(255, 255, 255, 0.1); color:#e2e8f0; border:1px solid rgba(255, 255, 255, 0.18); padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:700;">
                             Dept. of <%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %>
                         </span>
                     <% } else { %>
-                        <span style="display:inline-flex; align-items:center; gap:6px; background:#082c50; color:#ffffff; padding:3px 11px; border-radius:6px; font-size:0.75rem; font-weight:700; letter-spacing:0.03em;">
-                            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:<%= themeColor %>;"></span>
-                            <span><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %> Official Council</span>
+                        <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(255, 255, 255, 0.12); color:#ffffff; border:1px solid rgba(255, 255, 255, 0.22); padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.04em; text-transform:uppercase;">
+                            <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:<%= themeColor %>;"></span>
+                            <span><%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %></span>
                         </span>
-                        <span style="display:inline-flex; align-items:center; gap:4px; background:<%= themeColor %>18; color:<%= themeColor %>; border:1.5px solid <%= themeColor %>55; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; text-transform:uppercase;">
+                        <span style="display:inline-flex; align-items:center; gap:4px; background:<%= themeColor %>25; color:#ffffff; border:1px solid <%= themeColor %>66; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; text-transform:uppercase;">
                             <%= "ORGANIZER".equalsIgnoreCase(adminUser.getSlotType()) ? "Official Chapter Organizer" : (adminUser.isCoLead() ? "Vice President & Co-Lead" : "Chapter President & Council Head") %>
                         </span>
                     <% } %>
-                    <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">&bull; Lokmanya Tilak College of Engineering (Autonomous)</span>
+                    <span style="font-size:0.78rem; color:#94a3b8; font-weight:600;">&bull; Lokmanya Tilak College of Engineering (Autonomous)</span>
                 </div>
-                <h1 class="page-title" style="margin-top:5px; font-size:1.85rem; font-weight:800; color:var(--ltce-navy); line-height:1.2;">
+                <h1 class="page-title" style="margin:6px 0 3px 0; font-size:1.95rem; font-weight:800; color:#ffffff; letter-spacing:-0.025em; line-height:1.2; text-shadow:0 2px 8px rgba(0,0,0,0.25);">
                     Welcome, <%= util.SecurityUtil.escapeHtml(adminUser.getName()) %>
                 </h1>
-                <p class="page-subtitle" style="font-size:0.88rem; color:#64748b; margin-top:3px;">
+                <p class="page-subtitle" style="font-size:0.86rem; color:#94a3b8; margin:0;">
                     <% if (adminUser.isAdmin()) { %>
-                        Lokmanya Tilak College of Engineering (Autonomous) &bull; Academic Year 2026–27 &bull; Central Faculty Portal
+                        Autonomous Central Administration Console &bull; Academic Year 2026–27 &bull; Central Faculty Governance
                     <% } else { %>
-                        Official Council Portal &bull; Department of <%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %> &bull; Academic Term 2026–27 &bull; <span style="color:#16a34a; font-weight:700;">&#10003; Certified Council</span>
+                        Official Council Workspace &bull; Department of <%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %> &bull; Academic Term 2026–27 &bull; <span style="color:#4ade80; font-weight:700;">&#10003; Certified Council</span>
                     <% } %>
                 </p>
                 <% if (adminUser.isClubPresident() && clubProfile != null) { %>
                     <div style="display:flex; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
                         <% if (clubProfile.getWebsiteUrl() != null && !clubProfile.getWebsiteUrl().trim().isEmpty()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getWebsiteUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:<%= themeColor %>; background:#fff; border:1px solid <%= themeColor %>44; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Official Club Portal">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getWebsiteUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#ffffff; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Official Club Portal">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path></svg>
                                 <span>Portal</span>
                             </a>
                         <% } %>
                         <% if (clubProfile.getInstagramUrl() != null && !clubProfile.getInstagramUrl().trim().isEmpty()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getInstagramUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#e1306c; background:#fff; border:1px solid #fecdd3; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified Instagram">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getInstagramUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#f472b6; background:rgba(244,114,182,0.12); border:1px solid rgba(244,114,182,0.3); padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified Instagram">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                                 <span>Instagram</span>
                             </a>
                         <% } %>
                         <% if (clubProfile.getLinkedinUrl() != null && !clubProfile.getLinkedinUrl().trim().isEmpty()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getLinkedinUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#0a66c2; background:#fff; border:1px solid #bfdbfe; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified LinkedIn">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0a66c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getLinkedinUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#60a5fa; background:rgba(96,165,250,0.12); border:1px solid rgba(96,165,250,0.3); padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified LinkedIn">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
                                 <span>LinkedIn</span>
-                            </a>
-                        <% } %>
-                        <% if (clubProfile.getTwitterUrl() != null && !clubProfile.getTwitterUrl().trim().isEmpty()) { %>
-                            <a href="<%= util.SecurityUtil.escapeHtml(clubProfile.getTwitterUrl()) %>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; font-weight:700; color:#0f172a; background:#fff; border:1px solid #cbd5e1; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Verified X / Twitter">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                                <span>Twitter</span>
                             </a>
                         <% } %>
                     </div>
@@ -150,19 +147,19 @@
             </div>
         </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; position:relative; z-index:2;">
             <% if (adminUser.isClubPresident()) { %>
-                <button type="button" class="btn btn-outline" onclick="openClubLinksModal('<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>', '<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>')" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; border-color:<%= themeColor %>; color:<%= themeColor %>; background:#fff;" title="Edit Official Handles & Links">
+                <button type="button" class="btn btn-outline" onclick="openClubLinksModal('<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>', '<%= util.SecurityUtil.escapeHtml(adminUser.getClubName()) %>')" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; border-color:rgba(255,255,255,0.25); color:#ffffff; background:rgba(255,255,255,0.08); backdrop-filter:blur(8px); padding:10px 18px; border-radius:10px;" title="Edit Official Handles & Links">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                    <span>Edit Club Profile & Details</span>
+                    <span>Edit Club Profile</span>
                 </button>
             <% } %>
-            <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:6px; font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; font-weight:800; background:linear-gradient(135deg, #2563eb, #1d4ed8); border:1px solid #60a5fa; color:#ffffff; padding:10px 22px; border-radius:10px; box-shadow:0 6px 18px rgba(37,99,235,0.38); transition:all 0.2s;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Post New Event</span>
             </a>
-            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; border-color:#cbd5e1; background:#fff; font-weight:700; color:var(--ltce-navy);" title="Open Official Attendance Roster Portal">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.08); font-weight:700; color:#ffffff; padding:10px 20px; border-radius:10px; backdrop-filter:blur(8px); transition:all 0.2s;" title="Open Official Attendance Roster Portal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                 <span>Official Attendance Rosters</span>
             </a>
         </div>
@@ -262,12 +259,13 @@
         .console-nav-bar {
             display: flex;
             align-items: center;
-            gap: 6px;
-            background: #f1f5f9;
-            padding: 6px;
-            border-radius: 12px;
+            gap: 8px;
+            background: #ffffff;
+            padding: 7px 10px;
+            border-radius: 14px;
             border: 1px solid #e2e8f0;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 4px 16px rgba(8, 44, 80, 0.04);
             overflow-x: auto;
             scrollbar-width: none;
         }
@@ -685,65 +683,65 @@
     </style>
 
     <!-- 4 Overview Metric Cards (Interactive Clickable Shortcuts) -->
-    <div class="admin-metrics-grid">
-        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Events Management">
-            <div class="metric-icon-box blue">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
+    <div class="admin-metrics-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:1.75rem;">
+        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Events Management" style="background:#ffffff; border:1px solid #e2e8f0; border-top:3.5px solid #2563eb !important; border-radius:14px; padding:1.25rem 1.4rem; box-shadow:0 4px 16px rgba(8,44,80,0.04); cursor:pointer;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="metric-label" style="font-size:0.72rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#64748b;">Total Events</span>
+                <div class="metric-icon-box blue" style="width:36px; height:36px; border-radius:8px; background:#eff6ff; color:#2563eb; display:flex; align-items:center; justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                </div>
             </div>
-            <div>
-                <div class="metric-label">Total Events</div>
-                <div class="metric-number"><%= (stats != null && stats.get("totalEvents") != null) ? stats.get("totalEvents") : 0 %></div>
-                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Campus Events</div>
-            </div>
+            <div class="metric-number" style="font-size:2.25rem; font-weight:800; color:#082c50; line-height:1; margin:8px 0 4px;"><%= (stats != null && stats.get("totalEvents") != null) ? stats.get("totalEvents") : 0 %></div>
+            <div style="font-size:0.75rem; color:#475569; font-weight:700; display:flex; align-items:center; gap:5px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#2563eb;"></span> Campus Wide Events</div>
         </div>
 
-        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Active Opportunities">
-            <div class="metric-icon-box green">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
+        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Active Opportunities" style="background:#ffffff; border:1px solid #e2e8f0; border-top:3.5px solid #16a34a !important; border-radius:14px; padding:1.25rem 1.4rem; box-shadow:0 4px 16px rgba(8,44,80,0.04); cursor:pointer;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="metric-label" style="font-size:0.72rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#64748b;">Upcoming Events</span>
+                <div class="metric-icon-box green" style="width:36px; height:36px; border-radius:8px; background:#f0fdf4; color:#16a34a; display:flex; align-items:center; justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
             </div>
-            <div>
-                <div class="metric-label">Upcoming Events</div>
-                <div class="metric-number"><%= (stats != null && stats.get("upcomingEvents") != null) ? stats.get("upcomingEvents") : 0 %></div>
-                <div style="font-size:0.72rem; color:#16a34a; font-weight:700; margin-top:2px; display:flex; align-items:center; gap:5px;"><span class="live-pulse-dot"></span> Active &amp; Open</div>
-            </div>
+            <div class="metric-number" style="font-size:2.25rem; font-weight:800; color:#082c50; line-height:1; margin:8px 0 4px;"><%= (stats != null && stats.get("upcomingEvents") != null) ? stats.get("upcomingEvents") : 0 %></div>
+            <div style="font-size:0.75rem; color:#15803d; font-weight:700; display:flex; align-items:center; gap:5px;"><span class="live-pulse-dot"></span> Active &amp; Open</div>
         </div>
 
-        <div class="metric-card" onclick="switchConsoleTab('attendees')" title="Click to view Attendee Rosters">
-            <div class="metric-icon-box amber">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
+        <div class="metric-card" onclick="switchConsoleTab('attendees')" title="Click to view Attendee Rosters" style="background:#ffffff; border:1px solid #e2e8f0; border-top:3.5px solid #d97706 !important; border-radius:14px; padding:1.25rem 1.4rem; box-shadow:0 4px 16px rgba(8,44,80,0.04); cursor:pointer;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="metric-label" style="font-size:0.72rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#64748b;">Total Registrations</span>
+                <div class="metric-icon-box amber" style="width:36px; height:36px; border-radius:8px; background:#fffbeb; color:#d97706; display:flex; align-items:center; justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
             </div>
-            <div>
-                <div class="metric-label">Total Registrations</div>
-                <div class="metric-number"><%= (stats != null && stats.get("totalRegistrations") != null) ? stats.get("totalRegistrations") : 0 %></div>
-                <div style="font-size:0.72rem; color:#d97706; font-weight:600; margin-top:2px;">Enrolled Students</div>
-            </div>
+            <div class="metric-number" style="font-size:2.25rem; font-weight:800; color:#082c50; line-height:1; margin:8px 0 4px;"><%= (stats != null && stats.get("totalRegistrations") != null) ? stats.get("totalRegistrations") : 0 %></div>
+            <div style="font-size:0.75rem; color:#b45309; font-weight:700; display:flex; align-items:center; gap:5px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#d97706;"></span> Enrolled Students</div>
         </div>
 
-        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Completed Sessions">
-            <div class="metric-icon-box red">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                </svg>
+        <div class="metric-card" onclick="switchConsoleTab('events')" title="Click to view Completed Sessions" style="background:#ffffff; border:1px solid #e2e8f0; border-top:3.5px solid #64748b !important; border-radius:14px; padding:1.25rem 1.4rem; box-shadow:0 4px 16px rgba(8,44,80,0.04); cursor:pointer;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="metric-label" style="font-size:0.72rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#64748b;">Completed Events</span>
+                <div class="metric-icon-box red" style="width:36px; height:36px; border-radius:8px; background:#f1f5f9; color:#475569; display:flex; align-items:center; justify-content:center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
             </div>
-            <div>
-                <div class="metric-label">Completed Events</div>
-                <div class="metric-number"><%= (stats != null && stats.get("pastEvents") != null) ? stats.get("pastEvents") : 0 %></div>
-                <div style="font-size:0.72rem; color:#64748b; font-weight:600; margin-top:2px;">Concluded Events</div>
-            </div>
+            <div class="metric-number" style="font-size:2.25rem; font-weight:800; color:#082c50; line-height:1; margin:8px 0 4px;"><%= (stats != null && stats.get("pastEvents") != null) ? stats.get("pastEvents") : 0 %></div>
+            <div style="font-size:0.75rem; color:#475569; font-weight:700; display:flex; align-items:center; gap:5px;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#64748b;"></span> Concluded Events</div>
         </div>
     </div>
 
@@ -752,37 +750,35 @@
     <!-- ========================================================================================= -->
     <div class="console-nav-bar">
         <button type="button" class="tab-btn active" id="tabBtn-events" onclick="switchConsoleTab('events')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             <span>Events Management</span>
         </button>
 
         <button type="button" class="tab-btn" id="tabBtn-attendees" onclick="switchConsoleTab('attendees')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
             <span>Attendee Rosters</span>
         </button>
 
         <% if (adminUser.isAdmin()) { %>
             <button type="button" class="tab-btn" id="tabBtn-faculty" onclick="switchConsoleTab('faculty')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 <span>Faculty Council</span>
             </button>
 
             <button type="button" class="tab-btn" id="tabBtn-leadership" onclick="switchConsoleTab('leadership')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M12 2l10 5H2l10-5z"></path></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M15 10v11M12 2l10 5H2l10-5z"></path></svg>
                 <span>Council Leadership</span>
             </button>
-        <% } %>
 
-        <% if (adminUser.isAdmin()) { %>
             <button type="button" class="tab-btn" id="tabBtn-audit" onclick="switchConsoleTab('audit')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 <span>Audit &amp; Compliance Logs</span>
             </button>
         <% } %>
 
         <% if (adminUser.isClubPresident()) { %>
             <button type="button" class="tab-btn" id="tabBtn-handover" onclick="switchConsoleTab('handover')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                 <span>Tenure Succession</span>
             </button>
         <% } %>
@@ -794,24 +790,20 @@
     <!-- ========================================================================================= -->
     <div id="pane-events" class="console-pane active">
         <div class="card" style="margin-bottom: 2rem; overflow:hidden;">
-            <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div style="padding: 1.35rem 1.75rem; border-bottom: 1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#ffffff;">
                 <div>
-                    <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--secondary); margin:0;">
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #082c50; margin:0; line-height:1.2;">
                         <%= adminUser.isAdmin() ? "All Platform Events Directory" : ("Events Managed by " + adminUser.getClubName()) %>
                     </h3>
-                    <p style="font-size:0.8rem; color:var(--text-muted); margin:2px 0 0;">
+                    <p style="font-size:0.825rem; color:#64748b; margin:3px 0 0;">
                         Manage active event listings, broadcast official WhatsApp flyers to students, or update schedules.
                     </p>
                 </div>
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <div style="position:relative;">
-                        <input type="text" id="eventsSearchInput" onkeyup="filterEventsTable()" placeholder="Filter events..." style="padding: 6px 12px 6px 32px; font-size: 0.85rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 220px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="eventsSearchInput" onkeyup="filterEventsTable()" placeholder="Search events, venue, dept..." style="padding: 8px 14px 8px 36px; font-size: 0.85rem; font-weight:500; border: 1px solid #cbd5e1; border-radius: 8px; width: 250px; background:#f8fafc; transition:all 0.2s;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" style="position:absolute; left:11px; top:50%; transform:translateY(-50%); pointer-events:none;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     </div>
-                    <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary btn-sm" style="font-weight:700; background:<%= themeColor %>; border-color:<%= themeColor %>; display:inline-flex; align-items:center; gap:6px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        <span>Post New Event</span>
-                    </a>
                 </div>
             </div>
 
