@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_ninja" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#18181b"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+    <linearGradient id="g_ninja_scarf" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_ninja)"/>
+  <circle cx="60" cy="60" r="53" stroke="#ef4444" stroke-opacity="0.3" stroke-width="1.5" fill="none"/>
+  <path d="M24 104 c0-19 16-34 36-34 s36 15 36 34" fill="#27272a"/>
+  <circle cx="60" cy="48" r="22" fill="#27272a"/>
+  <rect x="42" y="42" width="36" height="13" rx="4" fill="#fef08a"/>
+  <circle cx="50" cy="48" r="2.5" fill="#06b6d4"/>
+  <circle cx="70" cy="48" r="2.5" fill="#06b6d4"/>
+  <rect x="38" y="32" width="44" height="9" rx="3" fill="url(#g_ninja_scarf)"/>
+  <text x="60" y="39" font-family="monospace" font-size="7" font-weight="bold" fill="#ffffff" text-anchor="middle">&lt;/&gt;</text>
+  <path d="M82 36 Q92 40 88 52" stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

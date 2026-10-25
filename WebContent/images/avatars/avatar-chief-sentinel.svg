@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_sentinel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_sentinel)"/>
+  <!-- High Authority Shield -->
+  <polygon points="60,20 86,30 84,66 60,86 36,66 34,30" fill="#047857" stroke="#10b981" stroke-width="2"/>
+  <polygon points="60,25 81,33 79,63 60,80 41,63 39,33" fill="#064e3b"/>
+  <!-- Golden Master Governance Key -->
+  <circle cx="60" cy="46" r="8" stroke="#fbbf24" stroke-width="3" fill="none"/>
+  <line x1="60" y1="54" x2="60" y2="72" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="60" y1="62" x2="66" y2="62" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <line x1="60" y1="68" x2="66" y2="68" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+  <!-- Compliance checkmark -->
+  <path d="M52 96 l5 5 11 -11" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

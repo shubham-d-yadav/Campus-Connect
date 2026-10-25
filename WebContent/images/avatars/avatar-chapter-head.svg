@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_chapter" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_chapter)"/>
+  <!-- Body -->
+  <path d="M26 104 c0-18 15-32 34-32 s34 14 34 32" fill="#ffffff" fill-opacity="0.9"/>
+  <!-- Head -->
+  <circle cx="60" cy="48" r="20" fill="#ffffff"/>
+  <!-- Vanguard 8-point Compass Rose -->
+  <g transform="translate(60, 48)">
+    <polygon points="0,-16 4,-4 16,0 4,4 0,16 -4,4 -16,0 -4,-4" fill="#f59e0b"/>
+    <polygon points="0,-12 3,-3 12,0 3,3 0,12 -3,3 -12,0 -3,-3" fill="#ffffff"/>
+    <circle cx="0" cy="0" r="3" fill="#1d4ed8"/>
+  </g>
+  <!-- Chapter President Chevron Badge on collar -->
+  <path d="M50 82 l10 8 10 -8" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M50 88 l10 8 10 -8" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

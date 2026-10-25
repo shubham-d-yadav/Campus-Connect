@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_trophy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="50%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#451a03"/>
+    </linearGradient>
+    <linearGradient id="gold_cup" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="40%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_trophy)"/>
+  <!-- Radiating victory beams -->
+  <circle cx="60" cy="56" r="50" stroke="#fef08a" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+  <!-- Hackathon Champion Trophy -->
+  <!-- Trophy Cup Body -->
+  <path d="M42 32 h36 v18 c0 12 -8 20 -18 20 s-18 -8 -18 -20 z" fill="url(#gold_cup)"/>
+  <!-- Trophy Handles -->
+  <path d="M42 36 C32 36 32 50 43 50" stroke="#fde047" stroke-width="3.5" fill="none"/>
+  <path d="M78 36 C88 36 88 50 77 50" stroke="#fde047" stroke-width="3.5" fill="none"/>
+  <!-- Trophy Stem -->
+  <rect x="56" y="70" width="8" height="12" fill="url(#gold_cup)"/>
+  <!-- Trophy Base Pedestal -->
+  <rect x="44" y="82" width="32" height="12" rx="3" fill="#1c1917"/>
+  <rect x="48" y="85" width="24" height="6" rx="1.5" fill="url(#gold_cup)"/>
+  <!-- Star on Cup -->
+  <polygon points="60,40 62,44 66,44 63,47 64,51 60,48 56,51 57,47 54,44 58,44" fill="#d97706"/>
+  <!-- Winner laurel -->
+  <path d="M38 78 C30 68 34 58 38 54" stroke="#fde047" stroke-width="2" fill="none"/>
+  <path d="M82 78 C90 68 86 58 82 54" stroke="#fde047" stroke-width="2" fill="none"/>
+</svg>

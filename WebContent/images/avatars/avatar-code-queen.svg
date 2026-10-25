@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_queen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#db2777"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="gold_crown" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_queen)"/>
+  <circle cx="60" cy="60" r="53" stroke="#f472b6" stroke-opacity="0.3" stroke-width="1.5" fill="none"/>
+  <!-- Elegant hair silhouette (high ponytail) -->
+  <path d="M42 50 C42 30 78 30 78 50 C82 46 92 50 90 68 C88 80 76 82 76 82" stroke="#4c0519" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- Body -->
+  <path d="M26 104 c0-18 15-32 34-32 s34 14 34 32" fill="#ffffff" fill-opacity="0.92"/>
+  <!-- Head -->
+  <circle cx="60" cy="50" r="19" fill="#ffffff"/>
+  <!-- Chic Coder Headset with heart glow -->
+  <path d="M42 48 C42 32 78 32 78 48" stroke="#fbcfe8" stroke-width="3" fill="none"/>
+  <rect x="39" y="46" width="6" height="12" rx="3" fill="#f43f5e"/>
+  <rect x="75" y="46" width="6" height="12" rx="3" fill="#f43f5e"/>
+  <!-- Golden Tiara / Crown -->
+  <polygon points="50,33 54,23 60,29 66,23 70,33" fill="url(#gold_crown)"/>
+  <circle cx="60" cy="29" r="1.5" fill="#ffffff"/>
+  <!-- Glowing code spark on chest -->
+  <text x="60" y="93" font-family="monospace" font-size="10" font-weight="900" fill="#db2777" text-anchor="middle">&lt;/&gt;</text>
+</svg>

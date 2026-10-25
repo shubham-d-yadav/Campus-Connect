@@ -145,7 +145,7 @@ public class ProfileServlet extends HttpServlet {
         if (!avatarModified && presetAvatar != null && !presetAvatar.trim().isEmpty()) {
             String pClean = presetAvatar.trim();
             // Validate allowed presets
-            if (pClean.matches("avatar-[1-6]\\.svg")) {
+            if (pClean.matches("avatar-[a-zA-Z0-9_-]+\\.svg")) {
                 newAvatarFileName = pClean;
                 avatarModified = true;
             }

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_council" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071e3d"/>
+      <stop offset="50%" stop-color="#0d2d56"/>
+      <stop offset="100%" stop-color="#020d1a"/>
+    </linearGradient>
+    <linearGradient id="gold_metallic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="40%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_council)"/>
+  <!-- Outer Gold Ring -->
+  <circle cx="60" cy="60" r="53" stroke="url(#gold_metallic)" stroke-width="2" fill="none"/>
+  <!-- Executive Laurel Wreath -->
+  <path d="M34 68 C28 50 36 34 46 26" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M86 68 C92 50 84 34 74 26" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <circle cx="34" cy="48" r="2.5" fill="#fef08a"/>
+  <circle cx="86" cy="48" r="2.5" fill="#fef08a"/>
+  <!-- Body -->
+  <path d="M26 104 c0-18 15-32 34-32 s34 14 34 32" fill="#ffffff" fill-opacity="0.95"/>
+  <!-- Head -->
+  <circle cx="60" cy="48" r="20" fill="#ffffff"/>
+  <!-- Executive Council Shield on chest -->
+  <polygon points="60,72 73,76 71,94 60,102 49,94 47,76" fill="url(#gold_metallic)"/>
+  <!-- Leadership 5-point Star -->
+  <polygon points="60,80 62,85 67,85 63,88 65,93 60,90 55,93 57,88 53,85 58,85" fill="#071e3d"/>
+</svg>

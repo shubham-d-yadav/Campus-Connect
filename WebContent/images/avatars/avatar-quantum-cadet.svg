@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_space" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#312e81"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="g_orbit" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_space)"/>
+  <circle cx="30" cy="25" r="1.5" fill="#fef08a"/>
+  <circle cx="95" cy="30" r="1.5" fill="#fef08a"/>
+  <circle cx="20" cy="80" r="1" fill="#ffffff"/>
+  <circle cx="102" cy="75" r="1" fill="#ffffff"/>
+  <path d="M22 106 c0-20 17-36 38-36 s38 16 38 36" fill="#f1f5f9"/>
+  <circle cx="60" cy="48" r="25" fill="#ffffff"/>
+  <ellipse cx="60" cy="48" rx="19" ry="15" fill="#0f172a"/>
+  <ellipse cx="60" cy="48" rx="17" ry="13" fill="url(#g_orbit)" fill-opacity="0.85"/>
+  <ellipse cx="56" cy="45" rx="10" ry="5" fill="#ffffff" fill-opacity="0.4" transform="rotate(-15 56 45)"/>
+  <ellipse cx="60" cy="48" rx="32" ry="9" stroke="#38bdf8" stroke-width="2" fill="none" transform="rotate(-20 60 48)"/>
+</svg>

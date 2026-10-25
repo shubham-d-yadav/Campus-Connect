@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_ai" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="core_glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_ai)"/>
+  <circle cx="60" cy="60" r="52" stroke="#c084fc" stroke-opacity="0.25" stroke-width="1.5" fill="none"/>
+  <path d="M26 104 c0-18 15-32 34-32 s34 14 34 32" fill="#ffffff" fill-opacity="0.88"/>
+  <circle cx="60" cy="48" r="21" fill="#ffffff" fill-opacity="0.95"/>
+  <line x1="60" y1="36" x2="48" y2="44" stroke="#9333ea" stroke-width="1.5"/>
+  <line x1="60" y1="36" x2="72" y2="44" stroke="#9333ea" stroke-width="1.5"/>
+  <line x1="48" y1="44" x2="54" y2="54" stroke="#9333ea" stroke-width="1.5"/>
+  <line x1="72" y1="44" x2="66" y2="54" stroke="#9333ea" stroke-width="1.5"/>
+  <line x1="54" y1="54" x2="66" y2="54" stroke="#9333ea" stroke-width="1.5"/>
+  <line x1="60" y1="36" x2="60" y2="54" stroke="#3b82f6" stroke-width="1.5"/>
+  <circle cx="60" cy="36" r="3.5" fill="#f43f5e"/>
+  <circle cx="48" cy="44" r="3" fill="#a855f7"/>
+  <circle cx="72" cy="44" r="3" fill="#a855f7"/>
+  <circle cx="54" cy="54" r="3" fill="#38bdf8"/>
+  <circle cx="66" cy="54" r="3" fill="#38bdf8"/>
+  <polygon points="60,78 68,84 60,90 52,84" fill="url(#core_glow)"/>
+  <circle cx="60" cy="84" r="2" fill="#ffffff"/>
+</svg>

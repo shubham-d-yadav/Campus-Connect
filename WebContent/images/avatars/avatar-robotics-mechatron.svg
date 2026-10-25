@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_mecha" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_mecha)"/>
+  <path d="M20 30 h20 v20 M100 30 h-20 v20" stroke="#f97316" stroke-opacity="0.35" stroke-width="1.5" fill="none"/>
+  <path d="M24 104 c0-18 16-33 36-33 s36 15 36 33" fill="#475569"/>
+  <polygon points="35,100 45,75 50,85 40,104" fill="#f97316"/>
+  <polygon points="85,100 75,75 70,85 80,104" fill="#f97316"/>
+  <polygon points="60,26 78,38 74,68 60,74 46,68 42,38" fill="#e2e8f0"/>
+  <circle cx="53" cy="48" r="6" fill="#1e293b"/>
+  <circle cx="53" cy="48" r="3" fill="#38bdf8"/>
+  <circle cx="67" cy="48" r="8" fill="#ea580c"/>
+  <circle cx="67" cy="48" r="5" fill="#fef08a"/>
+  <circle cx="67" cy="48" r="2" fill="#ffffff"/>
+  <line x1="48" y1="58" x2="72" y2="58" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+</svg>

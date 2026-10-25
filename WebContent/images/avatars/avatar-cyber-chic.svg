@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_chic" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="60%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_chic)"/>
+  <!-- Cute twinkling anime sparkles -->
+  <polygon points="26,26 29,32 35,35 29,38 26,44 23,38 17,35 23,32" fill="#ffffff" fill-opacity="0.9"/>
+  <polygon points="96,28 98,32 102,34 98,36 96,40 94,36 90,34 94,32" fill="#ffffff" fill-opacity="0.9"/>
+  <!-- Body -->
+  <path d="M26 104 c0-18 15-32 34-32 s34 14 34 32" fill="#ffffff" fill-opacity="0.95"/>
+  <!-- Head -->
+  <circle cx="60" cy="50" r="20" fill="#ffffff"/>
+  <!-- Cat Ear Gamer Headset -->
+  <path d="M41 46 C41 30 79 30 79 46" stroke="#581c87" stroke-width="4" fill="none"/>
+  <!-- Cat Ears -->
+  <polygon points="42,35 34,18 50,27" fill="#581c87"/>
+  <polygon points="42,32 37,22 47,28" fill="#f472b6"/>
+  <polygon points="78,35 86,18 70,27" fill="#581c87"/>
+  <polygon points="78,32 83,22 73,28" fill="#f472b6"/>
+  <!-- Headset Earcups -->
+  <rect x="38" y="44" width="6" height="13" rx="3" fill="#a855f7"/>
+  <rect x="76" y="44" width="6" height="13" rx="3" fill="#a855f7"/>
+  <!-- Star-shaped sunglasses/eyes -->
+  <circle cx="53" cy="50" r="4.5" fill="#0f172a"/>
+  <circle cx="67" cy="50" r="4.5" fill="#0f172a"/>
+  <circle cx="54" cy="49" r="1.8" fill="#ffffff"/>
+  <circle cx="68" cy="49" r="1.8" fill="#ffffff"/>
+  <!-- Star pin -->
+  <polygon points="60,82 63,88 69,89 65,93 66,99 60,96 54,99 55,93 51,89 57,88" fill="#fbbf24"/>
+</svg>

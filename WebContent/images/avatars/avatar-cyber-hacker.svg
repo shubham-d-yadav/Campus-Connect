@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_cyber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1329"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </linearGradient>
+    <linearGradient id="g_visor" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f5ff"/>
+      <stop offset="50%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="g_hoodie" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_cyber)"/>
+  <circle cx="60" cy="60" r="54" stroke="#00f5ff" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+  <path d="M22 106 c2-22 18-38 38-38 s36 16 38 38" fill="url(#g_hoodie)"/>
+  <path d="M38 78 C38 46 82 46 82 78 Z" fill="#0f172a"/>
+  <circle cx="60" cy="50" r="17" fill="#1e293b"/>
+  <rect x="44" y="45" width="32" height="9" rx="4.5" fill="url(#g_visor)"/>
+  <rect x="47" y="47" width="26" height="2" rx="1" fill="#ffffff" fill-opacity="0.8"/>
+  <path d="M52 88 l4 4 -4 4" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <line x1="59" y1="96" x2="67" y2="96" stroke="#00f5ff" stroke-width="2" stroke-linecap="round"/>
+</svg>

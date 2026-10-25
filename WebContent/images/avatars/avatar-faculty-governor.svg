@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="bg_fac" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#082c50"/>
+      <stop offset="60%" stop-color="#051c33"/>
+      <stop offset="100%" stop-color="#020d18"/>
+    </linearGradient>
+    <linearGradient id="gold_seal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg_fac)"/>
+  <!-- Institutional Circular Heraldic border -->
+  <circle cx="60" cy="60" r="54" stroke="url(#gold_seal)" stroke-width="2" stroke-dasharray="6 3" fill="none"/>
+  <!-- Body -->
+  <path d="M24 104 c0-19 16-34 36-34 s36 15 36 34" fill="#ffffff" fill-opacity="0.95"/>
+  <!-- Head -->
+  <circle cx="60" cy="46" r="19" fill="#ffffff"/>
+  <!-- Academic Stole / Velvet Collar -->
+  <polygon points="60,78 48,68 72,68" fill="#d97706"/>
+  <!-- Open Scholarly Book of Law & Learning -->
+  <path d="M44 84 c8 -4 16 -1 16 4 c0 -5 8 -8 16 -4 v14 c-8 -4 -16 -1 -16 4 c0 -5 -8 -8 -16 -4 z" fill="#ffffff" stroke="#082c50" stroke-width="1.5"/>
+  <!-- Golden Feather Quill -->
+  <path d="M72 32 C68 22 56 22 54 36 C54 44 64 52 68 56" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="68" cy="56" r="1.5" fill="#f59e0b"/>
+</svg>
