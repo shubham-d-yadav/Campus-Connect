@@ -171,29 +171,70 @@ function initClientFilter() {
 /**
  * Handle bookmark / save events asynchronously
  */
+function showCampusToast(message, type) {
+    let container = document.getElementById('campusToastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'campusToastContainer';
+        container.style.cssText = 'position:fixed; bottom:24px; right:24px; z-index:99999; display:flex; flex-direction:column; gap:10px; pointer-events:none;';
+        document.body.appendChild(container);
+    }
+    const toast = document.createElement('div');
+    const isSuccess = (type === 'success');
+    toast.style.cssText = 'pointer-events:auto; display:inline-flex; align-items:center; gap:10px; padding:12px 18px; border-radius:12px; font-size:0.875rem; font-weight:700; box-shadow:0 12px 32px rgba(8,44,80,0.25); transition:all 0.3s cubic-bezier(0.16,1,0.3,1); transform:translateY(20px); opacity:0; ' +
+        (isSuccess ? 'background:#082c50; color:#ffffff; border:1px solid #38bdf8;' : 'background:#1e293b; color:#ffffff; border:1px solid #475569;');
+    
+    const iconHtml = isSuccess 
+        ? '<span style="color:#38bdf8; font-size:1.1rem; line-height:1;">&#9829;</span>' 
+        : '<span style="color:#94a3b8; font-size:1.1rem; line-height:1;">&#9825;</span>';
+        
+    toast.innerHTML = iconHtml + '<span>' + message + '</span>';
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+        toast.style.transform = 'translateY(0)';
+        toast.style.opacity = '1';
+    });
+
+    setTimeout(() => {
+        toast.style.transform = 'translateY(10px)';
+        toast.style.opacity = '0';
+        setTimeout(() => { if (toast.parentElement) toast.parentElement.removeChild(toast); }, 350);
+    }, 2800);
+}
+
 function initSaveButtons() {
     document.querySelectorAll('.btn-save-toggle').forEach(btn => {
+        if (btn.hasAttribute('data-save-bound')) return;
+        btn.setAttribute('data-save-bound', 'true');
+
         btn.addEventListener('click', function (e) {
             e.preventDefault();
-            const eventId = this.getAttribute('data-event-id');
-            const icon = this.querySelector('.save-icon');
-            const label = this.querySelector('.save-label');
+            e.stopPropagation();
 
+            const eventId = this.getAttribute('data-event-id');
             if (!eventId) return;
 
-            const formData = new FormData();
-            formData.append('eventId', eventId);
-            formData.append('ajax', 'true');
+            // Micro interaction
+            this.style.transform = 'scale(0.88)';
+            setTimeout(() => { this.style.transform = ''; }, 160);
+
+            const params = new URLSearchParams();
+            params.append('eventId', eventId);
+            params.append('ajax', 'true');
             if (typeof csrfToken !== 'undefined' && csrfToken) {
-                formData.append('csrfToken', csrfToken);
+                params.append('csrfToken', csrfToken);
             }
 
-            fetch(contextPath + '/toggle-save', {
+            const targetUrl = (typeof contextPath !== 'undefined' ? contextPath : '') + '/toggle-save';
+
+            fetch(targetUrl, {
                 method: 'POST',
                 headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
                     'X-CSRF-Token': (typeof csrfToken !== 'undefined') ? csrfToken : ''
                 },
-                body: formData
+                body: params.toString()
             })
             .then(res => {
                 if (res.redirected) {
@@ -204,18 +245,38 @@ function initSaveButtons() {
             })
             .then(data => {
                 if (!data) return;
-                if (data.saved) {
-                    btn.classList.add('saved');
-                    if (icon) icon.innerHTML = '&#9829;'; // Filled heart
-                    if (label) label.innerText = 'Saved';
-                } else {
-                    btn.classList.remove('saved');
-                    if (icon) icon.innerHTML = '&#9825;'; // Outline heart
-                    if (label) label.innerText = 'Save Event';
-                }
+                const isSaved = data.saved;
+                
+                // Synchronize all buttons referencing this event ID
+                document.querySelectorAll(`.btn-save-toggle[data-event-id="${eventId}"]`).forEach(b => {
+                    const icon = b.querySelector('.save-icon');
+                    const label = b.querySelector('.save-label');
+                    if (isSaved) {
+                        b.classList.add('saved');
+                        b.setAttribute('title', 'Remove Bookmark');
+                        if (icon) icon.innerHTML = '&#9829;'; // Filled heart
+                        if (label) label.innerText = 'Saved';
+                    } else {
+                        b.classList.remove('saved');
+                        b.setAttribute('title', 'Save Event');
+                        if (icon) icon.innerHTML = '&#9825;'; // Outline heart
+                        if (label) label.innerText = (label.getAttribute('data-unsaved-text') || 'Save');
+                    }
+                });
+
+                // Dynamically sync all saved counter badges across the page
+                const delta = isSaved ? 1 : -1;
+                document.querySelectorAll('.saved-count-val').forEach(el => {
+                    let num = parseInt(el.textContent.trim(), 10) || 0;
+                    num = Math.max(0, num + delta);
+                    el.textContent = num;
+                });
+
+                showCampusToast(isSaved ? 'Opportunity saved to your bookmarks!' : 'Event removed from saved bookmarks.', isSaved ? 'success' : 'info');
             })
             .catch(err => {
                 console.error('Bookmark error:', err);
+                showCampusToast('Please sign in to save opportunities to your profile.', 'info');
             });
         });
     });

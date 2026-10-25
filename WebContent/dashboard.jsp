@@ -26,48 +26,72 @@
 %>
 <jsp:include page="includes/header.jsp" />
 
-<div class="container">
+<div class="container" style="padding-top: 1.5rem;">
 
-    <!-- Welcome & Quick Stat Section -->
-    <div class="dashboard-header-row">
+    <!-- Welcome & Quick Stat Section (Student Executive Command Strip) -->
+    <div class="student-hero-banner" style="position:relative; overflow:hidden; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.6rem 2rem; margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(8, 44, 80, 0.04); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
+        <div style="position: absolute; top:0; left:0; right:0; height: 3.5px; background: linear-gradient(90deg, #2563eb, #38bdf8, #059669);"></div>
         <div>
-            <h1 class="page-title">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
                 <% if (authUser != null) { %>
                     <% if (authUser.isAdmin()) { %>
-                        Welcome, Respected Administrator <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                        <span style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.03em; text-transform:uppercase;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            <span>Institutional Governance</span>
+                        </span>
                     <% } else if (authUser.isClubPresident()) { %>
-                        Welcome, President <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                        <span style="display:inline-flex; align-items:center; gap:5px; background:<%= authUser.getClubThemeColor() %>18; color:<%= authUser.getClubThemeColor() %>; border:1px solid <%= authUser.getClubThemeColor() %>44; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.03em; text-transform:uppercase;">
+                            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:<%= authUser.getClubThemeColor() %>;"></span>
+                            <span><%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %> Council Head</span>
+                        </span>
                     <% } else { %>
-                        Welcome back, <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                        <span style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.03em; text-transform:uppercase;">
+                            <span style="color:#2563eb;">⚡</span>
+                            <span>Engineering &amp; Developer Access</span>
+                        </span>
                     <% } %>
+                    <span style="font-size:0.78rem; color:#64748b; font-weight:600;">&bull; Lokmanya Tilak College of Engineering (Autonomous)</span>
                 <% } else { %>
-                    Discover Campus Events
+                    <span style="display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.03em; text-transform:uppercase;">
+                        <span>🎓 Campus Discovery</span>
+                    </span>
+                <% } %>
+            </div>
+
+            <h1 class="page-title" style="margin:2px 0 4px; font-size:1.85rem; font-weight:800; color:#082c50; line-height:1.2; letter-spacing:-0.02em;">
+                <% if (authUser != null) { %>
+                    Welcome back, <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                <% } else { %>
+                    Discover Campus Events &amp; Opportunities
                 <% } %>
             </h1>
-            <p class="page-subtitle">
+
+            <p class="page-subtitle" style="margin:0; font-size:0.85rem; color:#64748b;">
                 <% if (authUser != null) { %>
                     <% if (authUser.isAdmin()) { %>
-                        Browsing student event discovery portal with apex institutional authority &bull; LTCE Administration
+                        Browsing student event discovery portal with apex institutional authority &bull; LTCE Central Administration
                     <% } else if (authUser.isClubPresident()) { %>
-                        Official Leadership Session &bull; <%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %>
+                        Official Leadership Session &bull; <%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %> &bull; Academic Year 2026–27
                     <% } else { %>
-                        Verified Student Access &bull; <%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Student") %> (<%= util.SecurityUtil.escapeHtml(authUser.getYear() != null ? authUser.getYear() : "LTCE") %>)
+                        Department of <strong style="color:#082c50;"><%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Engineering") %></strong> &bull; Cohort: <strong style="color:#082c50;"><%= util.SecurityUtil.escapeHtml(authUser.getYear() != null ? authUser.getYear() : "TE") %></strong> (Div <%= util.SecurityUtil.escapeHtml(authUser.getDivision() != null ? authUser.getDivision() : "A") %>) &bull; PRN: <span style="font-family:monospace; font-weight:700; color:#2563eb;"><%= util.SecurityUtil.escapeHtml(authUser.getPrn() != null ? authUser.getPrn().toUpperCase() : "VERIFIED") %></span>
                     <% } %>
                 <% } else { %>
-                    Browse workshops, hackathons, and student activities across LTCE.
+                    Browse workshops, hackathons, seminars, and student activities across LTCE engineering departments.
                 <% } %>
             </p>
         </div>
 
         <% if (authUser != null) { %>
-            <div class="dashboard-quick-stats">
-                <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-secondary btn-sm" style="background:#fff; display:inline-flex; align-items:center; gap:6px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    My Passes: <strong style="color:var(--primary); margin-left:2px;"><%= regCount != null ? regCount : 0 %></strong>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-outline" style="border-radius:10px; font-weight:700; font-size:0.85rem; display:inline-flex; align-items:center; gap:8px; padding:10px 16px; background:#f8fafc; border:1px solid #cbd5e1; color:#082c50; transition:all 0.2s;" title="View all your registered event passes">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>My Passes:</span>
+                    <strong style="color:#2563eb; background:#eff6ff; padding:2px 8px; border-radius:6px; font-weight:800;"><%= regCount != null ? regCount : 0 %></strong>
                 </a>
-                <a href="<%= request.getContextPath() %>/saved-events" class="btn btn-secondary btn-sm" style="background:#fff; display:inline-flex; align-items:center; gap:6px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-                    Saved: <strong style="color:var(--danger); margin-left:2px;"><%= saveCount != null ? saveCount : 0 %></strong>
+                <a href="<%= request.getContextPath() %>/saved-events" class="btn btn-outline" style="border-radius:10px; font-weight:700; font-size:0.85rem; display:inline-flex; align-items:center; gap:8px; padding:10px 16px; background:#f8fafc; border:1px solid #cbd5e1; color:#082c50; transition:all 0.2s;" title="View all saved opportunities">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="#e11d48" stroke="#e11d48" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    <span>Saved:</span>
+                    <strong class="saved-count-val" style="color:#e11d48; background:#ffe4e6; padding:2px 8px; border-radius:6px; font-weight:800;"><%= saveCount != null ? saveCount : 0 %></strong>
                 </a>
             </div>
         <% } %>
@@ -108,7 +132,7 @@
                     <% if (authUser != null) { %>
                         <button type="button" class="btn btn-secondary btn-save-toggle <%= featured.isUserSaved() ? "saved" : "" %>" data-event-id="<%= featured.getId() %>">
                             <span class="save-icon"><%= featured.isUserSaved() ? "&#9829;" : "&#9825;" %></span>
-                            <span class="save-label"><%= featured.isUserSaved() ? "Saved" : "Save" %></span>
+                            <span class="save-label" data-unsaved-text="Save"><%= featured.isUserSaved() ? "Saved" : "Save" %></span>
                         </button>
                     <% } %>
                 </div>

@@ -174,7 +174,13 @@
             <nav class="desktop-nav" aria-label="Main Navigation">
                 <ul class="nav-links-list">
                     <li><a href="<%= cp %>/" class="nav-item <%= curUri.endsWith("/") || curUri.endsWith("index.jsp") ? "active" : "" %>">Home</a></li>
-                    <li><a href="<%= cp %>/dashboard" class="nav-item <%= (!curUri.contains("/admin/")) && (curUri.endsWith("/dashboard") || curUri.contains("/events") || curUri.contains("event-details")) ? "active" : "" %>">Explore Events</a></li>
+                    <li><a href="<%= cp %>/dashboard" class="nav-item <%= (!curUri.contains("/admin/")) && (!curUri.contains("saved")) && (curUri.contains("dashboard") || curUri.contains("/events") || curUri.contains("event-details")) ? "active" : "" %>" title="Discover Campus Events &amp; Hackathons">
+                        <svg class="nav-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                        </svg>
+                        <span>Explore Events</span>
+                    </a></li>
                     <li><a href="<%= cp %>/clubs.jsp" class="nav-item nav-clubs-item <%= curUri.contains("clubs") ? "active" : "" %>">
                         <svg class="nav-svg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>

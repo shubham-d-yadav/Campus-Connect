@@ -428,10 +428,11 @@ button {
     }
 
     .nav-item.active {
-        color: #38bdf8;
-        background: rgba(56, 189, 248, 0.12);
-        border-color: rgba(56, 189, 248, 0.28);
-        font-weight: 600;
+        color: #38bdf8 !important;
+        background: rgba(56, 189, 248, 0.14) !important;
+        border-color: rgba(56, 189, 248, 0.35) !important;
+        font-weight: 700 !important;
+        box-shadow: 0 0 16px rgba(56, 189, 248, 0.2) !important;
     }
 
     .nav-clubs-item {
@@ -3800,19 +3801,19 @@ input.search-input,
 
 /* Featured Card in Dashboard */
 .featured-card {
-    background-color: #040e1d;
+    background: linear-gradient(135deg, #071e3d 0%, #0d3b66 50%, #08284d 100%);
     background-image: 
-        radial-gradient(ellipse 75% 65% at 85% 15%, rgba(14, 165, 233, 0.22) 0%, transparent 65%),
-        radial-gradient(ellipse 65% 55% at 10% 85%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
-        linear-gradient(145deg, #040e1d 0%, #071930 45%, #0c274a 100%);
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.24) 0%, transparent 55%),
+        radial-gradient(circle at 12% 80%, rgba(99, 102, 241, 0.18) 0%, transparent 55%),
+        linear-gradient(135deg, #071e3d 0%, #0d3b66 50%, #08284d 100%);
     color: #ffffff;
-    border-radius: var(--radius-xl);
+    border-radius: 18px;
     overflow: hidden;
     margin-bottom: 2.25rem;
-    box-shadow: 0 20px 48px -10px rgba(3, 10, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    box-shadow: 0 20px 48px -10px rgba(7, 30, 61, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     display: grid;
     grid-template-columns: 1fr;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.28);
     position: relative;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
 }

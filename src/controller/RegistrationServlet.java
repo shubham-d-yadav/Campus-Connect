@@ -8,6 +8,7 @@ import model.Registration;
 import model.User;
 
 import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -20,6 +21,7 @@ import java.util.List;
  * RegistrationServlet manages student registrations, cancellations, and saved events.
  */
 @WebServlet(urlPatterns = {"/register-event", "/event/external-register", "/cancel-registration", "/my-registrations", "/saved-events", "/toggle-save"})
+@MultipartConfig
 public class RegistrationServlet extends HttpServlet {
 
     private final RegistrationDAO registrationDAO = new RegistrationDAO();
