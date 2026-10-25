@@ -182,72 +182,66 @@
     .form-grid-2 { grid-template-columns: 1fr; }
     .profile-header-card { padding: 1.5rem; }
 }
-.avatar-filter-bar {
+.role-avatar-section-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+.role-avatar-section-header {
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+.role-avatar-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--ltce-navy);
+    margin: 0 0 4px;
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 1.25rem;
-    overflow-x: auto;
-    padding: 4px 2px 8px;
-    scrollbar-width: none;
 }
-.avatar-filter-bar::-webkit-scrollbar { display: none; }
-.avatar-filter-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #475569;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all 0.18s ease;
+.role-avatar-sub {
+    font-size: 0.825rem;
+    color: #64748b;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin: 0;
 }
-.avatar-filter-pill:hover {
-    background: #e2e8f0;
-    color: #0f172a;
-    border-color: #94a3b8;
+.role-avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
 }
-.avatar-filter-pill.active {
-    background: #082c50;
-    color: #ffffff;
-    border-color: #082c50;
-    box-shadow: 0 4px 14px rgba(8, 44, 80, 0.22);
-}
-.avatar-filter-pill .pill-count {
-    font-size: 0.72rem;
-    padding: 1px 6px;
-    border-radius: 10px;
-    background: rgba(0,0,0,0.08);
-}
-.avatar-filter-pill.active .pill-count {
-    background: rgba(255,255,255,0.25);
-    color: #ffffff;
+@media (max-width: 576px) {
+    .role-avatar-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
 }
 .preset-avatar-card {
     border: 2px solid #e2e8f0;
     border-radius: 14px;
-    padding: 14px 10px 12px;
+    padding: 16px 12px 14px;
     text-align: center;
     cursor: pointer;
     background: #ffffff;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    min-height: 175px;
+    min-height: 165px;
+    width: 100%;
 }
 .preset-avatar-card:hover {
     border-color: #2563eb;
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.14);
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.12);
 }
 .preset-avatar-card.selected {
     border-color: #2563eb;
@@ -258,47 +252,38 @@
     width: 68px;
     height: 68px;
     border-radius: 50%;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     transition: transform 0.2s ease;
     object-fit: cover;
 }
 .preset-avatar-card:hover img {
-    transform: scale(1.08);
+    transform: scale(1.06);
 }
-.avatar-category-tag {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
-    font-size: 0.62rem;
+.preset-avatar-card .avatar-title {
+    font-size: 0.875rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    color: #0f172a;
+    line-height: 1.25;
+    margin-bottom: 3px;
+}
+.preset-avatar-card .avatar-sub {
+    font-size: 0.725rem;
+    color: #64748b;
+    font-weight: 500;
+}
+.preset-avatar-card .avatar-active-badge {
+    font-size: 0.7rem;
+    color: #2563eb;
+    font-weight: 800;
     text-transform: uppercase;
-    margin-bottom: 6px;
-}
-.avatar-tip-box {
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 0.825rem;
-    margin-bottom: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    line-height: 1.4;
-}
-.avatar-tip-box.governance {
+    margin-top: 8px;
     background: #eff6ff;
+    padding: 3px 10px;
+    border-radius: 12px;
     border: 1px solid #bfdbfe;
-    color: #1e40af;
-}
-.avatar-tip-box.leadership {
-    background: #fffbeb;
-    border: 1px solid #fef3c7;
-    color: #b45309;
-}
-.avatar-tip-box.student {
-    background: #faf5ff;
-    border: 1px solid #f3e8ff;
-    color: #6b21a8;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 </style>
 
@@ -722,141 +707,109 @@
 
             <!-- Preset Campus Avatars -->
             <div style="margin-bottom:2.25rem;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
-                    <div>
-                        <h4 style="font-size:1.1rem; font-weight:800; color:var(--ltce-navy); margin:0 0 3px;">Or Select from Preset Vector Avatars</h4>
-                        <p style="font-size:0.825rem; color:#64748b; margin:0;">Handcrafted, lightweight, high-definition vector personas for students, women in tech, chapter leads, and faculty.</p>
-                    </div>
+                <div style="margin-bottom:1.25rem;">
+                    <h4 style="font-size:1.25rem; font-weight:800; color:var(--ltce-navy); margin:0 0 4px; display:flex; align-items:center; gap:8px;">
+                        CampusConnect Avatars
+                    </h4>
+                    <p style="font-size:0.85rem; color:#64748b; margin:0;">Choose your avatar and represent your journey at LTCE</p>
                 </div>
 
-                <!-- Personalized Persona Tip based on User Role -->
-                <% if (pUser.isAdmin()) { %>
-                    <div class="avatar-tip-box governance">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                        <div><strong>Faculty Governance Persona:</strong> Explore the <em>Faculty &amp; Governance</em> collection for verified institutional authority seals, quill crests, and administrative badges.</div>
-                    </div>
-                <% } else if (pUser.isClubPresident()) { %>
-                    <div class="avatar-tip-box leadership">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                        <div><strong>Council Leader Persona:</strong> Check out the <em>Presidents &amp; Leadership</em> tier featuring gold laurel wreaths, hackathon championship trophies, and chapter compass crests.</div>
-                    </div>
-                <% } else { %>
-                    <div class="avatar-tip-box student">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                        <div><strong>Student Trendsetters:</strong> Choose your campus vibe from trending <em>Engineering &amp; Code</em> hackers or aesthetic <em>Women in Tech</em> diva avatars!</div>
-                    </div>
-                <% } %>
+                <%
+                    boolean isFaculty = pUser.isAdmin();
+                    boolean isPresident = pUser.isClubPresident();
 
-                <!-- Interactive Category Filter Tabs -->
-                <div class="avatar-filter-bar">
-                    <button type="button" class="avatar-filter-pill active" onclick="filterAvatarCategory('all', this)">
-                        <span>✨ All Personas</span>
-                        <span class="pill-count">26</span>
-                    </button>
-                    <button type="button" class="avatar-filter-pill" onclick="filterAvatarCategory('tech', this)">
-                        <span>🚀 Engineering &amp; Code</span>
-                        <span class="pill-count">6</span>
-                    </button>
-                    <button type="button" class="avatar-filter-pill" onclick="filterAvatarCategory('girls', this)">
-                        <span>💖 Women in Tech &amp; Aesthetic</span>
-                        <span class="pill-count">6</span>
-                    </button>
-                    <button type="button" class="avatar-filter-pill" onclick="filterAvatarCategory('leadership', this)">
-                        <span>👑 Presidents &amp; Leaders</span>
-                        <span class="pill-count">4</span>
-                    </button>
-                    <button type="button" class="avatar-filter-pill" onclick="filterAvatarCategory('governance', this)">
-                        <span>🏛️ Faculty &amp; Governance</span>
-                        <span class="pill-count">4</span>
-                    </button>
-                    <button type="button" class="avatar-filter-pill" onclick="filterAvatarCategory('classic', this)">
-                        <span>🎓 Classic Campus</span>
-                        <span class="pill-count">6</span>
-                    </button>
-                </div>
+                    String roleTitle = "";
+                    String roleSub = "";
+                    String[][] roleAvatars;
 
-                <!-- 26 Vector Avatars Grid -->
-                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(145px, 1fr)); gap:14px;" id="avatarGridContainer">
-                    <%
-                        String curPic = pUser.getProfilePicture() != null ? pUser.getProfilePicture() : "";
-                        String[][] avatarMatrix = {
-                            // 1. Engineering & Code (Trending for Students)
-                            {"avatar-cyber-hacker.svg", "Cyber Visor", "tech", "Terminal Hacker", "#059669", "#ecfdf5", "ENGINEERING"},
-                            {"avatar-ai-architect.svg", "Neural Core", "tech", "AI Synapse Mesh", "#7c3aed", "#f5f3ff", "ENGINEERING"},
-                            {"avatar-fullstack-ninja.svg", "Code Shinobi", "tech", "Full-Stack Stealth", "#dc2626", "#fef2f2", "ENGINEERING"},
-                            {"avatar-cloud-pilot.svg", "DevOps Aviator", "tech", "Cloud & Clusters", "#0284c7", "#f0f9ff", "ENGINEERING"},
-                            {"avatar-robotics-mechatron.svg", "Mechatron Ace", "tech", "Hardware & HUD", "#ea580c", "#fff7ed", "ENGINEERING"},
-                            {"avatar-quantum-cadet.svg", "Cosmo Voyager", "tech", "Space & Quantum", "#6366f1", "#eef2ff", "ENGINEERING"},
-
-                            // 2. Women in Tech & Aesthetic (Girls' Interests & Empowering)
-                            {"avatar-code-queen.svg", "Code Queen", "girls", "Coder & Crown", "#db2777", "#fdf2f8", "WOMEN IN TECH"},
-                            {"avatar-cyber-chic.svg", "Gamer Starlet", "girls", "Cat-Ear & Sparkle", "#ec4899", "#fdf2f8", "GIRLS IN TECH"},
-                            {"avatar-data-muse.svg", "Data Muse", "girls", "Crystal Enchantress", "#e11d48", "#fff1f2", "DATA SCIENCE"},
-                            {"avatar-design-queen.svg", "UI/UX Muse", "girls", "Vector & Stylus", "#8b5cf6", "#f5f3ff", "UI / UX DESIGN"},
-                            {"avatar-sakura-stem.svg", "Quantum Blossom", "girls", "Sakura & Orbit", "#be123c", "#ffe4e6", "STEM PIONEER"},
-                            {"avatar-byte-boss.svg", "Tech Starlet", "girls", "Visionary Leader", "#7c3aed", "#f3e8ff", "TECH LEADER"},
-
-                            // 3. Presidents, Council Leads & Campus Organizers
-                            {"avatar-council-commander.svg", "President Gold", "leadership", "Laurel & Shield", "#b45309", "#fffbeb", "COUNCIL HEAD"},
-                            {"avatar-trophy-titan.svg", "Hackathon MVP", "leadership", "Winner Trophy", "#d97706", "#fffbeb", "CHAMPION"},
-                            {"avatar-chapter-head.svg", "Vanguard Lead", "leadership", "Compass Rose", "#1d4ed8", "#eff6ff", "CHAPTER LEAD"},
-                            {"avatar-event-maestro.svg", "Stage Maestro", "leadership", "Event Conductor", "#c2410c", "#fff7ed", "ORGANIZER"},
-
-                            // 4. Faculty Coordinators & Admin / Governance
-                            {"avatar-faculty-governor.svg", "Academic Seal", "governance", "College Seal", "#082c50", "#f1f5f9", "FACULTY GOV"},
-                            {"avatar-chief-sentinel.svg", "Chief Sentinel", "governance", "Security & Key", "#047857", "#ecfdf5", "COMPLIANCE"},
-                            {"avatar-golden-torch.svg", "Torch of Wisdom", "governance", "Knowledge Flame", "#881337", "#fdf2f8", "ACADEMIC"},
-                            {"avatar-superadmin-core.svg", "Apex Authority", "governance", "Cybernetic Vault", "#0369a1", "#f0f9ff", "SUPER ADMIN"},
-
-                            // 5. Classic Campus Presets
-                            {"avatar-1.svg", "Campus Star", "classic", "Blue Star Crest", "#2563eb", "#eff6ff", "CLASSIC"},
-                            {"avatar-2.svg", "Tech Scholar", "classic", "Code Bracket", "#059669", "#ecfdf5", "CLASSIC"},
-                            {"avatar-3.svg", "Spark Leader", "classic", "Purple Lightning", "#7c3aed", "#f5f3ff", "CLASSIC"},
-                            {"avatar-4.svg", "Engineering", "classic", "Orange Gear", "#ea580c", "#fff7ed", "CLASSIC"},
-                            {"avatar-5.svg", "Academic Cap", "classic", "Navy Mortarboard", "#082c50", "#f1f5f9", "CLASSIC"},
-                            {"avatar-6.svg", "Blue Crest", "classic", "Cyan Ring", "#0284c7", "#f0f9ff", "CLASSIC"}
+                    if (isFaculty) {
+                        roleTitle = "Faculty Avatars • 6 Avatars";
+                        roleSub = "Guide • Support • Build Better";
+                        roleAvatars = new String[][] {
+                            {"avatar-fac-scholar.svg", "Research Scholar", "Knowledge & Discovery"},
+                            {"avatar-fac-mentor.svg", "Mentor Mind", "Guide & Support"},
+                            {"avatar-fac-lab.svg", "Lab Supervisor", "Research & Labs"},
+                            {"avatar-fac-project.svg", "Project Mentor", "Build & Support"},
+                            {"avatar-fac-compliance.svg", "Compliance Officer", "Policy & Ethics"},
+                            {"avatar-fac-reviewer.svg", "Technical Reviewer", "Quality & Standards"}
                         };
+                    } else if (isPresident) {
+                        roleTitle = "President Avatars • 8 Avatars";
+                        roleSub = "Lead • Organize • Create Impact";
+                        roleAvatars = new String[][] {
+                            {"avatar-pres-leader.svg", "Campus Leader", "Vision & Strategy"},
+                            {"avatar-pres-event.svg", "Event Architect", "Plan & Execute"},
+                            {"avatar-pres-catalyst.svg", "Team Catalyst", "Together We Build"},
+                            {"avatar-pres-comm.svg", "Communication Lead", "Connect & Support"},
+                            {"avatar-pres-academic.svg", "Academic Leader", "Guide & Support"},
+                            {"avatar-pres-innovation.svg", "Innovation Guide", "Ideas & Impact"},
+                            {"avatar-pres-mentor.svg", "Project Mentor", "Build & Support"},
+                            {"avatar-pres-dept.svg", "Department Head", "Administration"}
+                        };
+                    } else {
+                        roleTitle = "Student Avatars • 12 Avatars";
+                        roleSub = "Learn • Explore • Grow";
+                        roleAvatars = new String[][] {
+                            {"avatar-student-code.svg", "Code Champion", "Build & Solve"},
+                            {"avatar-student-ai.svg", "AI Explorer", "Think Beyond"},
+                            {"avatar-student-data.svg", "Data Analyst", "Find Patterns"},
+                            {"avatar-student-innovation.svg", "Innovation Seeker", "Ideas to Impact"},
+                            {"avatar-student-leader.svg", "Campus Leader", "Lead & Inspire"},
+                            {"avatar-student-hackathon.svg", "Hackathon Enthusiast", "Code. Compete. Win."},
+                            {"avatar-student-creative.svg", "Creative Mind", "Design & Express"},
+                            {"avatar-student-knowledge.svg", "Knowledge Seeker", "Learn Always"},
+                            {"avatar-student-guardian.svg", "Tech Guardian", "Secure & Build"},
+                            {"avatar-student-startup.svg", "Startup Dreamer", "Build the Future"},
+                            {"avatar-student-social.svg", "Social Connector", "Connect & Collaborate"},
+                            {"avatar-student-eco.svg", "Eco Warrior", "Greener Tomorrow"}
+                        };
+                    }
 
-                        for (int i = 0; i < avatarMatrix.length; i++) {
-                            String pFile = avatarMatrix[i][0];
-                            String pLbl = avatarMatrix[i][1];
-                            String pCat = avatarMatrix[i][2];
-                            String pSub = avatarMatrix[i][3];
-                            String pTagColor = avatarMatrix[i][4];
-                            String pTagBg = avatarMatrix[i][5];
-                            String pTagText = avatarMatrix[i][6];
-                            boolean isSel = curPic.equals(pFile);
-                    %>
-                        <div class="avatar-grid-item" data-category="<%= pCat %>">
-                            <form action="<%= cp %>/profile" method="post" style="margin:0; height:100%;">
-                                <input type="hidden" name="action" value="update_profile">
-                                <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
-                                <input type="hidden" name="name" value="<%= SecurityUtil.escapeHtml(pUser.getName()) %>">
-                                <input type="hidden" name="department" value="<%= SecurityUtil.escapeHtml(pUser.getDepartment()) %>">
-                                <input type="hidden" name="academicYear" value="<%= SecurityUtil.escapeHtml(pUser.getYear()) %>">
-                                <input type="hidden" name="division" value="<%= SecurityUtil.escapeHtml(pUser.getDivision()) %>">
-                                <input type="hidden" name="phone" value="<%= SecurityUtil.escapeHtml(pUser.getPhone()) %>">
-                                <input type="hidden" name="prn" value="<%= SecurityUtil.escapeHtml(pUser.getPrn()) %>">
-                                <input type="hidden" name="presetAvatar" value="<%= pFile %>">
+                    String curPic = pUser.getProfilePicture() != null ? pUser.getProfilePicture() : "";
+                %>
 
-                                <button type="submit" class="preset-avatar-card <%= isSel ? "selected" : "" %>" style="width:100%;" title="Select <%= pLbl %> Persona">
-                                    <span class="avatar-category-tag" style="background:<%= pTagBg %>; color:<%= pTagColor %>; border:1px solid <%= pTagColor %>33;">
-                                        <%= pTagText %>
-                                    </span>
-                                    <img src="<%= cp %>/images/avatars/<%= pFile %>" alt="<%= pLbl %>" loading="lazy">
-                                    <div>
-                                        <div style="font-size:0.825rem; font-weight:800; color:#1e293b; line-height:1.2; margin-bottom:2px;"><%= pLbl %></div>
-                                        <div style="font-size:0.7rem; color:#64748b; font-weight:500;"><%= pSub %></div>
-                                    </div>
-                                    <% if (isSel) { %>
-                                        <div style="font-size:0.68rem; color:#2563eb; font-weight:800; text-transform:uppercase; margin-top:6px; background:#eff6ff; padding:2px 8px; border-radius:6px; border:1px solid #bfdbfe;">
-                                            &#10003; Active Persona
+                <div class="role-avatar-section-card">
+                    <div class="role-avatar-section-header">
+                        <div class="role-avatar-title"><%= roleTitle %></div>
+                        <div class="role-avatar-sub"><%= roleSub %></div>
+                    </div>
+
+                    <div class="role-avatar-grid" id="roleAvatarGrid">
+                        <%
+                            for (int i = 0; i < roleAvatars.length; i++) {
+                                String pFile = roleAvatars[i][0];
+                                String pLbl = roleAvatars[i][1];
+                                String pSub = roleAvatars[i][2];
+                                boolean isSel = curPic.equals(pFile) || (pFile.equals("avatar-student-code.svg") && curPic.equals("avatar-2.svg"));
+                        %>
+                            <div class="avatar-grid-item">
+                                <form action="<%= cp %>/profile" method="post" style="margin:0; height:100%;">
+                                    <input type="hidden" name="action" value="update_profile">
+                                    <input type="hidden" name="csrfToken" value="<%= csrfToken %>">
+                                    <input type="hidden" name="name" value="<%= SecurityUtil.escapeHtml(pUser.getName()) %>">
+                                    <input type="hidden" name="department" value="<%= SecurityUtil.escapeHtml(pUser.getDepartment()) %>">
+                                    <input type="hidden" name="academicYear" value="<%= SecurityUtil.escapeHtml(pUser.getYear()) %>">
+                                    <input type="hidden" name="division" value="<%= SecurityUtil.escapeHtml(pUser.getDivision()) %>">
+                                    <input type="hidden" name="phone" value="<%= SecurityUtil.escapeHtml(pUser.getPhone()) %>">
+                                    <input type="hidden" name="prn" value="<%= SecurityUtil.escapeHtml(pUser.getPrn()) %>">
+                                    <input type="hidden" name="presetAvatar" value="<%= pFile %>">
+
+                                    <button type="submit" class="preset-avatar-card <%= isSel ? "selected" : "" %>" title="Select <%= pLbl %> Persona">
+                                        <img src="<%= cp %>/images/avatars/<%= pFile %>" alt="<%= pLbl %>" loading="lazy">
+                                        <div>
+                                            <div class="avatar-title"><%= pLbl %></div>
+                                            <div class="avatar-sub"><%= pSub %></div>
                                         </div>
-                                    <% } %>
-                                </button>
-                            </form>
-                        </div>
-                    <% } %>
+                                        <% if (isSel) { %>
+                                            <div class="avatar-active-badge">
+                                                &#10003; Active
+                                            </div>
+                                        <% } %>
+                                    </button>
+                                </form>
+                            </div>
+                        <% } %>
+                    </div>
                 </div>
             </div>
 
@@ -1017,22 +970,6 @@ window.addEventListener('DOMContentLoaded', function() {
         switchProfileTab(hash);
     }
 });
-
-// Live file selection from camera icon in hero card
-function filterAvatarCategory(cat, btn) {
-    var pills = document.querySelectorAll('.avatar-filter-pill');
-    pills.forEach(function(b) { b.classList.remove('active'); });
-    if (btn) btn.classList.add('active');
-
-    var items = document.querySelectorAll('.avatar-grid-item');
-    items.forEach(function(item) {
-        if (cat === 'all' || item.getAttribute('data-category') === cat) {
-            item.style.display = '';
-        } else {
-            item.style.display = 'none';
-        }
-    });
-}
 
 function onDirectAvatarSelected(input) {
     if (input.files && input.files[0]) {

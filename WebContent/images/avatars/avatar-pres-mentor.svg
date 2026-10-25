@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    
+    <!-- Board Base -->
+    <rect x="28" y="26" width="44" height="52" rx="5" stroke-width="2.5" />
+    <!-- Top Clip -->
+    <path d="M40 26 V23 C40 21 42 20 44 20 H56 C58 20 60 21 60 23 V26" stroke-width="2.5" />
+    <!-- Checklist items with checks -->
+    <polyline points="35 39 38 42 45 35" stroke-width="2" />
+    <line x1="49" y1="40" x2="63" y2="40" stroke-width="2" />
+    <polyline points="35 51 38 54 45 47" stroke-width="2" />
+    <line x1="49" y1="52" x2="63" y2="52" stroke-width="2" />
+    <polyline points="35 63 38 66 45 59" stroke-width="2" />
+    <line x1="49" y1="64" x2="63" y2="64" stroke-width="2" />
+
+  </g>
+</svg>

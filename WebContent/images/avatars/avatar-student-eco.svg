@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    
+    <!-- Seedling curved stem -->
+    <path d="M50 74 C50 56 46 44 38 35" stroke-width="3" />
+    <path d="M48 52 C54 44 64 38 72 37" stroke-width="3" />
+    <!-- Left Leaf -->
+    <path d="M38 35 C28 35 24 45 28 53 C34 57 44 51 44 43 C44 38 42 35 38 35 Z" fill="#ffffff" stroke="none" />
+    <!-- Right Leaf -->
+    <path d="M72 37 C72 47 62 55 52 51 C48 45 54 35 62 33 C67 33 70 35 72 37 Z" fill="#ffffff" stroke="none" />
+    <!-- Soil base mound -->
+    <path d="M34 74 C42 71 58 71 66 74" stroke-width="3" />
+
+  </g>
+</svg>

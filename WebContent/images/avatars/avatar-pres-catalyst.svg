@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    
+    <!-- Left Arm & Sleeve -->
+    <path d="M18 55 L28 45 L36 50 L26 62 Z" stroke-width="2" fill="#ffffff" fill-opacity="0.2" />
+    <!-- Right Arm & Sleeve -->
+    <path d="M82 55 L72 45 L64 50 L74 62 Z" stroke-width="2" fill="#ffffff" fill-opacity="0.2" />
+    <!-- Handshake Fingers & Grip -->
+    <path d="M36 50 L46 41 C49 38 54 39 57 43 L63 50 L53 59 C50 62 45 61 42 58 Z" stroke-width="2.5" />
+    <path d="M45 48 L56 57" stroke-width="2.5" />
+    <path d="M49 52 L59 60" stroke-width="2.5" />
+    <path d="M42 56 L49 63" stroke-width="2" />
+
+  </g>
+</svg>
