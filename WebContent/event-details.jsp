@@ -10,7 +10,7 @@
 %>
 <jsp:include page="includes/header.jsp" />
 
-<div class="container">
+<div class="container" style="padding-top: 1.5rem; padding-bottom: 3.5rem;">
 
     <!-- Breadcrumb & Back Link -->
     <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">

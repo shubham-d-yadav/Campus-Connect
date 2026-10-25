@@ -11,7 +11,7 @@
 %>
 <jsp:include page="../includes/header.jsp" />
 
-<div class="container" style="max-width: 840px;">
+<div class="container" style="max-width: 840px; padding-top: 1.75rem; padding-bottom: 3.5rem;">
 
     <div style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between;">
         <a href="<%= request.getContextPath() %>/admin/dashboard" style="display:inline-flex; align-items:center; gap:6px; font-weight:600; font-size:0.9rem;">

@@ -75,7 +75,7 @@
 }
 </style>
 
-<div class="container">
+<div class="container" style="padding-top: 1.75rem; padding-bottom: 3.5rem;">
 
     <!-- Admin Top Banner / Executive Command Hub Hero -->
     <div style="position:relative; overflow:hidden; background: linear-gradient(135deg, #071e3d 0%, #0d2d56 50%, #082142 100%); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 1.85rem 2.25rem; margin-bottom: 1.75rem; box-shadow: 0 16px 36px -8px rgba(8, 44, 80, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem; color:#ffffff;">

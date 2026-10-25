@@ -21,7 +21,7 @@
 %>
 <jsp:include page="includes/header.jsp" />
 
-<div class="container">
+<div class="container" style="padding-top: 1.75rem; padding-bottom: 3.5rem;">
 
     <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
         <div>

@@ -103,7 +103,7 @@
 %>
 <jsp:include page="includes/header.jsp" />
 
-<div class="container">
+<div class="container" style="padding-top: 1.75rem; padding-bottom: 3.5rem;">
 
     <!-- Header Section -->
     <div style="margin-bottom: 1.75rem;">

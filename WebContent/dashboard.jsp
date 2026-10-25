@@ -26,7 +26,7 @@
 %>
 <jsp:include page="includes/header.jsp" />
 
-<div class="container" style="padding-top: 1.5rem;">
+<div class="container" style="padding-top: 1.75rem; padding-bottom: 3.5rem;">
 
     <!-- Welcome & Quick Stat Section (Student Executive Command Strip) -->
     <div class="student-hero-banner" style="position:relative; overflow:hidden; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.6rem 2rem; margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(8, 44, 80, 0.04); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
