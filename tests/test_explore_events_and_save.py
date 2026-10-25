@@ -48,12 +48,14 @@ def main():
         "Featured card must use rich Imperial Navy gradient in style.css"
     print("PASS 2: Featured card background updated from pitch black to rich Imperial Navy gradient!")
 
-    # Must have student-hero-banner with breathing room
+    # Must have student-hero-banner with clean design (no unwanted developer badge or cohort/PRN clutter)
     assert "student-hero-banner" in dash_html, "student-hero-banner missing in dashboard.jsp"
-    assert "Engineering &amp; Developer Access" in dash_html or "Engineering & Developer Access" in dash_html, \
-        "Engineering & Developer Access cohort badge missing in dashboard"
+    assert "Engineering &amp; Developer Access" not in dash_html and "Engineering & Developer Access" not in dash_html, \
+        "Engineering & Developer Access badge must be removed from dashboard"
+    assert "Cohort:" not in dash_html and "PRN:" not in dash_html, \
+        "Cohort and PRN text must be removed from dashboard subtitle"
     assert 'class="saved-count-val"' in dash_html, "saved-count-val element missing in dashboard"
-    print("PASS 3: Student executive command strip with developer cohort badge verified!")
+    print("PASS 3: Clean, uncluttered student header verified without cohort/PRN clutter!")
 
     # 2. CHECK ACTIVE STATES ON OTHER PAGES (NO CONFLICTS)
     # On /clubs.jsp

@@ -45,10 +45,9 @@
                             <span><%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %> Council Head</span>
                         </span>
                     <% } else { %>
-                        <span style="display:inline-flex; align-items:center; gap:5px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.03em; text-transform:uppercase;">
-                            <span style="color:#2563eb;">⚡</span>
-                            <span>Engineering &amp; Developer Access</span>
-                        </span>
+                    <span style="display:inline-flex; align-items:center; gap:5px; background:#f0f7ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.03em; text-transform:uppercase;">
+                        <span>🎓 Student Portal</span>
+                    </span>
                     <% } %>
                     <span style="font-size:0.78rem; color:#64748b; font-weight:600;">&bull; Lokmanya Tilak College of Engineering (Autonomous)</span>
                 <% } else { %>
@@ -73,7 +72,7 @@
                     <% } else if (authUser.isClubPresident()) { %>
                         Official Leadership Session &bull; <%= util.SecurityUtil.escapeHtml(authUser.getClubName()) %> &bull; Academic Year 2026–27
                     <% } else { %>
-                        Department of <strong style="color:#082c50;"><%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Engineering") %></strong> &bull; Cohort: <strong style="color:#082c50;"><%= util.SecurityUtil.escapeHtml(authUser.getYear() != null ? authUser.getYear() : "TE") %></strong> (Div <%= util.SecurityUtil.escapeHtml(authUser.getDivision() != null ? authUser.getDivision() : "A") %>) &bull; PRN: <span style="font-family:monospace; font-weight:700; color:#2563eb;"><%= util.SecurityUtil.escapeHtml(authUser.getPrn() != null ? authUser.getPrn().toUpperCase() : "VERIFIED") %></span>
+                        Department of <strong style="color:#082c50;"><%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "Engineering") %></strong> &bull; Discover upcoming workshops, hackathons, seminars, and campus activities.
                     <% } %>
                 <% } else { %>
                     Browse workshops, hackathons, seminars, and student activities across LTCE engineering departments.
