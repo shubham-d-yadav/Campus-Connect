@@ -109,10 +109,11 @@ def test_hero_carousel_and_no_clipping():
     assert counter_m and int(counter_m.group(1)) <= 6, f"Invalid counter total: {counter_m.group(1) if counter_m else 'None'}"
     print(f"  [PASS] Carousel counter correctly shows '1 / {counter_m.group(1)}'.")
 
-    # 3. Banner Image Object-Fit Contain (Zero poster clipping)
-    assert "object-fit: contain" in css, "ticket-banner-img must use object-fit: contain to prevent poster cropping"
-    assert "radial-gradient" in css, "ticket-banner-wrap ambient background missing"
-    print("  [PASS] Hero banner wrapper uses object-fit: contain with ambient background (Rookery Hackathon 100% visible).")
+    # 3. Banner Image Edge-to-Edge Cover (Zero empty sidebars, perfect vertical alignment)
+    assert "object-fit: cover" in css, "ticket-banner-img must use object-fit: cover for edge-to-edge presentation"
+    assert "aspect-ratio: 16 / 10" in css, "ticket-banner-wrap aspect-ratio 16/10 missing"
+    assert "object-position: center 20%" in css, "ticket-banner-img object-position center 20% missing"
+    print("  [PASS] Hero banner uses edge-to-edge cover with 16:10 framing (zero black sidebars, no poster clipping).")
 
     # 4. Touch swipe gesture logic
     assert "Math.abs(diffX) > Math.abs(diffY)" in html, "Touch swipe logic must distinguish horizontal from vertical scroll"

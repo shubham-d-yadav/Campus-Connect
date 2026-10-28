@@ -143,7 +143,7 @@
                                      data-past="<%= ev.isPastEvent() %>">
                                     <a href="<%= cp %>/event-details?id=<%= ev.getId() %>" class="ticket-banner-wrap" style="display:block;">
                                         <img src="<%= cp %>/images/<%= ev.getImage() %>" alt="<%= util.SecurityUtil.escapeHtml(ev.getTitle()) %>" 
-                                             class="ticket-banner-img" 
+                                             class="ticket-banner-img" draggable="false" 
                                              <%= (slideIdx == 0) ? "fetchpriority=\"high\" decoding=\"async\"" : "loading=\"lazy\" decoding=\"async\"" %>
                                              onerror="this.src='<%= cp %>/images/default_event.jpg'">
                                         <span class="ticket-badge-cat"><%= ev.getCategory() %></span>
@@ -591,10 +591,21 @@
         let touchStartY = 0;
         let touchEndX = 0;
         let touchEndY = 0;
+        let isSwipingHero = false;
+        ticketCard.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                if (isSwipingHero) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    isSwipingHero = false;
+                }
+            });
+        });
         ticketCard.addEventListener('touchstart', function(e) {
             if (e.touches && e.touches.length > 0) {
                 touchStartX = e.touches[0].clientX;
                 touchStartY = e.touches[0].clientY;
+                isSwipingHero = false;
             }
         }, { passive: true });
         ticketCard.addEventListener('touchend', function(e) {
@@ -603,7 +614,9 @@
                 touchEndY = e.changedTouches[0].clientY;
                 const diffX = touchEndX - touchStartX;
                 const diffY = touchEndY - touchStartY;
-                if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
+                if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY) * 1.2) {
+                    isSwipingHero = true;
+                    setTimeout(function() { isSwipingHero = false; }, 350);
                     if (diffX < 0) {
                         window.changeHeroSlide(1);
                     } else {
