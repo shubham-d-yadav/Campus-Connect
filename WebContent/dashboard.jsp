@@ -226,8 +226,8 @@
                  data-dept="<%= util.SecurityUtil.escapeHtml(e.getDepartment().toLowerCase()) %>"
                  data-year="<%= util.SecurityUtil.escapeHtml(e.getEligibleYear().toLowerCase()) %>">
 
-                <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" class="event-card-media" style="display:block;">
-                    <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(e.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
+                <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" class="event-card-media skeleton-shimmer" style="display:block;">
+                    <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(e.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" class="img-loading" onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
                     <span class="event-type-badge"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span>
                     <% if (e.isExternalForm()) { %>
                         <span style="position:absolute; bottom:10px; left:10px; background:rgba(15,23,42,0.85); color:#60a5fa; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(96,165,250,0.3); z-index:2;">

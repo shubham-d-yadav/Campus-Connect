@@ -125,6 +125,9 @@ public class RegisterServlet extends HttpServlet {
         boolean success = userDAO.register(newUser);
 
         if (success) {
+            // Non-blocking asynchronous welcome email dispatch
+            util.EmailService.sendWelcomeEmail(newUser.getEmail(), newUser.getName(), newUser.getPrn(), newUser.getDepartment());
+
             // Session Fixation Defense: Invalidate previous session and generate fresh ID
             HttpSession oldSession = req.getSession(false);
             if (oldSession != null) {

@@ -6285,3 +6285,132 @@ input.search-input,
     overflow: hidden;
     animation: zoomIn 0.18s ease-out;
 }
+
+/* ==========================================================================
+   YouTube / MNC-Grade Skeleton Shimmer Loading Engine
+   ========================================================================== */
+@keyframes CCShimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.skeleton-shimmer {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.04) 0%,
+        rgba(255, 255, 255, 0.12) 35%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(255, 255, 255, 0.12) 65%,
+        rgba(255, 255, 255, 0.04) 100%
+    );
+    background-size: 250% 100%;
+    animation: CCShimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+[data-theme="light"] .skeleton-shimmer,
+.light-theme .skeleton-shimmer,
+body:not([data-theme="dark"]) .skeleton-shimmer {
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.04) 0%,
+        rgba(0, 0, 0, 0.08) 35%,
+        rgba(0, 0, 0, 0.15) 50%,
+        rgba(0, 0, 0, 0.08) 65%,
+        rgba(0, 0, 0, 0.04) 100%
+    );
+    background-size: 250% 100%;
+    animation: CCShimmer 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.skeleton-card {
+    background: var(--bg-surface, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--radius-lg, 16px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 380px;
+    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.1));
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 0.25s ease;
+}
+
+.skeleton-media {
+    aspect-ratio: 16 / 9;
+    min-height: 175px;
+    width: 100%;
+}
+
+.skeleton-card-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.skeleton-pill {
+    height: 18px;
+    width: 90px;
+    border-radius: 9999px;
+}
+
+.skeleton-title {
+    height: 24px;
+    width: 80%;
+    border-radius: 6px;
+}
+
+.skeleton-desc {
+    height: 14px;
+    width: 100%;
+    border-radius: 4px;
+}
+
+.skeleton-desc.short {
+    width: 60%;
+}
+
+.skeleton-meta-row {
+    display: flex;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+
+.skeleton-meta-badge {
+    height: 14px;
+    width: 75px;
+    border-radius: 4px;
+}
+
+.skeleton-footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.skeleton-btn-block {
+    height: 36px;
+    width: 100%;
+    border-radius: 8px;
+}
+
+/* Progressive Image Loading State for 3G / Slow Network Resilience */
+.img-loading {
+    opacity: 0;
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.img-loaded {
+    opacity: 1;
+}

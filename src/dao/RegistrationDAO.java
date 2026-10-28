@@ -211,6 +211,32 @@ public class RegistrationDAO {
     }
 
     /**
+     * Retrieves a single registration record for a specific user and event.
+     */
+    public Registration getRegistration(int userId, int eventId) {
+        String sql = "SELECT id, user_id, event_id, registered_at, status FROM registrations WHERE user_id = ? AND event_id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setInt(2, eventId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    Registration reg = new Registration();
+                    reg.setId(rs.getInt("id"));
+                    reg.setUserId(rs.getInt("user_id"));
+                    reg.setEventId(rs.getInt("event_id"));
+                    try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
+                    reg.setStatus(rs.getString("status"));
+                    return reg;
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[RegistrationDAO.getRegistration] " + e.getMessage());
+        }
+        return null;
+    }
+
+    /**
      * Retrieves paginated registrations made by a particular student.
      */
     public List<Registration> getRegistrationsByUser(int userId, int page, int pageSize) {

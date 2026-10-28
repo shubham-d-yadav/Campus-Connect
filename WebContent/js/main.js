@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initSaveButtons();
     initFormValidation();
     initShareButtons();
+    initSkeletonPreloaders();
 });
 
 /**
@@ -391,3 +392,61 @@ function filterByClub(clubName) {
     }
 }
 
+
+
+/**
+ * YouTube / MNC-Grade Skeleton Shimmer Preloader Engine
+ * Handles slow 3G network conditions, prevents Cumulative Layout Shift (CLS),
+ * and provides continuous user engagement while images and resources stream.
+ */
+function initSkeletonPreloaders() {
+    const cardMediaList = document.querySelectorAll('.event-card-media, .club-card-banner, .featured-card');
+    cardMediaList.forEach(wrap => {
+        const img = wrap.querySelector('img');
+        if (!img) return;
+
+        if (!img.complete) {
+            wrap.classList.add('skeleton-shimmer');
+            img.classList.add('img-loading');
+
+            const onImgFinish = function() {
+                wrap.classList.remove('skeleton-shimmer');
+                img.classList.remove('img-loading');
+                img.classList.add('img-loaded');
+            };
+
+            img.addEventListener('load', onImgFinish, { once: true });
+            img.addEventListener('error', onImgFinish, { once: true });
+        } else {
+            img.classList.add('img-loaded');
+        }
+    });
+}
+
+/**
+ * Global utility to generate YouTube-style skeleton shimmer cards dynamically
+ */
+window.renderSkeletonCards = function(count) {
+    let html = '';
+    const n = count || 6;
+    for (let i = 0; i < n; i++) {
+        html += '<div class="skeleton-card" aria-hidden="true">'
+            + '<div class="skeleton-media skeleton-shimmer"></div>'
+            + '<div class="skeleton-card-body">'
+            + '<div class="skeleton-pill skeleton-shimmer"></div>'
+            + '<div class="skeleton-title skeleton-shimmer"></div>'
+            + '<div class="skeleton-desc skeleton-shimmer"></div>'
+            + '<div class="skeleton-desc short skeleton-shimmer"></div>'
+            + '<div class="skeleton-meta-row">'
+            + '<div class="skeleton-meta-badge skeleton-shimmer"></div>'
+            + '<div class="skeleton-meta-badge skeleton-shimmer"></div>'
+            + '</div>'
+            + '<div class="skeleton-footer-bar">'
+            + '<div class="skeleton-pill skeleton-shimmer" style="width:70px;"></div>'
+            + '<div class="skeleton-pill skeleton-shimmer" style="width:85px;"></div>'
+            + '</div>'
+            + '</div>'
+            + '</div>';
+    }
+    return html;
+};

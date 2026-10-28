@@ -52,8 +52,14 @@ public class SecurityHeadersFilter implements Filter {
             // Restrict access to sensitive device APIs
             res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 
+            // Anti-Flash / Cross-Domain policy hardening
+            res.setHeader("X-Permitted-Cross-Domain-Policies", "none");
+
+            // Cross-Origin Opener Policy to prevent window.opener attacks
+            res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+
             // Content Security Policy (CSP): Restricts origins for scripts, styles, fonts, frames, and forms
-            res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-ancestors 'self'; form-action 'self';");
+            res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'self'; form-action 'self' https://docs.google.com https://forms.gle;");
 
             // Prevent stale browser caching on dynamic HTML/JSP routes so page refresh immediately pulls fresh content
             String uri = req.getRequestURI();

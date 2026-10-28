@@ -118,6 +118,11 @@ public class RegistrationServlet extends HttpServlet {
             }
             int result = registrationDAO.registerUser(currentUser.getId(), eventId);
             if (result == 1) {
+                // Non-blocking asynchronous dispatch of registration confirmation email
+                Registration newReg = registrationDAO.getRegistration(currentUser.getId(), eventId);
+                int regId = (newReg != null) ? newReg.getId() : eventId;
+                util.EmailService.sendRegistrationConfirmation(currentUser.getEmail(), currentUser.getName(), targetEvent, regId);
+
                 resp.sendRedirect(req.getContextPath() + "/event-details?id=" + eventId + "&status=registered_success");
             } else if (result == 0) {
                 resp.sendRedirect(req.getContextPath() + "/event-details?id=" + eventId + "&status=already_registered");
@@ -127,7 +132,12 @@ public class RegistrationServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/event-details?id=" + eventId + "&status=error");
             }
         } else if ("/cancel-registration".equals(servletPath)) {
-            registrationDAO.cancelRegistration(currentUser.getId(), eventId);
+            Event cancelEvent = eventDAO.getEventById(eventId, currentUser.getId());
+            boolean wasCancelled = registrationDAO.cancelRegistration(currentUser.getId(), eventId);
+            if (wasCancelled && cancelEvent != null) {
+                // Non-blocking asynchronous dispatch of cancellation notice
+                util.EmailService.sendRegistrationCancellation(currentUser.getEmail(), currentUser.getName(), cancelEvent);
+            }
             String referer = req.getHeader("referer");
             if (referer != null && referer.contains("my-registrations")) {
                 resp.sendRedirect(req.getContextPath() + "/my-registrations?status=cancelled");

@@ -90,19 +90,26 @@ public class DBConnection {
             mysqlConfig.setUsername(getMysqlUser());
             mysqlConfig.setPassword(getMysqlPassword());
             mysqlConfig.setDriverClassName(MYSQL_DRIVER);
-            mysqlConfig.setMaximumPoolSize(20);
-            mysqlConfig.setMinimumIdle(5);
-            mysqlConfig.setConnectionTimeout(3000);
+            mysqlConfig.setMaximumPoolSize(35);
+            mysqlConfig.setMinimumIdle(10);
+            mysqlConfig.setConnectionTimeout(5000);
+            mysqlConfig.setValidationTimeout(2000);
             mysqlConfig.setIdleTimeout(300000);
             mysqlConfig.setMaxLifetime(1800000);
             mysqlConfig.setLeakDetectionThreshold(10000);
             mysqlConfig.setPoolName("CampusConnect-MySQL-Pool");
             
-            // MySQL specific high-performance optimizations
+            // Enterprise MySQL high-concurrency optimizations
             mysqlConfig.addDataSourceProperty("cachePrepStmts", "true");
-            mysqlConfig.addDataSourceProperty("prepStmtCacheSize", "250");
+            mysqlConfig.addDataSourceProperty("prepStmtCacheSize", "500");
             mysqlConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
             mysqlConfig.addDataSourceProperty("useServerPrepStmts", "true");
+            mysqlConfig.addDataSourceProperty("useLocalSessionState", "true");
+            mysqlConfig.addDataSourceProperty("rewriteBatchedStatements", "true");
+            mysqlConfig.addDataSourceProperty("cacheResultSetMetadata", "true");
+            mysqlConfig.addDataSourceProperty("cacheServerConfiguration", "true");
+            mysqlConfig.addDataSourceProperty("elideSetAutoCommits", "true");
+            mysqlConfig.addDataSourceProperty("maintainTimeStats", "false");
 
             HikariDataSource ds = new HikariDataSource(mysqlConfig);
             try (Connection conn = ds.getConnection()) {
@@ -134,9 +141,9 @@ public class DBConnection {
             h2Config.setUsername(H2_USER);
             h2Config.setPassword(H2_PASSWORD);
             h2Config.setDriverClassName(H2_DRIVER);
-            h2Config.setMaximumPoolSize(20);
-            h2Config.setMinimumIdle(5);
-            h2Config.setConnectionTimeout(3000);
+            h2Config.setMaximumPoolSize(30);
+            h2Config.setMinimumIdle(8);
+            h2Config.setConnectionTimeout(5000);
             h2Config.setIdleTimeout(300000);
             h2Config.setMaxLifetime(1800000);
             h2Config.setPoolName("CampusConnect-H2-Pool");

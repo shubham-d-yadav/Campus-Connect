@@ -244,6 +244,8 @@ public class ProfileServlet extends HttpServlet {
 
         boolean success = userDAO.changeUserPassword(sessionUser.getId(), currentPassword.trim(), newPassword.trim());
         if (success) {
+            // Non-blocking asynchronous security alert dispatch
+            util.EmailService.sendPasswordChangedAlert(sessionUser.getEmail(), sessionUser.getName(), util.SecurityUtil.getClientIp(req));
             AuditDAO.log(sessionUser.getId(), "PASSWORD_CHANGED", "User successfully changed password via profile settings", req.getRemoteAddr());
             resp.sendRedirect(req.getContextPath() + "/profile?msg=password_changed#security");
         } else {

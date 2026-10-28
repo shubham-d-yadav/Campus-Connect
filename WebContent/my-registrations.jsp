@@ -48,10 +48,11 @@
             <% for (Registration r : registrations) { %>
                 <div class="pass-ticket-card">
                     <div class="pass-ticket-main">
-                        <div class="pass-ticket-img-wrap">
+                        <div class="pass-ticket-img-wrap skeleton-shimmer">
                             <img src="<%= request.getContextPath() %>/images/<%= r.getEventImage() %>" alt="<%= r.getEventTitle() %>" 
-                                 class="pass-ticket-img"
-                                 onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'">
+                                 class="pass-ticket-img img-loading"
+                                 onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');"
+                                 onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
                         </div>
                         <div class="pass-ticket-details">
                             <div class="pass-ticket-tag-row">
