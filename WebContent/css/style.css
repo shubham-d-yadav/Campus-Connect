@@ -1995,30 +1995,20 @@ button {
 }
 
 .ticket-nav-btn {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.15);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    display: inline-flex;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.25rem;
+    font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
     transition: all 0.15s ease;
     padding: 0;
-    touch-action: manipulation;
-    position: relative;
-}
-
-.ticket-nav-btn::before {
-    content: '';
-    position: absolute;
-    inset: -8px;
 }
 
 .ticket-nav-btn:hover {
@@ -2028,11 +2018,11 @@ button {
 }
 
 .ticket-counter {
-    font-size: 0.775rem;
-    font-weight: 800;
-    color: #ffffff;
-    padding: 0 6px;
-    min-width: 44px;
+    font-size: 0.725rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    padding: 0 4px;
+    min-width: 36px;
     text-align: center;
 }
 
@@ -2047,34 +2037,19 @@ button {
 .ticket-banner-wrap {
     position: relative;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     height: auto;
-    min-height: 200px;
-    max-height: 250px;
+    min-height: 180px;
+    max-height: 225px;
     overflow: hidden;
-    background: #0b1528;
-    display: block;
-    user-select: none;
-    -webkit-user-drag: none;
-}
-
-@media (max-width: 640px) {
-    .ticket-banner-wrap {
-        aspect-ratio: 16 / 10;
-        min-height: 180px;
-        max-height: 210px;
-    }
+    background: #061325;
 }
 
 .ticket-banner-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 20%;
-    display: block;
-    pointer-events: none;
-    -webkit-user-drag: none;
-    user-select: none;
+    object-position: center top;
     transition: transform 0.35s ease;
 }
 
@@ -2084,21 +2059,16 @@ button {
 
 .ticket-badge-cat {
     position: absolute;
-    bottom: 12px;
+    top: 12px;
     right: 12px;
-    background: rgba(15, 23, 42, 0.82);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(15, 23, 42, 0.9);
     color: #ffffff;
-    font-size: 0.7rem;
+    font-size: 0.725rem;
     font-weight: 800;
-    padding: 3px 9px;
+    padding: 4px 10px;
     border-radius: var(--radius-sm);
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    z-index: 2;
 }
 
 .ticket-body {
@@ -2136,16 +2106,11 @@ button {
 }
 
 .ticket-title {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: var(--ltce-navy);
-    line-height: 1.35;
-    margin-bottom: 0.85rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    min-height: 3.35rem;
+    line-height: 1.3;
+    margin-bottom: 1rem;
 }
 
 .ticket-meta-grid {
@@ -2273,19 +2238,15 @@ button {
 
 .ticket-badge-concluded {
     position: absolute;
-    bottom: 12px;
+    top: 12px;
     left: 12px;
-    background: rgba(15, 23, 42, 0.82);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: #fca5a5;
-    font-size: 0.68rem;
+    background: rgba(15, 23, 42, 0.85);
+    color: #f1f5f9;
+    font-size: 0.7rem;
     font-weight: 700;
     padding: 3px 8px;
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    z-index: 2;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .ticket-dots-strip {
@@ -2299,29 +2260,24 @@ button {
 }
 
 .ticket-dot {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: #94a3b8;
+    background: #cbd5e1;
     border: none;
     cursor: pointer;
     transition: all 0.2s ease;
-    padding: 12px 6px;
-    background-clip: content-box;
-    box-sizing: content-box;
-    touch-action: manipulation;
+    padding: 0;
 }
 
 .ticket-dot:hover {
-    background: #475569;
-    background-clip: content-box;
+    background: #94a3b8;
 }
 
 .ticket-dot.active {
-    width: 24px;
+    width: 22px;
     border-radius: 999px;
     background: var(--ltce-blue);
-    background-clip: content-box;
 }
 
 /* Quick Search Topics (Popular Pills) */
@@ -5536,15 +5492,9 @@ input.search-input,
     }
 
     .ticket-title {
-        font-size: 1.05rem !important;
+        font-size: 1.15rem !important;
         line-height: 1.3 !important;
         word-break: break-word !important;
-        display: -webkit-box !important;
-        -webkit-line-clamp: 2 !important;
-        -webkit-box-orient: vertical !important;
-        overflow: hidden !important;
-        min-height: 2.75rem !important;
-        margin-bottom: 0.5rem !important;
     }
 
     .ticket-meta-grid {
