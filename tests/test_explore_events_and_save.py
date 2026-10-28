@@ -75,7 +75,7 @@ def main():
 
     # 3. TEST ASYNC SAVE / BOOKMARK FLOW
     post_csrf = re.search(r'var csrfToken = "([^"]+)"', dash_html).group(1)
-    test_event_id = "46"
+    test_event_id = "20"
 
     # Step A: Toggle Save ON
     params = urllib.parse.urlencode({"eventId": test_event_id, "ajax": "true", "csrfToken": post_csrf}).encode("utf-8")

@@ -378,6 +378,8 @@ public class DBConnection {
             try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Chaitrali Chaudhari', department = 'CSE (AI & ML)', academic_year = 'Faculty Coordinator', division = NULL, prn = NULL WHERE email = 'faculty2.ltce@gmail.com';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET name = 'Rahul Sharma' WHERE email = 'student.ltce@gmail.com';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET division = NULL WHERE role = 'ADMIN';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("DELETE FROM registrations WHERE event_id IN (SELECT id FROM events WHERE title LIKE 'Audit Verification%' OR title LIKE 'High-Concurrency Benchmark%');"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("DELETE FROM events WHERE title LIKE 'Audit Verification%' OR title LIKE 'High-Concurrency Benchmark%';"); } catch (Exception ignored) {}
 
             // Seed standard accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters (Portable ANSI SQL, non-overwriting)
             seedUserIfMissing(conn, "Dr. Sheeba P.S.", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Computer Engineering", "Faculty Coordinator", null, "SUPER_ADMIN", false);

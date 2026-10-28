@@ -49,7 +49,7 @@
                 <div class="pass-ticket-card">
                     <div class="pass-ticket-main">
                         <div class="pass-ticket-img-wrap skeleton-shimmer">
-                            <img src="<%= request.getContextPath() %>/images/<%= r.getEventImage() %>" alt="<%= r.getEventTitle() %>" 
+                            <img src="<%= request.getContextPath() %>/images/<%= r.getEventImage() %>" loading="lazy" decoding="async" alt="<%= r.getEventTitle() %>" 
                                  class="pass-ticket-img img-loading"
                                  onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');"
                                  onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
@@ -186,7 +186,7 @@ function printPass(title, date, time, venue, student, email) {
             <div class="ticket">
                 <div class="header">
                     <div>
-                        <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: bold; letter-spacing:0.5px;">Lokmanya Tilak College of Engineering</div>
+                        <div style="font-size: 11px; text-transform: uppercase; color: #475569; font-weight: bold; letter-spacing:0.5px;">Lokmanya Tilak College of Engineering</div>
                         <div style="font-size: 20px; font-weight: 900; color: #0d4379;">CAMPUS<span style="color:#ff9600;">CONNECT</span> ENTRY PASS</div>
                     </div>
                     <span class="badge">&#10003; VERIFIED PASS</span>

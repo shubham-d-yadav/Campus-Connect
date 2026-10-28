@@ -9,8 +9,11 @@
     User auth = (session != null) ? (User) session.getAttribute("currentUser") : null;
     Integer authId = (auth != null) ? auth.getId() : null;
     
-    // Fetch upcoming published events for the live preview
+    // Fetch upcoming published events for the live preview (Top 6 Curated Showcase)
     List<Event> upcomingEvents = eventDAO.getDiscoveredEvents("", "All", "All", "All", "upcoming", authId);
+    if (upcomingEvents != null && upcomingEvents.size() > 6) {
+        upcomingEvents = new java.util.ArrayList<>(upcomingEvents.subList(0, 6));
+    }
     Event featuredLead = null;
     if (upcomingEvents != null && !upcomingEvents.isEmpty()) {
         for (Event e : upcomingEvents) {
@@ -123,9 +126,9 @@
                                 <span id="ticketStatusText">FEATURED CAMPUS PASS</span>
                             </div>
                             <div class="ticket-nav-controls">
-                                <button type="button" class="ticket-nav-btn prev" onclick="changeHeroSlide(-1)" aria-label="Previous Event">&#8249;</button>
+                                <button type="button" class="ticket-nav-btn prev" onclick="changeHeroSlide(-1)" aria-label="Previous Slide">&#8249;</button>
                                 <span class="ticket-counter" id="ticketCounter">1 / <%= upcomingEvents.size() %></span>
-                                <button type="button" class="ticket-nav-btn next" onclick="changeHeroSlide(1)" aria-label="Next Event">&#8250;</button>
+                                <button type="button" class="ticket-nav-btn next" onclick="changeHeroSlide(1)" aria-label="Next Slide">&#8250;</button>
                             </div>
                         </div>
 
@@ -139,8 +142,10 @@
                                      data-slide-index="<%= slideIdx %>" 
                                      data-past="<%= ev.isPastEvent() %>">
                                     <a href="<%= cp %>/event-details?id=<%= ev.getId() %>" class="ticket-banner-wrap" style="display:block;">
-                                        <img src="<%= cp %>/images/<%= ev.getImage() %>" alt="<%= ev.getTitle() %>" 
-                                             class="ticket-banner-img" onerror="this.src='<%= cp %>/images/default_event.jpg'">
+                                        <img src="<%= cp %>/images/<%= ev.getImage() %>" alt="<%= util.SecurityUtil.escapeHtml(ev.getTitle()) %>" 
+                                             class="ticket-banner-img" 
+                                             <%= (slideIdx == 0) ? "fetchpriority=\"high\" decoding=\"async\"" : "loading=\"lazy\" decoding=\"async\"" %>
+                                             onerror="this.src='<%= cp %>/images/default_event.jpg'">
                                         <span class="ticket-badge-cat"><%= ev.getCategory() %></span>
                                         <% if (ev.isPastEvent()) { %>
                                             <span class="ticket-badge-concluded">&#9679; Past Event</span>
@@ -458,7 +463,7 @@
                                 <% } %>
                                 <% if (auth != null) { %>
                                     <button type="button" class="btn-card-save btn-save-toggle <%= ev.isUserSaved() ? "saved" : "" %>" 
-                                            data-event-id="<%= ev.getId() %>" title="Save Event">
+                                            data-event-id="<%= ev.getId() %>" aria-label="<%= ev.isUserSaved() ? "Remove Bookmark" : "Save Event" %>" title="Save Event">
                                         <span class="save-icon"><%= ev.isUserSaved() ? "&#9829;" : "&#9825;" %></span>
                                     </button>
                                 <% } %>
@@ -581,18 +586,30 @@
             startSlideTimer();
         });
 
-        // Touch swipe support for mobile
+        // Non-glitch touch swipe support for mobile (distinguishes horizontal swipe from vertical page scroll)
         let touchStartX = 0;
+        let touchStartY = 0;
         let touchEndX = 0;
+        let touchEndY = 0;
         ticketCard.addEventListener('touchstart', function(e) {
-            touchStartX = e.changedTouches[0].screenX;
+            if (e.touches && e.touches.length > 0) {
+                touchStartX = e.touches[0].clientX;
+                touchStartY = e.touches[0].clientY;
+            }
         }, { passive: true });
         ticketCard.addEventListener('touchend', function(e) {
-            touchEndX = e.changedTouches[0].screenX;
-            if (touchEndX < touchStartX - 45) {
-                window.changeHeroSlide(1);
-            } else if (touchEndX > touchStartX + 45) {
-                window.changeHeroSlide(-1);
+            if (e.changedTouches && e.changedTouches.length > 0) {
+                touchEndX = e.changedTouches[0].clientX;
+                touchEndY = e.changedTouches[0].clientY;
+                const diffX = touchEndX - touchStartX;
+                const diffY = touchEndY - touchStartY;
+                if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY) * 1.3) {
+                    if (diffX < 0) {
+                        window.changeHeroSlide(1);
+                    } else {
+                        window.changeHeroSlide(-1);
+                    }
+                }
             }
         }, { passive: true });
     }

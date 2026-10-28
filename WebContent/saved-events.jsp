@@ -27,7 +27,7 @@
             <% for (Event e : savedEvents) { %>
                 <div class="event-card">
                     <div class="event-card-media skeleton-shimmer">
-                        <img src="<%= request.getContextPath() %>/images/<%= e.getImage() %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" class="img-loading" onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
+                        <img src="<%= request.getContextPath() %>/images/<%= e.getImage() %>" loading="lazy" decoding="async" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" class="img-loading" onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
                         <span class="event-type-badge"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span>
                     </div>
 

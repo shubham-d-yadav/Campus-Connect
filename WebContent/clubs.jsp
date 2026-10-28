@@ -403,7 +403,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
             <div>
                 <h3 id="modalClubTitle" style="margin:0; font-size:1.15rem; font-weight:800; color:var(--ltce-blue-dark);">Edit Official Handles</h3>
-                <span id="modalClubSubtitle" style="font-size:0.75rem; color:#64748b;">Configure web portals and social handles for students</span>
+                <span id="modalClubSubtitle" style="font-size:0.75rem; color:#475569;">Configure web portals and social handles for students</span>
             </div>
             <button type="button" onclick="closeClubLinksModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8; line-height:1;">&times;</button>
         </div>
@@ -472,7 +472,7 @@
             <div id="modalAlertMsg" style="display:none; padding:8px 12px; border-radius:6px; font-size:0.8rem; margin-bottom:1rem;"></div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:1rem;">
-                <a href="<%= cp %>/admin/club-links" style="font-size:0.75rem; color:#64748b; text-decoration:none;">Full Settings &rarr;</a>
+                <a href="<%= cp %>/admin/club-links" style="font-size:0.75rem; color:#475569; text-decoration:none;">Full Settings &rarr;</a>
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="btn btn-outline btn-sm" onclick="closeClubLinksModal()">Cancel</button>
                     <button type="submit" id="modalSaveBtn" class="btn btn-primary btn-sm" style="font-weight:700;">Save Changes</button>

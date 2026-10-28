@@ -49,7 +49,7 @@
                         <span>🎓 Student Portal</span>
                     </span>
                     <% } %>
-                    <span style="font-size:0.78rem; color:#64748b; font-weight:600;">&bull; Lokmanya Tilak College of Engineering (Autonomous)</span>
+                    <span style="font-size:0.78rem; color:#475569; font-weight:600;">&bull; Lokmanya Tilak College of Engineering (Autonomous)</span>
                 <% } else { %>
                     <span style="display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; letter-spacing:0.03em; text-transform:uppercase;">
                         <span>🎓 Campus Discovery</span>
@@ -65,7 +65,7 @@
                 <% } %>
             </h1>
 
-            <p class="page-subtitle" style="margin:0; font-size:0.85rem; color:#64748b;">
+            <p class="page-subtitle" style="margin:0; font-size:0.85rem; color:#475569;">
                 <% if (authUser != null) { %>
                     <% if (authUser.isAdmin()) { %>
                         Browsing student event discovery portal with apex institutional authority &bull; LTCE Central Administration
@@ -227,7 +227,7 @@
                  data-year="<%= util.SecurityUtil.escapeHtml(e.getEligibleYear().toLowerCase()) %>">
 
                 <a href="<%= request.getContextPath() %>/event-details?id=<%= e.getId() %>" class="event-card-media skeleton-shimmer" style="display:block;">
-                    <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(e.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" class="img-loading" onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
+                    <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(e.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>" class="img-loading" loading="lazy" decoding="async" onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
                     <span class="event-type-badge"><%= util.SecurityUtil.escapeHtml(e.getCategory()) %></span>
                     <% if (e.isExternalForm()) { %>
                         <span style="position:absolute; bottom:10px; left:10px; background:rgba(15,23,42,0.85); color:#60a5fa; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(96,165,250,0.3); z-index:2;">
@@ -254,7 +254,9 @@
 
                     <% if (authUser != null) { %>
                         <button type="button" class="save-btn-floating btn-save-toggle <%= e.isUserSaved() ? "saved" : "" %>" 
-                                data-event-id="<%= e.getId() %>" title="<%= e.isUserSaved() ? "Remove Bookmark" : "Save Event" %>"
+                                data-event-id="<%= e.getId() %>" 
+                                aria-label="<%= e.isUserSaved() ? "Remove Bookmark" : "Save Event" %>"
+                                title="<%= e.isUserSaved() ? "Remove Bookmark" : "Save Event" %>"
                                 onclick="event.preventDefault(); event.stopPropagation();">
                             <span class="save-icon"><%= e.isUserSaved() ? "&#9829;" : "&#9825;" %></span>
                         </button>

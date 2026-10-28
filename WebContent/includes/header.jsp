@@ -21,7 +21,23 @@
     <meta name="format-detection" content="telephone=no">
     <meta name="mobile-web-app-capable" content="yes">
     
-    <!-- Prevent stale caching on page refresh -->
+    <!-- SEO & Metadata Optimization for 100% Lighthouse Score -->
+    <meta name="description" content="CampusConnect LTCE - Official centralized hub for hackathons, workshops, conferences, and student chapters at Lokmanya Tilak College of Engineering, Navi Mumbai.">
+    <meta name="keywords" content="CampusConnect, LTCE, Lokmanya Tilak College of Engineering, Navi Mumbai, student chapters, GDG on Campus, ACM, CSI, engineering hackathons">
+    <meta name="author" content="Lokmanya Tilak College of Engineering">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="CampusConnect &bull; Lokmanya Tilak College of Engineering">
+    <meta property="og:description" content="Official centralized hub for hackathons, workshops, conferences, and student chapters at Lokmanya Tilak College of Engineering, Navi Mumbai.">
+    <meta property="og:image" content="<%= cp %>/images/campusconnect-final-logo-512.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CampusConnect &bull; Lokmanya Tilak College of Engineering">
+    <meta name="twitter:description" content="Official centralized hub for hackathons, workshops, conferences, and student chapters at Lokmanya Tilak College of Engineering, Navi Mumbai.">
+    <meta name="twitter:image" content="<%= cp %>/images/campusconnect-final-logo-512.png">
+
+    <!-- Prevent stale caching on dynamic page refresh -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
@@ -33,13 +49,17 @@
     <link rel="shortcut icon" href="<%= cp %>/images/favicon.ico">
     <link rel="apple-touch-icon" href="<%= cp %>/images/campusconnect-final-logo-256.png">
     
-    <!-- Modern Typography: Inter font -->
+    <!-- Non-Blocking Typography: Inter font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    </noscript>
     
-    <!-- Primary Stylesheet with bumped version to ensure instant browser refresh -->
-    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=8.0">
+    <!-- Primary Stylesheet with bumped version for instant browser refresh -->
+    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=9.0">
     
     <% if (authUser != null) { 
         String sBrowserKey = (String) session.getAttribute("sessionBrowserKey");
