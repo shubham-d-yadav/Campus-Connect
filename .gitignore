@@ -46,3 +46,6 @@ CampusConnect_Complete_System_Architecture_Manual.*
 *.docx
 *.pdf
 
+
+__pycache__/
+*.pyc

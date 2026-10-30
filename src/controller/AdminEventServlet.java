@@ -504,16 +504,26 @@ public class AdminEventServlet extends HttpServlet {
                     if (isImageMime && (ext.equals(".jpg") || ext.equals(".jpeg") || ext.equals(".png") || ext.equals(".webp"))) {
                         String newFileName = "poster_" + System.currentTimeMillis() + ext;
                         String uploadDir = req.getServletContext().getRealPath("/images");
+                        java.io.File savedFile = null;
                         if (uploadDir != null) {
                             java.io.File dir = new java.io.File(uploadDir);
                             if (!dir.exists()) dir.mkdirs();
-                            filePart.write(new java.io.File(dir, newFileName).getAbsolutePath());
+                            savedFile = new java.io.File(dir, newFileName);
+                            filePart.write(savedFile.getAbsolutePath());
+                            // Auto-trim any artificial blank/white margins (e.g. from Word/Docs print flyers)
+                            util.ImageUtil.autoTrimWhiteBorders(savedFile);
                         }
                         try {
                             String devDir = System.getProperty("user.dir") + java.io.File.separator + "WebContent" + java.io.File.separator + "images";
                             java.io.File dDir = new java.io.File(devDir);
                             if (dDir.exists()) {
-                                filePart.write(new java.io.File(dDir, newFileName).getAbsolutePath());
+                                java.io.File devFile = new java.io.File(dDir, newFileName);
+                                if (savedFile != null && savedFile.exists()) {
+                                    java.nio.file.Files.copy(savedFile.toPath(), devFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                                } else {
+                                    filePart.write(devFile.getAbsolutePath());
+                                    util.ImageUtil.autoTrimWhiteBorders(devFile);
+                                }
                             }
                         } catch (Exception ignored) {}
                         image = newFileName;
