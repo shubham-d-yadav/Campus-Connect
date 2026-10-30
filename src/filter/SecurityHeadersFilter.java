@@ -23,6 +23,24 @@ public class SecurityHeadersFilter implements Filter {
             javax.servlet.http.HttpServletRequest req = (javax.servlet.http.HttpServletRequest) request;
             HttpServletResponse res = (HttpServletResponse) response;
 
+            // Anti-Scraping / Offline Downloader Shield:
+            // Intercepts and blocks automated web dumpers (HTTrack, CyotekWebCopy, Teleport, SiteSucker, etc.)
+            String userAgent = req.getHeader("User-Agent");
+            if (userAgent != null && !userAgent.trim().isEmpty()) {
+                String uaLower = userAgent.toLowerCase();
+                if (uaLower.contains("httrack") || uaLower.contains("cyotek") || 
+                    uaLower.contains("webcopy") || uaLower.contains("sitesucker") || 
+                    uaLower.contains("teleport") || uaLower.contains("offline explorer") || 
+                    uaLower.contains("page-grabber") || uaLower.contains("grabnet") ||
+                    uaLower.contains("harvest") || uaLower.contains("webauto") ||
+                    uaLower.contains("emailreaper") || uaLower.contains("webbandit")) {
+                    res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    res.setContentType("text/plain;charset=UTF-8");
+                    res.getWriter().write("403 Forbidden: Automated harvesting or offline mirroring of CampusConnect is strictly prohibited under institutional security policy.");
+                    return;
+                }
+            }
+
             // CSRF Defense: Block cross-origin state-changing requests
             String method = req.getMethod();
             if ("POST".equalsIgnoreCase(method) || "PUT".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method)) {

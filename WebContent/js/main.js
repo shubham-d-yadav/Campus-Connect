@@ -473,34 +473,82 @@ function initAntiScrapingSecurity() {
         );
     } catch (e) {}
 
-    // 2. Prevent casual offline page saving via Ctrl+S
+    // 2. Intercept common offline-scraping shortcuts (Ctrl+S, Ctrl+U, F12, Ctrl+Shift+I/J/C)
     document.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
-            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-            if (activeTag !== 'input' && activeTag !== 'textarea') {
-                e.preventDefault();
-                if (window.showToast) {
-                    window.showToast('Official CampusConnect pages cannot be saved offline for security. Please use the live portal.', 'info');
-                }
+        const isCtrl = e.ctrlKey || e.metaKey;
+        const key = e.key ? e.key.toLowerCase() : '';
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        const isEditable = activeTag === 'input' || activeTag === 'textarea';
+
+        // Block Save Page (Ctrl+S)
+        if (isCtrl && key === 's' && !isEditable) {
+            e.preventDefault();
+            if (window.showToast) {
+                window.showToast('Offline saving is restricted on the official portal for data security.', 'info');
+            }
+            return false;
+        }
+
+        // Block View Source (Ctrl+U)
+        if (isCtrl && key === 'u' && !isEditable) {
+            e.preventDefault();
+            if (window.showToast) {
+                window.showToast('Direct page source downloading is disabled under institutional policy.', 'info');
+            }
+            return false;
+        }
+
+        // Intercept DevTools shortcuts on public interface
+        if (e.key === 'F12' || (isCtrl && e.shiftKey && (key === 'i' || key === 'j' || key === 'c'))) {
+            if (window.showToast) {
+                window.showToast('Developer inspect shortcut intercepted: CampusConnect Institutional Security Active.', 'info');
             }
         }
     });
 
-    // 3. Client-Side Domain Integrity Guard
-    // If loaded on an unauthorized third-party mirror domain, redirect to the authentic portal
+    // 3. Prevent right-click context menu image extraction on posters and banners
+    document.querySelectorAll('.event-card-media, .featured-card, .hero-ticket-card, .ticket-banner-wrap').forEach(function(el) {
+        el.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            if (window.showToast) {
+                window.showToast('Asset extraction restricted: Copyright Lokmanya Tilak College of Engineering.', 'info');
+            }
+            return false;
+        });
+    });
+
+    // 4. Client-Side Domain Integrity & Mirror Kill Switch
+    // If loaded on an unauthorized mirror (e.g. any third-party vercel, netlify, or github.io domain),
+    // immediately self-destruct mirror DOM and redirect to authentic portal
     try {
         const hostname = window.location.hostname.toLowerCase();
-        if (hostname.endsWith('.vercel.app') && hostname !== 'campus-connect-ltceclg.vercel.app') {
-            console.warn('Unauthorized mirror detected (' + hostname + '). Redirecting to official CampusConnect portal...');
+        const isAllowedDomain = (hostname === 'campus-connect-ltceclg.vercel.app' || 
+                                 hostname === 'localhost' || 
+                                 hostname === '127.0.0.1' || 
+                                 hostname.endsWith('.onrender.com'));
+        if (!isAllowedDomain && (hostname.endsWith('.vercel.app') || hostname.endsWith('.netlify.app') || hostname.endsWith('.github.io'))) {
+            document.documentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;background:#082c50;color:#ffffff;text-align:center;padding:24px;"><div><h2>⚠️ Unauthorized Mirror Detected</h2><p>Redirecting to official CampusConnect portal...</p></div></div>';
             window.location.replace('https://campus-connect-ltceclg.vercel.app' + window.location.pathname + window.location.search);
         }
     } catch (e) {}
 
-    // 4. Disable dragstart on posters and cards to prevent easy image dragging
-    document.querySelectorAll('.event-card-media img, .featured-card img, .hero-ticket-card img').forEach(function(img) {
+    // 5. Disable ghost drag on posters and cards to prevent quick image dragging to desktop
+    document.querySelectorAll('.event-card-media img, .featured-card img, .hero-ticket-card img, .ticket-banner-img').forEach(function(img) {
         img.setAttribute('draggable', 'false');
         img.addEventListener('dragstart', function(e) {
             e.preventDefault();
         });
+    });
+
+    // 6. Append Institutional Copyright Attribution on Text Copy
+    document.addEventListener('copy', function(e) {
+        const sel = window.getSelection();
+        if (sel && sel.toString().trim().length > 40) {
+            const attribution = '\n\n[Source: Official CampusConnect • Lokmanya Tilak College of Engineering • https://campus-connect-ltceclg.vercel.app]';
+            if (e.clipboardData) {
+                e.clipboardData.setData('text/plain', sel.toString() + attribution);
+                e.preventDefault();
+            }
+        }
     });
 }
