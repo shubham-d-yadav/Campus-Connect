@@ -49,3 +49,4 @@ CampusConnect_Complete_System_Architecture_Manual.*
 
 __pycache__/
 *.pyc
+WebContent/images/avatars/avatar_*
