@@ -19,6 +19,6 @@ jobs:
 
       - name: Ping Vercel Edge Portal
         run: |
-          echo "Pinging Vercel Portal (https://campus-connectltce.vercel.app)..."
-          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://campus-connectltce.vercel.app/" || echo "TIMEOUT")
+          echo "Pinging Vercel Portal (https://campus-connect-ltceclg.vercel.app)..."
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "https://campus-connect-ltceclg.vercel.app/" || echo "TIMEOUT")
           echo "Vercel HTTP Status: $HTTP_STATUS"

@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initFormValidation();
     initShareButtons();
     initSkeletonPreloaders();
+    initAntiScrapingSecurity();
 });
 
 /**
@@ -450,3 +451,56 @@ window.renderSkeletonCards = function(count) {
     }
     return html;
 };
+
+/**
+ * Institutional Security & Anti-Scraping Protection
+ * Displays enterprise security warning, prevents casual offline page copying,
+ * and defends institutional ownership on public networks.
+ */
+function initAntiScrapingSecurity() {
+    // 1. MNC-Grade Console Security Notice
+    try {
+        console.log(
+            "%c[!] STOP - CAMPUSCONNECT LTCE SECURITY NOTICE",
+            "color: #ef4444; font-size: 20px; font-weight: 900; background: #0f172a; padding: 6px 12px; border-radius: 4px;"
+        );
+        console.log(
+            "%cThis web application and student data infrastructure is the intellectual property of Lokmanya Tilak College of Engineering (LTCE).\n" +
+            "Unauthorized mirroring, scraping, or copying of assets is strictly prohibited.\n" +
+            "Official Institutional Portal: https://campus-connect-ltceclg.vercel.app\n" +
+            "Audit ID: LTCE-SEC-VERCEL-2026",
+            "color: #3b82f6; font-size: 12px; font-weight: 600; line-height: 1.5;"
+        );
+    } catch (e) {}
+
+    // 2. Prevent casual offline page saving via Ctrl+S
+    document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            if (activeTag !== 'input' && activeTag !== 'textarea') {
+                e.preventDefault();
+                if (window.showToast) {
+                    window.showToast('Official CampusConnect pages cannot be saved offline for security. Please use the live portal.', 'info');
+                }
+            }
+        }
+    });
+
+    // 3. Client-Side Domain Integrity Guard
+    // If loaded on an unauthorized third-party mirror domain, redirect to the authentic portal
+    try {
+        const hostname = window.location.hostname.toLowerCase();
+        if (hostname.endsWith('.vercel.app') && hostname !== 'campus-connect-ltceclg.vercel.app') {
+            console.warn('Unauthorized mirror detected (' + hostname + '). Redirecting to official CampusConnect portal...');
+            window.location.replace('https://campus-connect-ltceclg.vercel.app' + window.location.pathname + window.location.search);
+        }
+    } catch (e) {}
+
+    // 4. Disable dragstart on posters and cards to prevent easy image dragging
+    document.querySelectorAll('.event-card-media img, .featured-card img, .hero-ticket-card img').forEach(function(img) {
+        img.setAttribute('draggable', 'false');
+        img.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+        });
+    });
+}

@@ -27,8 +27,14 @@
     <meta name="author" content="Lokmanya Tilak College of Engineering">
     <meta name="robots" content="index, follow">
     
+    <!-- Official Institutional Canonical & Ownership Identity -->
+    <link rel="canonical" href="https://campus-connect-ltceclg.vercel.app<%= curUri %>">
+    <meta name="copyright" content="Lokmanya Tilak College of Engineering (LTCE)">
+    <meta name="application-name" content="CampusConnect LTCE">
+    
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://campus-connect-ltceclg.vercel.app">
     <meta property="og:title" content="CampusConnect &bull; Lokmanya Tilak College of Engineering">
     <meta property="og:description" content="Official centralized hub for hackathons, workshops, conferences, and student chapters at Lokmanya Tilak College of Engineering, Navi Mumbai.">
     <meta property="og:image" content="<%= cp %>/images/campusconnect-final-logo-512.png">

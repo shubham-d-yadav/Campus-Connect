@@ -383,9 +383,9 @@ public class SecurityUtil {
             }
         }
 
-        // 3. Authorized Cloud Deployment Domains (Vercel edge rewrites & Render production origins)
+        // 3. Authorized Cloud Deployment Domains (Strict Vercel edge domain & Render production origins)
         String lowerClient = clientHost.trim().toLowerCase();
-        if (lowerClient.endsWith(".vercel.app") || lowerClient.equals("vercel.app") ||
+        if (lowerClient.equals("campus-connect-ltceclg.vercel.app") ||
             lowerClient.endsWith(".onrender.com") || lowerClient.equals("onrender.com")) {
             return true;
         }

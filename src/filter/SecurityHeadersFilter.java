@@ -58,6 +58,9 @@ public class SecurityHeadersFilter implements Filter {
             // Cross-Origin Opener Policy to prevent window.opener attacks
             res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
 
+            // Anti-Scraping / No-Archive: Instruct archivers and scrapers not to cache offline copies
+            res.setHeader("X-Robots-Tag", "noarchive, noimageindex");
+
             // Content Security Policy (CSP): Restricts origins for scripts, styles, fonts, frames, and forms
             res.setHeader("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'self'; form-action 'self' https://docs.google.com https://forms.gle;");
 

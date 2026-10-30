@@ -60,6 +60,7 @@
             <div class="bottom-bar-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div class="bottom-copy">
                     &copy; <%= java.time.Year.now() %> <strong>CampusConnect</strong> &bull; Lokmanya Tilak College of Engineering. All Rights Reserved.
+                    <span style="display:inline-block; margin-left:8px; font-size:0.75rem; color:#64748b; font-weight:600;">Official Portal: <a href="https://campus-connect-ltceclg.vercel.app" style="color:#38bdf8; text-decoration:none;">campus-connect-ltceclg.vercel.app</a></span>
                 </div>
                 <div style="display:flex; gap:14px; font-size:0.8rem;">
                     <a href="<%= request.getContextPath() %>/privacy.jsp" style="color:#94a3b8;">Privacy Policy</a>
