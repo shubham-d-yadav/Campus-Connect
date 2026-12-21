@@ -108,7 +108,9 @@ public class User {
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
 
     public boolean isAdmin() {
-        return "ADMIN".equalsIgnoreCase(this.role);
+        return "ADMIN".equalsIgnoreCase(this.role)
+                || "FACULTY".equalsIgnoreCase(this.role)
+                || "FACULTY_COORDINATOR".equalsIgnoreCase(this.role);
     }
 
     public boolean isClubPresident() {

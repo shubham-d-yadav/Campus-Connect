@@ -500,14 +500,38 @@ public class EventDAO {
     }
 
     /**
-     * Delete an event by ID.
+     * Delete an event by ID along with dependent registration, bookmark, and feedback records.
      */
     public boolean deleteEvent(int eventId) {
-        String sql = "DELETE FROM events WHERE id = ?";
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, eventId);
-            return ps.executeUpdate() > 0;
+        try (Connection conn = DBConnection.getConnection()) {
+            boolean previousAutoCommit = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement psFb = conn.prepareStatement("DELETE FROM event_feedback WHERE event_id = ?")) {
+                    psFb.setInt(1, eventId);
+                    psFb.executeUpdate();
+                }
+                try (PreparedStatement psSaved = conn.prepareStatement("DELETE FROM saved_events WHERE event_id = ?")) {
+                    psSaved.setInt(1, eventId);
+                    psSaved.executeUpdate();
+                }
+                try (PreparedStatement psReg = conn.prepareStatement("DELETE FROM registrations WHERE event_id = ?")) {
+                    psReg.setInt(1, eventId);
+                    psReg.executeUpdate();
+                }
+                int deletedRows;
+                try (PreparedStatement psEvent = conn.prepareStatement("DELETE FROM events WHERE id = ?")) {
+                    psEvent.setInt(1, eventId);
+                    deletedRows = psEvent.executeUpdate();
+                }
+                conn.commit();
+                return deletedRows > 0;
+            } catch (SQLException ex) {
+                try { conn.rollback(); } catch (SQLException ignored) {}
+                System.err.println("[EventDAO.deleteEvent] Transaction rolled back for eventId=" + eventId + ": " + ex.getMessage());
+            } finally {
+                try { conn.setAutoCommit(previousAutoCommit); } catch (SQLException ignored) {}
+            }
         } catch (SQLException e) {
             System.err.println("[EventDAO.deleteEvent] " + e.getMessage());
         }

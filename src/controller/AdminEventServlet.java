@@ -289,23 +289,35 @@ public class AdminEventServlet extends HttpServlet {
 
         if ("/admin/delete-event".equals(path)) {
             String idStr = req.getParameter("id");
-            if (idStr != null) {
-                try {
-                    int eventId = Integer.parseInt(idStr.trim());
-                    Event ev = eventDAO.getEventById(eventId, null);
-                    if (ev == null) {
-                        resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=notfound");
-                        return;
-                    }
-                    if (!currentUser.canManageClub(ev.getOrganizerName())) {
-                        resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
-                        return;
-                    }
-                    eventDAO.deleteEvent(eventId);
-                } catch (NumberFormatException ignored) {}
+            if (idStr == null || idStr.trim().isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=notfound");
+                return;
             }
-            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=deleted");
-            return;
+            try {
+                int eventId = Integer.parseInt(idStr.trim());
+                Event ev = eventDAO.getEventById(eventId, null);
+                if (ev == null) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=notfound");
+                    return;
+                }
+                if (!currentUser.canManageClub(ev.getOrganizerName())) {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=unauthorized");
+                    return;
+                }
+                boolean deleted = eventDAO.deleteEvent(eventId);
+                if (deleted) {
+                    AuditDAO.log(currentUser.getId(), "EVENT_DELETED",
+                            "Deleted event #" + eventId + ": " + ev.getTitle(),
+                            util.SecurityUtil.getClientIp(req));
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=deleted");
+                } else {
+                    resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=delete_failed");
+                }
+                return;
+            } catch (NumberFormatException e) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=notfound");
+                return;
+            }
         }
 
         if ("/admin/add-faculty".equals(path)) {

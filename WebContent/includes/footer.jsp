@@ -60,15 +60,20 @@
             <div class="bottom-bar-container" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div class="bottom-copy">
                     &copy; <%= java.time.Year.now() %> <strong>CampusConnect</strong> &bull; Lokmanya Tilak College of Engineering. All Rights Reserved.
-                    <span style="display:inline-block; margin-left:8px; font-size:0.75rem; color:#64748b; font-weight:600;">Official Portal: <a href="https://campus-connect-ltceclg.vercel.app" style="color:#38bdf8; text-decoration:none;">campus-connect-ltceclg.vercel.app</a></span>
-                    <div style="margin-top:4px; font-size:0.76rem; color:#94a3b8;">
-                        Developed by <strong style="color:#e2e8f0;">Shubham Yadav</strong> &bull; Department of CSE (AI &amp; ML)
-                    </div>
+                    <span style="display:inline-block; margin-left:8px; font-size:0.75rem; color:#64748b; font-weight:600;">Official Portal: <a href="https://campus-connect-ltceclg.vercel.app" style="color:#93c5fd; text-decoration:none;">campus-connect-ltceclg.vercel.app</a></span>
                 </div>
-                <div style="display:flex; gap:14px; font-size:0.8rem;">
-                    <a href="<%= request.getContextPath() %>/privacy.jsp" style="color:#94a3b8;">Privacy Policy</a>
-                    <span style="color:#475569;">&bull;</span>
-                    <a href="<%= request.getContextPath() %>/terms.jsp" style="color:#94a3b8;">Terms of Use</a>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:16px; font-size:0.8rem;">
+                    <div class="footer-dev-credit" style="display:inline-flex; align-items:center; gap:6px; color:#94a3b8; border-right:1px solid rgba(148,163,184,0.25); padding-right:16px;">
+                        <span>Developed by</span>
+                        <span style="color:#f8fafc; font-weight:600; letter-spacing:0.015em; border-bottom:1.5px solid rgba(245,158,11,0.65); padding-bottom:1px;">Shubham Yadav</span>
+                        <span style="color:#64748b;">&bull;</span>
+                        <span style="color:#cbd5e1; font-weight:500;">CSE (AI &amp; ML)</span>
+                    </div>
+                    <div style="display:flex; gap:14px;">
+                        <a href="<%= request.getContextPath() %>/privacy.jsp" style="color:#94a3b8;">Privacy Policy</a>
+                        <span style="color:#475569;">&bull;</span>
+                        <a href="<%= request.getContextPath() %>/terms.jsp" style="color:#94a3b8;">Terms of Use</a>
+                    </div>
                 </div>
             </div>
         </div>

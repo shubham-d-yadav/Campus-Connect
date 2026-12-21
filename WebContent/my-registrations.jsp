@@ -29,7 +29,7 @@
         <div>
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                 <span class="user-pill-role-badge badge-student" style="font-size:0.75rem; padding:2px 10px;">
-                    &#127891; Student Passholder: <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
+                    Student Passholder: <%= util.SecurityUtil.escapeHtml(authUser.getName()) %>
                 </span>
                 <span style="font-size:0.8rem; color:var(--text-muted);">&bull; <%= util.SecurityUtil.escapeHtml(authUser.getDepartment() != null ? authUser.getDepartment() : "LTCE") %></span>
             </div>
@@ -109,14 +109,14 @@
                                                 data-title="<%= util.SecurityUtil.escapeHtml(r.getEventTitle()) %>"
                                                 onclick="openFeedbackModal(this)"
                                                 style="background:#d97706; border-color:#d97706; font-weight:700;">
-                                            &#128221; Fill Feedback to Unlock Certificate
+                                            Fill Feedback to Unlock Certificate
                                         </button>
                                     <% } else if (r.hasCertificateDriveUrl()) { %>
                                         <a href="<%= request.getContextPath() %>/certificate?eventId=<%= r.getEventId() %>"
                                            target="_blank" rel="noopener noreferrer"
                                            class="btn btn-primary btn-sm"
                                            style="background:#15803d; border-color:#15803d; font-weight:700;">
-                                            &#127891; Download Certificate
+                                            Download Certificate
                                         </a>
                                     <% } else { %>
                                         <span class="btn btn-secondary btn-sm" style="opacity:0.85; cursor:default; font-size:0.78rem; background:#f0fdf4; color:#166534; border-color:#bbf7d0;">
@@ -137,7 +137,7 @@
                                         data-student="<%= util.SecurityUtil.escapeHtml(authUser.getName()) %>"
                                         data-email="<%= util.SecurityUtil.escapeHtml(authUser.getEmail()) %>"
                                         onclick="handlePrintPass(this)">
-                                    &#127915; Print Pass
+                                    Print Pass
                                 </button>
                                 <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Cancel this registration?');" style="display:inline; margin:0;">
                                     <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
@@ -270,7 +270,7 @@ function closeFeedbackModal() {
     <div style="background:#fff; border-radius:12px; max-width:500px; width:100%; padding:1.5rem; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
             <div>
-                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--ltce-navy);">&#128221; Mandatory Event Feedback</h3>
+                <h3 style="margin:0; font-size:1.1rem; font-weight:700; color:var(--ltce-navy);">Mandatory Event Feedback</h3>
                 <span id="fbEventTitle" style="font-size:0.8rem; color:#64748b; font-weight:600;">Event Title</span>
             </div>
             <button type="button" onclick="closeFeedbackModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8;">&times;</button>

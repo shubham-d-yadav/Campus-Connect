@@ -279,8 +279,8 @@
 
             <!-- SECTION 7: CERTIFICATES GOOGLE DRIVE LINK -->
             <div style="margin-bottom: 1.75rem; padding: 1.25rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm);">
-                <h3 style="font-size: 1.05rem; font-weight: 700; color: #92400e; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px;">
-                    <span>&#127891;</span> Event Certificates (Google Drive Link)
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: #92400e; margin-bottom: 0.4rem;">
+                    Event Certificates (Google Drive Link)
                 </h3>
                 <p style="font-size: 0.825rem; color: #b45309; margin-bottom: 0.85rem;">
                     Add the official Google Drive folder or file link containing event certificates after completion. Only verified <strong>Attended</strong> students who complete mandatory event feedback will be able to access it.
@@ -291,7 +291,7 @@
                            value="<%= event.getCertificateDriveUrl() != null ? util.SecurityUtil.escapeHtml(event.getCertificateDriveUrl()) : "" %>"
                            placeholder="https://drive.google.com/drive/folders/..." style="background:#fff;">
                     <div style="font-size:0.75rem; color:#b45309; margin-top:4px;">
-                        &#128274; Must be an official HTTPS Google Drive link (drive.google.com or docs.google.com).
+                        Must be an official HTTPS Google Drive link (drive.google.com or docs.google.com).
                     </div>
                 </div>
             </div>

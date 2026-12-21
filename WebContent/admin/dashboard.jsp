@@ -77,11 +77,9 @@
 
 <div class="container" style="padding-top: 1.75rem; padding-bottom: 3.5rem;">
 
-    <!-- Admin Top Banner / Executive Command Hub Hero -->
-    <div style="position:relative; overflow:hidden; background: linear-gradient(135deg, #071e3d 0%, #0d2d56 50%, #082142 100%); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; padding: 1.85rem 2.25rem; margin-bottom: 1.75rem; box-shadow: 0 16px 36px -8px rgba(8, 44, 80, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem; color:#ffffff;">
-        <div style="position: absolute; top:0; left:0; right:0; height: 3.5px; background: <%= adminUser.getClubThemeGradientBar() %>;"></div>
-        <!-- Ambient micro glow -->
-        <div style="position: absolute; right: -60px; top: -60px; width: 280px; height: 280px; background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 70%); pointer-events: none;"></div>
+    <!-- Admin Top Banner -->
+    <div style="position:relative; overflow:hidden; background: #082c50; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 1.75rem; box-shadow: 0 4px 12px rgba(8, 44, 80, 0.14); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem; color:#ffffff;">
+        <div style="position: absolute; top:0; left:0; right:0; height: 3px; background: <%= themeColor %>;"></div>
 
         <div style="display:flex; align-items:center; gap:1.35rem; position:relative; z-index:2;">
             <% if (adminUser.isClubPresident()) { %>
@@ -154,11 +152,11 @@
                     <span>Edit Club Profile</span>
                 </button>
             <% } %>
-            <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; font-weight:800; background:linear-gradient(135deg, #2563eb, #1d4ed8); border:1px solid #60a5fa; color:#ffffff; padding:10px 22px; border-radius:10px; box-shadow:0 6px 18px rgba(37,99,235,0.38); transition:all 0.2s;">
+            <a href="<%= request.getContextPath() %>/admin/create-event" class="btn btn-primary" style="display:inline-flex; align-items:center; gap:8px; font-weight:700; background:#2563eb; border:1px solid #3b82f6; color:#ffffff; padding:10px 20px; border-radius:8px;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 <span>Post New Event</span>
             </a>
-            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,0.22); background:rgba(255,255,255,0.08); font-weight:700; color:#ffffff; padding:10px 20px; border-radius:10px; backdrop-filter:blur(8px); transition:all 0.2s;" title="Open Official Attendance Roster Portal">
+            <a href="<%= request.getContextPath() %>/admin/registrations" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,0.25); background:rgba(255,255,255,0.08); font-weight:600; color:#ffffff; padding:10px 18px; border-radius:8px;" title="Open Official Attendance Roster Portal">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                 <span>Official Attendance Rosters</span>
             </a>
@@ -191,6 +189,8 @@
                     &#10003; <strong>Faculty Coordinator Added:</strong> New Faculty Coordinator credentials registered with governance rights.
                 <% } else if ("faculty_removed".equals(msg)) { %>
                     <strong>Notice:</strong> Faculty Coordinator administrative privileges have been revoked.
+                <% } else if ("certificate_updated".equals(msg)) { %>
+                    &#10003; <strong>Certificate Link Updated:</strong> Google Drive certificates link has been saved for attended students.
                 <% } else { %>
                     <%= util.SecurityUtil.escapeHtml(msg) %>
                 <% } %>
@@ -208,6 +208,16 @@
                     <strong>Error:</strong> Failed to save faculty coordinator credentials to the database.
                 <% } else if ("faculty_remove_failed".equals(error)) { %>
                     <strong>Notice:</strong> Cannot remove the primary system Super Admin or yourself.
+                <% } else if ("delete_failed".equals(error)) { %>
+                    <strong>Error:</strong> Could not delete the selected event from the database. Please try again.
+                <% } else if ("unauthorized".equals(error)) { %>
+                    <strong>Error:</strong> You do not have permission to modify or delete this event.
+                <% } else if ("notfound".equals(error)) { %>
+                    <strong>Notice:</strong> The requested event was not found or has already been deleted.
+                <% } else if ("invalid_drive_url".equals(error)) { %>
+                    <strong>Error:</strong> Please enter a valid HTTPS Google Drive link (drive.google.com or docs.google.com).
+                <% } else if ("certificate_update_failed".equals(error)) { %>
+                    <strong>Error:</strong> Failed to update the certificate link. Please try again.
                 <% } else { %>
                     <strong>Notice:</strong> <%= util.SecurityUtil.escapeHtml(error) %>
                 <% } %>
@@ -245,14 +255,7 @@
             height: 7px;
             border-radius: 50%;
             background: #16a34a;
-            box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7);
-            animation: pulseDot 2s infinite cubic-bezier(0.66, 0, 0, 1);
             flex-shrink: 0;
-        }
-        @keyframes pulseDot {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
         }
 
         /* Modular Console Tab Navigation Bar */
@@ -978,7 +981,7 @@
                                                 onclick="openCertLinkModal(this)"
                                                 style="padding: 4px 8px; border-color:#fcd34d; color:#92400e; background:#fffbeb; font-weight:700;"
                                                 title="Manage Certificate Google Drive Link">
-                                            &#127891; <%= e.hasCertificateDriveUrl() ? "Cert Link ✓" : "Add Cert" %>
+                                            <%= e.hasCertificateDriveUrl() ? "Cert Link" : "Add Cert" %>
                                         </button>
                                         <a href="<%= request.getContextPath() %>/admin/edit-event?id=<%= e.getId() %>" class="btn btn-outline btn-xs" style="padding: 4px 8px;" title="Edit">
                                             &#9998; Edit
@@ -2882,7 +2885,7 @@ function copyWhatsAppText() {
     <div style="background:#fff; border-radius:12px; max-width:520px; width:100%; padding:1.5rem; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
             <div>
-                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:#92400e;">&#127891; Certificate Google Drive Link</h3>
+                <h3 style="margin:0; font-size:1.1rem; font-weight:700; color:#92400e;">Certificate Google Drive Link</h3>
                 <span id="certModalEventTitle" style="font-size:0.8rem; color:#64748b; font-weight:600;">Event Title</span>
             </div>
             <button type="button" onclick="closeCertLinkModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8;">&times;</button>

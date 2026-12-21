@@ -331,14 +331,14 @@
                             <div style="margin-top:12px; padding-top:12px; border-top:1px dashed #86efac;">
                                 <% if (!fbSubmitted) { %>
                                     <div style="font-size:0.78rem; color:#92400e; font-weight:700; margin-bottom:8px;">
-                                        &#128221; Submit mandatory feedback to unlock your certificate
+                                        Submit mandatory feedback to unlock your certificate
                                     </div>
-                                    <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-primary btn-sm" style="background:#d97706; border-color:#d97706; font-weight:700; border-radius:8px;">
+                                    <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-primary btn-sm" style="background:#d97706; border-color:#d97706; font-weight:700; border-radius:6px;">
                                         Fill Feedback &amp; Unlock Certificate &rarr;
                                     </a>
                                 <% } else if (event.hasCertificateDriveUrl()) { %>
-                                    <a href="<%= request.getContextPath() %>/certificate?eventId=<%= event.getId() %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#15803d; border-color:#15803d; font-weight:700; border-radius:8px;">
-                                        &#127891; Download Certificate (Google Drive) &nearr;
+                                    <a href="<%= request.getContextPath() %>/certificate?eventId=<%= event.getId() %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#15803d; border-color:#15803d; font-weight:700; border-radius:6px;">
+                                        Download Certificate (Google Drive) &nearr;
                                     </a>
                                 <% } else { %>
                                     <div style="font-size:0.78rem; color:#15803d; font-weight:700;">
