@@ -1,7 +1,10 @@
 package controller;
 
 import dao.EventDAO;
+import dao.FeedbackDAO;
+import dao.RegistrationDAO;
 import model.Event;
+import model.Registration;
 import model.User;
 
 import javax.servlet.ServletException;
@@ -19,6 +22,8 @@ import java.io.IOException;
 public class EventDetailsServlet extends HttpServlet {
 
     private final EventDAO eventDAO = new EventDAO();
+    private final RegistrationDAO registrationDAO = new RegistrationDAO();
+    private final FeedbackDAO feedbackDAO = new FeedbackDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -47,6 +52,12 @@ public class EventDetailsServlet extends HttpServlet {
                     resp.sendRedirect(req.getContextPath() + "/dashboard?msg=pending_review");
                     return;
                 }
+            }
+
+            if (currentUser != null) {
+                Registration userReg = registrationDAO.getRegistration(currentUser.getId(), eventId);
+                req.setAttribute("userRegistration", userReg);
+                req.setAttribute("feedbackSubmitted", feedbackDAO.hasSubmittedFeedback(currentUser.getId(), eventId));
             }
 
             req.setAttribute("event", event);

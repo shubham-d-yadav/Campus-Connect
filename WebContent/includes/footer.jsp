@@ -61,6 +61,9 @@
                 <div class="bottom-copy">
                     &copy; <%= java.time.Year.now() %> <strong>CampusConnect</strong> &bull; Lokmanya Tilak College of Engineering. All Rights Reserved.
                     <span style="display:inline-block; margin-left:8px; font-size:0.75rem; color:#64748b; font-weight:600;">Official Portal: <a href="https://campus-connect-ltceclg.vercel.app" style="color:#38bdf8; text-decoration:none;">campus-connect-ltceclg.vercel.app</a></span>
+                    <div style="margin-top:4px; font-size:0.76rem; color:#94a3b8;">
+                        Developed by <strong style="color:#e2e8f0;">Shubham Yadav</strong> &bull; Department of CSE (AI &amp; ML)
+                    </div>
                 </div>
                 <div style="display:flex; gap:14px; font-size:0.8rem;">
                     <a href="<%= request.getContextPath() %>/privacy.jsp" style="color:#94a3b8;">Privacy Policy</a>

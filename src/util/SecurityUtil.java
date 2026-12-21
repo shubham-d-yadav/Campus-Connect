@@ -414,10 +414,22 @@ public class SecurityUtil {
             Pattern.CASE_INSENSITIVE
     );
 
+    private static final Pattern GOOGLE_DRIVE_PATTERN = Pattern.compile(
+            "^https://(drive|docs)\\.google\\.com/(drive/(u/\\d+/)?folders/|file/d/|open\\?id=|uc\\?id=)[a-zA-Z0-9_-]+.*$",
+            Pattern.CASE_INSENSITIVE
+    );
+
     public static boolean isValidGoogleFormUrl(String url) {
         if (url == null || url.trim().isEmpty()) return false;
         String clean = url.trim();
         return GOOGLE_FORM_PATTERN.matcher(clean).matches();
+    }
+
+    public static boolean isValidGoogleDriveUrl(String url) {
+        if (url == null || url.trim().isEmpty()) return false;
+        String clean = url.trim();
+        if (clean.length() > 500) return false;
+        return GOOGLE_DRIVE_PATTERN.matcher(clean).matches();
     }
 
     // -------------------------------------------------------------------------

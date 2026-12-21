@@ -31,6 +31,9 @@ public class Registration {
     private String eventCategory;
     private String eventOrganizer;
     private String eventImage;
+    private String eventStatus;
+    private String certificateDriveUrl;
+    private boolean feedbackSubmitted;
 
     public Registration() {}
 
@@ -95,6 +98,30 @@ public class Registration {
 
     public String getEventImage() { return eventImage; }
     public void setEventImage(String eventImage) { this.eventImage = eventImage; }
+
+    public String getEventStatus() { return eventStatus; }
+    public void setEventStatus(String eventStatus) { this.eventStatus = eventStatus; }
+
+    public String getCertificateDriveUrl() { return certificateDriveUrl != null ? certificateDriveUrl.trim() : ""; }
+    public void setCertificateDriveUrl(String certificateDriveUrl) { this.certificateDriveUrl = certificateDriveUrl; }
+
+    public boolean hasCertificateDriveUrl() { return certificateDriveUrl != null && !certificateDriveUrl.trim().isEmpty(); }
+
+    public boolean isFeedbackSubmitted() { return feedbackSubmitted; }
+    public void setFeedbackSubmitted(boolean feedbackSubmitted) { this.feedbackSubmitted = feedbackSubmitted; }
+
+    public boolean isEventCompleted() {
+        if ("Completed".equalsIgnoreCase(this.eventStatus)) {
+            return true;
+        }
+        if (this.eventDate == null) return false;
+        java.util.Calendar today = java.util.Calendar.getInstance();
+        today.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        today.set(java.util.Calendar.MINUTE, 0);
+        today.set(java.util.Calendar.SECOND, 0);
+        today.set(java.util.Calendar.MILLISECOND, 0);
+        return this.eventDate.before(new java.sql.Date(today.getTimeInMillis()));
+    }
 
     public String getFormattedRegisteredAt() {
         if (registeredAt == null) return "Recently";

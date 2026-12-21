@@ -11,6 +11,8 @@
     }
     List<Registration> registrations = (List<Registration>) request.getAttribute("registrations");
     String status = request.getParameter("status");
+    String msgParam = request.getParameter("msg");
+    String errParam = request.getParameter("error");
 
     Integer currentPage = (Integer) request.getAttribute("currentPage");
     Integer totalPages = (Integer) request.getAttribute("totalPages");
@@ -40,6 +42,22 @@
     <% if ("cancelled".equals(status)) { %>
         <div class="alert alert-info">
             Registration has been successfully cancelled.
+        </div>
+    <% } else if ("feedback_submitted".equals(msgParam)) { %>
+        <div class="alert alert-success" style="background:#dcfce7; color:#166534; border:1px solid #86efac; padding:0.85rem 1rem; border-radius:8px; margin-bottom:1.25rem; font-weight:600;">
+            &#10003; Thank you! Your event feedback has been recorded and your certificate access is now unlocked.
+        </div>
+    <% } else if ("feedback_already_submitted".equals(msgParam)) { %>
+        <div class="alert alert-info">
+            Feedback for this event has already been submitted.
+        </div>
+    <% } else if ("attendance_required".equals(errParam)) { %>
+        <div class="alert alert-danger" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:0.85rem 1rem; border-radius:8px; margin-bottom:1.25rem; font-weight:600;">
+            Certificates and feedback are only available to students whose attendance was verified by the organizer.
+        </div>
+    <% } else if ("invalid_rating".equals(errParam) || "invalid_feedback".equals(errParam)) { %>
+        <div class="alert alert-danger" style="background:#fee2e2; color:#991b1b; border:1px solid #fecaca; padding:0.85rem 1rem; border-radius:8px; margin-bottom:1.25rem; font-weight:600;">
+            Please select a valid star rating (1 to 5) before submitting feedback.
         </div>
     <% } %>
 
@@ -83,23 +101,52 @@
                             <a href="<%= request.getContextPath() %>/event-details?id=<%= r.getEventId() %>" class="btn btn-secondary btn-sm">
                                 View Details
                             </a>
-                            <button type="button" class="btn btn-outline btn-sm btn-print-pass" 
-                                    data-title="<%= util.SecurityUtil.escapeHtml(r.getEventTitle()) %>"
-                                    data-date="<%= util.SecurityUtil.escapeHtml(r.getFormattedEventDate()) %>"
-                                    data-time="<%= util.SecurityUtil.escapeHtml(r.getEventStartTime()) %>"
-                                    data-venue="<%= util.SecurityUtil.escapeHtml(r.getEventVenue()) %>"
-                                    data-student="<%= util.SecurityUtil.escapeHtml(authUser.getName()) %>"
-                                    data-email="<%= util.SecurityUtil.escapeHtml(authUser.getEmail()) %>"
-                                    onclick="handlePrintPass(this)">
-                                &#127915; Print Pass
-                            </button>
-                            <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Cancel this registration?');" style="display:inline; margin:0;">
-                                <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
-                                <input type="hidden" name="eventId" value="<%= r.getEventId() %>">
-                                <button type="submit" class="btn btn-danger btn-sm" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;">
-                                    Cancel
+                            <% if (r.isEventCompleted()) { %>
+                                <% if (r.isAttended()) { %>
+                                    <% if (!r.isFeedbackSubmitted()) { %>
+                                        <button type="button" class="btn btn-primary btn-sm"
+                                                data-event-id="<%= r.getEventId() %>"
+                                                data-title="<%= util.SecurityUtil.escapeHtml(r.getEventTitle()) %>"
+                                                onclick="openFeedbackModal(this)"
+                                                style="background:#d97706; border-color:#d97706; font-weight:700;">
+                                            &#128221; Fill Feedback to Unlock Certificate
+                                        </button>
+                                    <% } else if (r.hasCertificateDriveUrl()) { %>
+                                        <a href="<%= request.getContextPath() %>/certificate?eventId=<%= r.getEventId() %>"
+                                           target="_blank" rel="noopener noreferrer"
+                                           class="btn btn-primary btn-sm"
+                                           style="background:#15803d; border-color:#15803d; font-weight:700;">
+                                            &#127891; Download Certificate
+                                        </a>
+                                    <% } else { %>
+                                        <span class="btn btn-secondary btn-sm" style="opacity:0.85; cursor:default; font-size:0.78rem; background:#f0fdf4; color:#166534; border-color:#bbf7d0;">
+                                            &#10003; Feedback Submitted (Certificate Link Pending)
+                                        </span>
+                                    <% } %>
+                                <% } else { %>
+                                    <span class="btn btn-secondary btn-sm" style="opacity:0.75; cursor:default; font-size:0.75rem;" title="Only attended students receive certificates">
+                                        Attendance Not Verified
+                                    </span>
+                                <% } %>
+                            <% } else { %>
+                                <button type="button" class="btn btn-outline btn-sm btn-print-pass" 
+                                        data-title="<%= util.SecurityUtil.escapeHtml(r.getEventTitle()) %>"
+                                        data-date="<%= util.SecurityUtil.escapeHtml(r.getFormattedEventDate()) %>"
+                                        data-time="<%= util.SecurityUtil.escapeHtml(r.getEventStartTime()) %>"
+                                        data-venue="<%= util.SecurityUtil.escapeHtml(r.getEventVenue()) %>"
+                                        data-student="<%= util.SecurityUtil.escapeHtml(authUser.getName()) %>"
+                                        data-email="<%= util.SecurityUtil.escapeHtml(authUser.getEmail()) %>"
+                                        onclick="handlePrintPass(this)">
+                                    &#127915; Print Pass
                                 </button>
-                            </form>
+                                <form action="<%= request.getContextPath() %>/cancel-registration" method="POST" onsubmit="return confirm('Cancel this registration?');" style="display:inline; margin:0;">
+                                    <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                                    <input type="hidden" name="eventId" value="<%= r.getEventId() %>">
+                                    <button type="submit" class="btn btn-danger btn-sm" style="background:#fee2e2; color:#b91c1c; border-color:#fecaca;">
+                                        Cancel
+                                    </button>
+                                </form>
+                            <% } %>
                         </div>
                     </div>
                 </div>
@@ -207,6 +254,52 @@ function printPass(title, date, time, venue, student, email) {
     `);
     printWindow.document.close();
 }
+
+function openFeedbackModal(btn) {
+    document.getElementById('fbEventId').value = btn.getAttribute('data-event-id') || '';
+    document.getElementById('fbEventTitle').innerText = btn.getAttribute('data-title') || '';
+    document.getElementById('feedbackModal').style.display = 'flex';
+}
+function closeFeedbackModal() {
+    document.getElementById('feedbackModal').style.display = 'none';
+}
 </script>
+
+<!-- Mandatory Event Feedback Modal -->
+<div id="feedbackModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(4px);">
+    <div style="background:#fff; border-radius:12px; max-width:500px; width:100%; padding:1.5rem; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
+            <div>
+                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--ltce-navy);">&#128221; Mandatory Event Feedback</h3>
+                <span id="fbEventTitle" style="font-size:0.8rem; color:#64748b; font-weight:600;">Event Title</span>
+            </div>
+            <button type="button" onclick="closeFeedbackModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8;">&times;</button>
+        </div>
+        <form action="<%= request.getContextPath() %>/submit-feedback" method="POST">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+            <input type="hidden" name="eventId" id="fbEventId" value="">
+            <input type="hidden" name="redirect" value="my-registrations">
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label" for="fbRating" style="font-weight:700;">Overall Event Rating *</label>
+                <select id="fbRating" name="rating" class="form-select" required>
+                    <option value="">-- Select Rating --</option>
+                    <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; (5 - Excellent)</option>
+                    <option value="4">&#9733;&#9733;&#9733;&#9733; (4 - Very Good)</option>
+                    <option value="3">&#9733;&#9733;&#9733; (3 - Good)</option>
+                    <option value="2">&#9733;&#9733; (2 - Fair)</option>
+                    <option value="1">&#9733; (1 - Needs Improvement)</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:1.25rem;">
+                <label class="form-label" for="fbComments" style="font-weight:700;">Suggestions / Key Takeaways (Optional)</label>
+                <textarea id="fbComments" name="comments" class="form-control" rows="3" maxlength="1000" placeholder="Share your experience or suggestions for future sessions..."></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeFeedbackModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm" style="background:#15803d; border-color:#15803d;">Submit &amp; Unlock Certificate</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <jsp:include page="includes/footer.jsp" />

@@ -244,10 +244,13 @@ public class RegistrationDAO {
         int limit = Math.min(Math.max(pageSize, 1), 50);
         int offset = Math.max(page - 1, 0) * limit;
 
-        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, "
-                + "e.title AS event_title, e.event_date, e.start_time, e.venue, e.category, e.organizer_name, e.image "
+        String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
+                + "e.title AS event_title, e.event_date, e.start_time, e.venue, e.category, e.organizer_name, e.image, "
+                + "e.status AS event_status, e.certificate_drive_url, "
+                + "CASE WHEN f.id IS NOT NULL THEN TRUE ELSE FALSE END AS feedback_submitted "
                 + "FROM registrations r "
                 + "INNER JOIN events e ON r.event_id = e.id "
+                + "LEFT JOIN event_feedback f ON f.event_id = r.event_id AND f.user_id = r.user_id "
                 + "WHERE r.user_id = ? AND r.status != 'CANCELLED' "
                 + "ORDER BY e.event_date ASC, r.registered_at DESC, r.id DESC "
                 + "LIMIT ? OFFSET ?";
@@ -265,6 +268,7 @@ public class RegistrationDAO {
                     reg.setEventId(rs.getInt("event_id"));
                     try { reg.setRegisteredAt(rs.getTimestamp("registered_at")); } catch (Exception ignored) {}
                     reg.setStatus(rs.getString("status"));
+                    try { reg.setAttendedAt(rs.getTimestamp("attended_at")); } catch (Exception ignored) {}
 
                     reg.setEventTitle(rs.getString("event_title"));
                     try {
@@ -280,6 +284,9 @@ public class RegistrationDAO {
                     reg.setEventCategory(rs.getString("category"));
                     reg.setEventOrganizer(rs.getString("organizer_name"));
                     reg.setEventImage(rs.getString("image"));
+                    try { reg.setEventStatus(rs.getString("event_status")); } catch (Exception ignored) {}
+                    try { reg.setCertificateDriveUrl(rs.getString("certificate_drive_url")); } catch (Exception ignored) {}
+                    try { reg.setFeedbackSubmitted(rs.getBoolean("feedback_submitted")); } catch (Exception ignored) {}
 
                     list.add(reg);
                 }

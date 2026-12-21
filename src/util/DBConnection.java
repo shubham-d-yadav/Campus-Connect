@@ -238,6 +238,7 @@ public class DBConnection {
                     + "attendance VARCHAR(120),"
                     + "registration_mode VARCHAR(30) DEFAULT 'INTERNAL',"
                     + "external_form_url VARCHAR(500),"
+                    + "certificate_drive_url VARCHAR(500),"
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
                     + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
                     + ");");
@@ -247,6 +248,7 @@ public class DBConnection {
             try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS attendance VARCHAR(120);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS registration_mode VARCHAR(30) DEFAULT 'INTERNAL';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS external_form_url VARCHAR(500);"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS certificate_drive_url VARCHAR(500);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS club_name VARCHAR(100);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20);"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS prn VARCHAR(30);"); } catch (Exception ignored) {}
@@ -336,6 +338,17 @@ public class DBConnection {
                     + "updated_by INT"
                     + ");");
 
+            // Event Feedback Table (Mandatory before certificate download)
+            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS event_feedback ("
+                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
+                    + "event_id INT NOT NULL,"
+                    + "user_id INT NOT NULL,"
+                    + "rating INT NOT NULL,"
+                    + "comments TEXT,"
+                    + "submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
+                    + "CONSTRAINT uq_feedback_user_event UNIQUE (user_id, event_id)"
+                    + ");");
+
             // Production Scalability: Performance Composite Indexes
             createIndexSafe(stmt, "events", "idx_events_status_date", "status, event_date");
             createIndexSafe(stmt, "events", "idx_events_status_cat", "status, category");
@@ -343,6 +356,7 @@ public class DBConnection {
             createIndexSafe(stmt, "events", "idx_events_organizer", "organizer_name");
             createIndexSafe(stmt, "events", "idx_events_deadline", "status, registration_deadline");
             createIndexSafe(stmt, "registrations", "idx_reg_event_status", "event_id, status");
+            createIndexSafe(stmt, "event_feedback", "idx_feedback_event_user", "event_id, user_id");
             createIndexSafe(stmt, "registrations", "idx_reg_user_status", "user_id, status");
             createIndexSafe(stmt, "saved_events", "idx_saved_user_date", "user_id, saved_at");
             createIndexSafe(stmt, "password_resets", "idx_pwd_user_otp", "user_id, otp_code, expires_at");

@@ -40,6 +40,7 @@ public class Event {
     private String attendance;  // Official College Attendance Policy (e.g. Official College Attendance Provided)
     private String registrationMode = MODE_INTERNAL; // "INTERNAL" (1-Click) or "EXTERNAL_FORM" (Google Form)
     private String externalFormUrl;               // Official Google Form URL if EXTERNAL_FORM
+    private String certificateDriveUrl;           // Google Drive folder/file URL for event certificates
 
     // View helper properties
     private int registeredCount;
@@ -336,5 +337,17 @@ public class Event {
 
     public void setExternalFormUrl(String externalFormUrl) {
         this.externalFormUrl = externalFormUrl;
+    }
+
+    public String getCertificateDriveUrl() {
+        return certificateDriveUrl != null ? certificateDriveUrl.trim() : "";
+    }
+
+    public void setCertificateDriveUrl(String certificateDriveUrl) {
+        this.certificateDriveUrl = certificateDriveUrl;
+    }
+
+    public boolean hasCertificateDriveUrl() {
+        return certificateDriveUrl != null && !certificateDriveUrl.trim().isEmpty();
     }
 }

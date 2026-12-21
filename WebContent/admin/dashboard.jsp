@@ -971,6 +971,15 @@
                                             </svg>
                                             <span>WhatsApp</span>
                                         </button>
+                                        <button type="button" class="btn btn-outline btn-xs"
+                                                data-event-id="<%= e.getId() %>"
+                                                data-title="<%= util.SecurityUtil.escapeHtml(e.getTitle()) %>"
+                                                data-drive-url="<%= util.SecurityUtil.escapeHtml(e.getCertificateDriveUrl()) %>"
+                                                onclick="openCertLinkModal(this)"
+                                                style="padding: 4px 8px; border-color:#fcd34d; color:#92400e; background:#fffbeb; font-weight:700;"
+                                                title="Manage Certificate Google Drive Link">
+                                            &#127891; <%= e.hasCertificateDriveUrl() ? "Cert Link ✓" : "Add Cert" %>
+                                        </button>
                                         <a href="<%= request.getContextPath() %>/admin/edit-event?id=<%= e.getId() %>" class="btn btn-outline btn-xs" style="padding: 4px 8px;" title="Edit">
                                             &#9998; Edit
                                         </a>
@@ -2867,5 +2876,45 @@ function copyWhatsAppText() {
         </div>
     </div>
 </div>
+
+<!-- Certificate Google Drive Link Modal -->
+<div id="certLinkModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:9999; align-items:center; justify-content:center; padding:1rem; backdrop-filter:blur(4px);">
+    <div style="background:#fff; border-radius:12px; max-width:520px; width:100%; padding:1.5rem; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #e2e8f0; padding-bottom:0.75rem;">
+            <div>
+                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:#92400e;">&#127891; Certificate Google Drive Link</h3>
+                <span id="certModalEventTitle" style="font-size:0.8rem; color:#64748b; font-weight:600;">Event Title</span>
+            </div>
+            <button type="button" onclick="closeCertLinkModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8;">&times;</button>
+        </div>
+        <form action="<%= request.getContextPath() %>/admin/update-certificate-link" method="POST">
+            <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+            <input type="hidden" name="eventId" id="certModalEventId" value="">
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label class="form-label" for="certModalDriveUrl" style="font-weight:700; color:#1e293b;">Google Drive Folder / File Link</label>
+                <input type="url" id="certModalDriveUrl" name="certificateDriveUrl" class="form-control"
+                       placeholder="https://drive.google.com/drive/folders/...">
+                <div style="font-size:0.75rem; color:#64748b; margin-top:6px;">
+                    Only <strong>Attended</strong> students who complete mandatory event feedback can access this link. Leave blank to clear.
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeCertLinkModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Certificate Link</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+function openCertLinkModal(btn) {
+    document.getElementById('certModalEventId').value = btn.getAttribute('data-event-id') || '';
+    document.getElementById('certModalEventTitle').innerText = btn.getAttribute('data-title') || '';
+    document.getElementById('certModalDriveUrl').value = btn.getAttribute('data-drive-url') || '';
+    document.getElementById('certLinkModal').style.display = 'flex';
+}
+function closeCertLinkModal() {
+    document.getElementById('certLinkModal').style.display = 'none';
+}
+</script>
 
 <jsp:include page="../includes/footer.jsp" />

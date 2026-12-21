@@ -37,7 +37,8 @@ import java.util.Map;
         "/admin/delete-faculty",
         "/admin/toggle-attendance",
         "/admin/save-attendance",
-        "/admin/update-event-status"
+        "/admin/update-event-status",
+        "/admin/update-certificate-link"
 })
 @javax.servlet.annotation.MultipartConfig(
         fileSizeThreshold = 1024 * 1024 * 2, // 2MB
@@ -464,6 +465,34 @@ public class AdminEventServlet extends HttpServlet {
             return;
         }
 
+        if ("/admin/update-certificate-link".equals(path)) {
+            String eventIdStr = req.getParameter("eventId");
+            String driveUrl = req.getParameter("certificateDriveUrl");
+            String trimmedDrive = driveUrl != null ? driveUrl.trim() : "";
+
+            if (!trimmedDrive.isEmpty() && !util.SecurityUtil.isValidGoogleDriveUrl(trimmedDrive)) {
+                resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=invalid_drive_url");
+                return;
+            }
+
+            try {
+                int eventId = Integer.parseInt(eventIdStr != null ? eventIdStr.trim() : "");
+                Event ev = eventDAO.getEventById(eventId, null);
+                if (ev != null && currentUser.canManageClub(ev.getOrganizerName())) {
+                    ev.setCertificateDriveUrl(trimmedDrive);
+                    if (eventDAO.updateEvent(ev)) {
+                        AuditDAO.log(currentUser.getId(), "CERTIFICATE_LINK_UPDATED",
+                                "Updated certificate Drive link for event: " + ev.getTitle(),
+                                util.SecurityUtil.getClientIp(req));
+                        resp.sendRedirect(req.getContextPath() + "/admin/dashboard?msg=certificate_updated");
+                        return;
+                    }
+                }
+            } catch (Exception ignored) {}
+            resp.sendRedirect(req.getContextPath() + "/admin/dashboard?error=certificate_update_failed");
+            return;
+        }
+
         // Form submission for Create or Edit
         String title = req.getParameter("title");
         String shortDesc = req.getParameter("shortDescription");
@@ -486,6 +515,7 @@ public class AdminEventServlet extends HttpServlet {
         String attendance = req.getParameter("attendance");
         String registrationMode = req.getParameter("registrationMode");
         String externalFormUrl = req.getParameter("externalFormUrl");
+        String certificateDriveUrl = req.getParameter("certificateDriveUrl");
 
         // Enforce club president organizer ownership (cannot spoof other clubs)
         if (currentUser.isClubPresident()) {
@@ -622,6 +652,20 @@ public class AdminEventServlet extends HttpServlet {
         } else {
             event.setRegistrationMode(Event.MODE_INTERNAL);
             event.setExternalFormUrl(null);
+        }
+
+        // Validate optional Google Drive Certificate URL
+        if (certificateDriveUrl != null && !certificateDriveUrl.trim().isEmpty()) {
+            String trimmedDrive = certificateDriveUrl.trim();
+            if (!util.SecurityUtil.isValidGoogleDriveUrl(trimmedDrive)) {
+                req.setAttribute("errorMessage", "Invalid Google Drive URL for certificates. Must be an official HTTPS link starting with https://drive.google.com/ or https://docs.google.com/.");
+                req.setAttribute("event", event);
+                req.getRequestDispatcher("/admin/create-event".equals(path) ? "/admin/create-event.jsp" : "/admin/edit-event.jsp").forward(req, resp);
+                return;
+            }
+            event.setCertificateDriveUrl(trimmedDrive);
+        } else {
+            event.setCertificateDriveUrl("");
         }
 
         if ("/admin/create-event".equals(path)) {

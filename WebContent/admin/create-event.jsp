@@ -287,6 +287,21 @@
                 </div>
             </div>
 
+            <!-- SECTION 7: CERTIFICATES GOOGLE DRIVE LINK (OPTIONAL) -->
+            <div style="margin-bottom: 1.75rem; padding: 1.25rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm);">
+                <h3 style="font-size: 1.05rem; font-weight: 700; color: #92400e; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 8px;">
+                    <span>&#127891;</span> Event Certificates (Google Drive Link - Optional)
+                </h3>
+                <p style="font-size: 0.825rem; color: #b45309; margin-bottom: 0.85rem;">
+                    You can add the Google Drive folder link now or update it later once the event concludes. Only <strong>Attended</strong> students who submit feedback can access it.
+                </p>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" for="certificateDriveUrl" style="color: #92400e; font-weight:700;">Google Drive Certificates Link</label>
+                    <input type="url" id="certificateDriveUrl" name="certificateDriveUrl" class="form-control"
+                           placeholder="https://drive.google.com/drive/folders/..." style="background:#fff;">
+                </div>
+            </div>
+
             <div style="display: flex; gap: 1rem; margin-top: 1rem;">
                 <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
                     Publish Event to CampusConnect &rarr;

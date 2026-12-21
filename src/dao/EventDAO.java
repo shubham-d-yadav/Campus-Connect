@@ -93,6 +93,9 @@ public class EventDAO {
             }
             e.setExternalFormUrl(fUrl);
         } catch (Exception ignored) {}
+        try {
+            e.setCertificateDriveUrl(rs.getString("certificate_drive_url"));
+        } catch (Exception ignored) {}
 
         try {
             e.setCreatedAt(rs.getTimestamp("created_at"));
@@ -332,8 +335,8 @@ public class EventDAO {
     public boolean createEvent(Event event) {
         String sql = "INSERT INTO events (title, short_description, description, category, department, eligible_year, "
                 + "event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, "
-                + "max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url, certificate_drive_url) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -360,6 +363,7 @@ public class EventDAO {
             ps.setString(20, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
             ps.setString(21, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
             ps.setString(22, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
+            ps.setString(23, event.getCertificateDriveUrl());
 
             int rows = ps.executeUpdate();
             if (rows > 0) {
@@ -384,7 +388,7 @@ public class EventDAO {
         String sql = "UPDATE events SET title = ?, short_description = ?, description = ?, category = ?, department = ?, "
                 + "eligible_year = ?, event_date = ?, start_time = ?, end_time = ?, venue = ?, organizer_name = ?, "
                 + "organizer_contact = ?, registration_deadline = ?, max_participants = ?, eligibility = ?, "
-                + "image = ?, status = ?, benefits = ?, attendance = ?, registration_mode = ?, external_form_url = ? WHERE id = ?";
+                + "image = ?, status = ?, benefits = ?, attendance = ?, registration_mode = ?, external_form_url = ?, certificate_drive_url = ? WHERE id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -410,7 +414,8 @@ public class EventDAO {
             ps.setString(19, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
             ps.setString(20, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
             ps.setString(21, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
-            ps.setInt(22, event.getId());
+            ps.setString(22, event.getCertificateDriveUrl());
+            ps.setInt(23, event.getId());
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {

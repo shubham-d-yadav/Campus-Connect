@@ -321,6 +321,32 @@
                             <span>View Digital Pass</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </a>
+                        <%
+                            model.Registration userReg = (model.Registration) request.getAttribute("userRegistration");
+                            Boolean fbSubmittedObj = (Boolean) request.getAttribute("feedbackSubmitted");
+                            boolean fbSubmitted = (fbSubmittedObj != null && fbSubmittedObj);
+                            boolean evCompleted = event.isPastEvent() || "Completed".equalsIgnoreCase(event.getStatus());
+                            if (evCompleted && userReg != null && userReg.isAttended()) {
+                        %>
+                            <div style="margin-top:12px; padding-top:12px; border-top:1px dashed #86efac;">
+                                <% if (!fbSubmitted) { %>
+                                    <div style="font-size:0.78rem; color:#92400e; font-weight:700; margin-bottom:8px;">
+                                        &#128221; Submit mandatory feedback to unlock your certificate
+                                    </div>
+                                    <a href="<%= request.getContextPath() %>/my-registrations" class="btn btn-primary btn-sm" style="background:#d97706; border-color:#d97706; font-weight:700; border-radius:8px;">
+                                        Fill Feedback &amp; Unlock Certificate &rarr;
+                                    </a>
+                                <% } else if (event.hasCertificateDriveUrl()) { %>
+                                    <a href="<%= request.getContextPath() %>/certificate?eventId=<%= event.getId() %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#15803d; border-color:#15803d; font-weight:700; border-radius:8px;">
+                                        &#127891; Download Certificate (Google Drive) &nearr;
+                                    </a>
+                                <% } else { %>
+                                    <div style="font-size:0.78rem; color:#15803d; font-weight:700;">
+                                        &#10003; Feedback submitted! Certificate Drive link will appear here once published.
+                                    </div>
+                                <% } %>
+                            </div>
+                        <% } %>
                     </div>
 
                     <% if (!event.isPastEvent()) { %>
