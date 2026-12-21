@@ -576,8 +576,9 @@ button {
 
 .btn-portal-ghost:hover {
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.4);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
 }
 
 .btn-portal-ghost:hover .portal-svg {
@@ -1499,7 +1500,12 @@ button {
    3. Collegiate Hero Section (Natural, Bold, Clean)
    ========================================================================== */
 .collegiate-hero {
-    background-color: #08203e;
+    background-color: #030816;
+    background-image: 
+        radial-gradient(ellipse 85% 65% at 75% 20%, rgba(14, 165, 233, 0.22) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 55% at 15% 80%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
+        radial-gradient(circle 600px at 50% 45%, rgba(30, 58, 138, 0.32) 0%, transparent 70%),
+        linear-gradient(150deg, #030816 0%, #061325 45%, #09203f 100%);
     color: #ffffff;
     padding: 2.75rem 1rem 3.25rem;
     position: relative;
@@ -1509,9 +1515,52 @@ button {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.collegiate-hero::before,
+@media (max-width: 768px) {
+    .collegiate-hero::after {
+        display: none !important;
+    }
+}
+
+/* Micro Architectural Blueprint Grid */
+.collegiate-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 85%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Ambient Animated Lighting Drift */
 .collegiate-hero::after {
-    display: none;
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    top: -120px;
+    right: -120px;
+    background: radial-gradient(circle, rgba(14, 165, 233, 0.16) 0%, transparent 70%);
+    border-radius: 50%;
+    filter: blur(50px);
+    pointer-events: none;
+    z-index: 1;
+    animation: ambientAuraDrift 16s ease-in-out infinite alternate;
+}
+
+@keyframes ambientAuraDrift {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.7;
+    }
+    100% {
+        transform: translate(-60px, 50px) scale(1.15);
+        opacity: 1;
+    }
 }
 
 
@@ -1593,6 +1642,14 @@ button {
     height: 8px;
     background-color: #22c55e;
     border-radius: 50%;
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0.5);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
 }
 
 .hero-heading {
@@ -1613,7 +1670,9 @@ button {
 .hero-gradient-text {
     display: block;
     margin-top: 4px;
-    color: var(--ltce-gold);
+    background: linear-gradient(90deg, #ffffff 0%, #fed7aa 55%, var(--ltce-gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 @media (min-width: 640px) {
@@ -1776,19 +1835,21 @@ button {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: var(--ltce-gold);
+    background: linear-gradient(135deg, var(--ltce-gold) 0%, #f59e0b 100%);
     color: #0f172a;
-    font-weight: 700;
-    font-size: 1rem;
-    padding: 12px 24px;
+    font-weight: 800;
+    font-size: 1.05rem;
+    padding: 14px 28px;
     border-radius: 8px;
-    min-height: 48px;
-    transition: background-color 0.15s ease;
+    box-shadow: 0 4px 14px rgba(255, 150, 0, 0.35);
+    min-height: 50px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-hero-primary:hover {
-    background: #d97706;
-    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 150, 0, 0.45);
+    color: #000000;
 }
 
 .btn-hero-secondary {
@@ -3785,16 +3846,17 @@ input.search-input,
 
 /* Featured Card in Dashboard */
 .featured-card {
-    background: #0b2545;
+    background: linear-gradient(135deg, #071e3d 0%, #10375c 48%, #1a4975 100%);
     color: #ffffff;
-    border-radius: 12px;
+    border-radius: 18px;
     overflow: hidden;
     margin-bottom: 2.25rem;
-    box-shadow: 0 10px 24px rgba(7, 30, 61, 0.18);
+    box-shadow: 0 20px 48px -10px rgba(7, 30, 61, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     display: grid;
     grid-template-columns: 1fr;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     position: relative;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
 }
 
 .featured-card::before {

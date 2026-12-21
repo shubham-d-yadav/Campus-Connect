@@ -44,8 +44,8 @@ def main():
 
     # Must NOT have pure black background
     assert "#040e1d" not in dash_html, "Featured card must not use pitch black #040e1d"
-    assert ("#0b2545" in open("WebContent/css/style.css", encoding="utf-8").read() or "linear-gradient(135deg, #071e3d" in open("WebContent/css/style.css", encoding="utf-8").read()), \
-        "Featured card must use clean Imperial Navy background in style.css"
+    assert "linear-gradient(135deg, #071e3d" in open("WebContent/css/style.css", encoding="utf-8").read(), \
+        "Featured card must use rich Imperial Navy gradient in style.css"
     print("PASS 2: Featured card background updated from pitch black to rich Imperial Navy gradient!")
 
     # Must have student-hero-banner with clean design (no unwanted developer badge or cohort/PRN clutter)
