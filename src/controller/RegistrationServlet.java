@@ -133,6 +133,11 @@ public class RegistrationServlet extends HttpServlet {
             }
         } else if ("/cancel-registration".equals(servletPath)) {
             Event cancelEvent = eventDAO.getEventById(eventId, currentUser.getId());
+            Registration existingReg = registrationDAO.getRegistration(currentUser.getId(), eventId);
+            if (existingReg != null && (existingReg.isAttended() || (cancelEvent != null && (cancelEvent.isPastEvent() || "Completed".equalsIgnoreCase(cancelEvent.getStatus()))))) {
+                resp.sendRedirect(req.getContextPath() + "/my-registrations?error=cannot_cancel_completed");
+                return;
+            }
             boolean wasCancelled = registrationDAO.cancelRegistration(currentUser.getId(), eventId);
             if (wasCancelled && cancelEvent != null) {
                 // Non-blocking asynchronous dispatch of cancellation notice

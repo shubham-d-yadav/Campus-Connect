@@ -391,6 +391,7 @@ public class DBConnection {
             try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Sheeba P.S.', department = 'Computer Engineering', academic_year = 'Faculty Coordinator', division = NULL, prn = NULL WHERE email = 'admin.ltce@gmail.com';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Chaitrali Chaudhari', department = 'CSE (AI & ML)', academic_year = 'Faculty Coordinator', division = NULL, prn = NULL WHERE email = 'faculty2.ltce@gmail.com';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET name = 'Rahul Sharma' WHERE email = 'student.ltce@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET profile_picture = NULL WHERE email = 'student.ltce@gmail.com' AND profile_picture LIKE 'avatar_%';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("UPDATE users SET division = NULL WHERE role = 'ADMIN';"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("DELETE FROM registrations WHERE event_id IN (SELECT id FROM events WHERE title LIKE 'Audit Verification%' OR title LIKE 'High-Concurrency Benchmark%');"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("DELETE FROM events WHERE title LIKE 'Audit Verification%' OR title LIKE 'High-Concurrency Benchmark%';"); } catch (Exception ignored) {}

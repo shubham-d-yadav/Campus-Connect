@@ -271,6 +271,7 @@
         .console-nav-bar {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 8px;
             background: #ffffff;
             padding: 7px 10px;
@@ -278,8 +279,16 @@
             border: 1px solid #e2e8f0;
             margin-bottom: 1.75rem;
             box-shadow: 0 4px 16px rgba(8, 44, 80, 0.04);
-            overflow-x: auto;
-            scrollbar-width: none;
+        }
+        @media (max-width: 1024px) {
+            .admin-metrics-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        @media (max-width: 560px) {
+            .admin-metrics-grid {
+                grid-template-columns: 1fr !important;
+            }
         }
         .console-nav-bar::-webkit-scrollbar {
             display: none;

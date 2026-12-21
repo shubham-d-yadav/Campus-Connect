@@ -263,7 +263,7 @@
                         <a href="<%= cp %>/profile" class="user-pill-link" title="Open My Profile &amp; Account Settings">
                             <div class="user-avatar-initial <%= authUser.isAdmin() ? "avatar-admin" : (authUser.isClubPresident() ? "avatar-president" : "avatar-student") %>">
                                 <% if (authUser.hasCustomAvatar()) { %>
-                                    <img src="<%= authUser.getAvatarUrl(cp) %>" alt="<%= SecurityUtil.escapeHtml(authUser.getName()) %>" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display:block;">
+                                    <img src="<%= authUser.getAvatarUrl(cp) %>" alt="<%= SecurityUtil.escapeHtml(authUser.getName()) %>" onerror="this.onerror=null; this.src='<%= cp %>/images/campusconnect-mark.svg';" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display:block;">
                                 <% } else if (authUser.isClubPresident()) { %>
                                     <img src="<%= cp %>/images/clubs/<%= authUser.getClubLogo() %>" alt="<%= SecurityUtil.escapeHtml(authUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= cp %>/images/ltce_official_logo.png';" style="width: 26px; height: 26px; border-radius: 50%; object-fit: contain; background: #fff; padding: 1.5px; border: 1.5px solid <%= authUser.getClubThemeColor() %>; display:block;">
                                 <% } else if (authUser.isAdmin()) { %>
@@ -384,7 +384,7 @@
                 <div class="mobile-user-card <%= authUser.isAdmin() ? "mobile-user-admin" : (authUser.isClubPresident() ? "mobile-user-president" : "") %>">
                     <div class="user-avatar-initial <%= authUser.isAdmin() ? "avatar-admin" : (authUser.isClubPresident() ? "avatar-president" : "avatar-student") %>" style="width:40px; height:40px; font-size:1.1rem; display:flex; align-items:center; justify-content:center; overflow:hidden;">
                         <% if (authUser.hasCustomAvatar()) { %>
-                            <img src="<%= authUser.getAvatarUrl(cp) %>" alt="<%= SecurityUtil.escapeHtml(authUser.getName()) %>" style="width:38px; height:38px; border-radius:50%; object-fit:cover; display:block;">
+                            <img src="<%= authUser.getAvatarUrl(cp) %>" alt="<%= SecurityUtil.escapeHtml(authUser.getName()) %>" onerror="this.onerror=null; this.src='<%= cp %>/images/campusconnect-mark.svg';" style="width:38px; height:38px; border-radius:50%; object-fit:cover; display:block;">
                         <% } else if (authUser.isClubPresident()) { %>
                             <img src="<%= cp %>/images/clubs/<%= authUser.getClubLogo() %>" alt="<%= SecurityUtil.escapeHtml(authUser.getClubName()) %>" onerror="this.onerror=null; this.src='<%= cp %>/images/ltce_official_logo.png';" style="width:34px; height:34px; border-radius:50%; object-fit:contain; background:#fff; padding:2px; border:2px solid <%= authUser.getClubThemeColor() %>; display:block;">
                         <% } else if (authUser.isAdmin()) { %>
