@@ -8,7 +8,6 @@
     boolean isVerifyStep = "verify".equalsIgnoreCase(step);
     String enteredEmail = (String) request.getAttribute("enteredEmail");
     if (enteredEmail == null) enteredEmail = request.getParameter("email");
-    String simulatedOtp = (String) request.getAttribute("simulatedOtp");
 %>
 <jsp:include page="includes/header.jsp" />
 
@@ -36,17 +35,6 @@
         <% if ("code_sent".equals(msg) || isVerifyStep) { %>
             <div class="alert alert-info" style="font-size:0.85rem; line-height:1.45;">
                 &#9993; A 6-digit security code has been dispatched to <strong><%= enteredEmail != null ? util.SecurityUtil.escapeHtml(enteredEmail) : "your email" %></strong>. Valid for 15 minutes.
-            </div>
-        <% } %>
-
-        <% if (simulatedOtp != null) { %>
-            <div class="alert alert-warning" style="background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; font-size: 0.85rem; line-height: 1.45;">
-                <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px; font-weight:700;">
-                    <span>🛡️ Institutional Demo / Viva Mode Fallback:</span>
-                </div>
-                <div>
-                    Recovery Code: <strong style="font-family:monospace; background:#fff; padding:2px 8px; border-radius:4px; font-size:1.15rem; letter-spacing:2px; border:1px solid #bfdbfe; color:#1d4ed8;"><%= simulatedOtp %></strong>
-                </div>
             </div>
         <% } %>
 

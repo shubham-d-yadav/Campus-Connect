@@ -29,9 +29,7 @@ public class DBConnection {
 
     public static boolean isStrictProduction() {
         String env = System.getenv("CAMPUSCONNECT_ENV");
-        if ("production".equalsIgnoreCase(env) || "prod".equalsIgnoreCase(env)) return true;
-        String strict = System.getenv("REQUIRE_MYSQL");
-        return "true".equalsIgnoreCase(strict);
+        return env == null || !"development".equalsIgnoreCase(env.trim());
     }
 
     public static String getMysqlUrl() {

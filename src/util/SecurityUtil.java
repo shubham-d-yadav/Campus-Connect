@@ -112,6 +112,47 @@ public class SecurityUtil {
         return storedHash == null || !storedHash.startsWith("PBKDF2$");
     }
 
+    /**
+     * Hashes a one-time recovery code using a random 16-byte salt and SHA-256
+     * so raw OTPs are never persisted in the database.
+     */
+    public static String hashOtp(String otp) {
+        if (otp == null) return "";
+        byte[] salt = new byte[16];
+        SECURE_RANDOM.nextBytes(salt);
+        byte[] digest = sha256WithSalt(otp.trim(), salt);
+        return "SHA256$" + Base64.getEncoder().encodeToString(salt) + "$" + Base64.getEncoder().encodeToString(digest);
+    }
+
+    /**
+     * Verifies a candidate OTP against a salted SHA-256 hash in constant time.
+     */
+    public static boolean verifyOtpHash(String candidateOtp, String storedHash) {
+        if (candidateOtp == null || storedHash == null || !storedHash.startsWith("SHA256$")) {
+            return false;
+        }
+        String[] parts = storedHash.split("\\$");
+        if (parts.length != 3) return false;
+        try {
+            byte[] salt = Base64.getDecoder().decode(parts[1]);
+            byte[] expected = Base64.getDecoder().decode(parts[2]);
+            byte[] actual = sha256WithSalt(candidateOtp.trim(), salt);
+            return MessageDigest.isEqual(actual, expected);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static byte[] sha256WithSalt(String input, byte[] salt) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            md.update(salt);
+            return md.digest(input.getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 unavailable: " + e.getMessage(), e);
+        }
+    }
+
     private static byte[] pbkdf2(char[] password, byte[] salt, int iterations, int keyLengthBytes) {
         try {
             PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, keyLengthBytes * 8);
