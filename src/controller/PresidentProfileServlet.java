@@ -38,9 +38,7 @@ public class PresidentProfileServlet extends HttpServlet {
             return;
         }
 
-        // Evaluator preview bypass: allow seamless inspection of admin dashboard
-        Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
-        if (Boolean.TRUE.equals(isEvaluator) || currentUser.isProfileClaimed()) {
+        if (currentUser.isProfileClaimed()) {
             resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
             return;
         }

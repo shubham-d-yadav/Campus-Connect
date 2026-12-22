@@ -44,9 +44,8 @@ public class LoginServlet extends HttpServlet {
         HttpSession session = req.getSession(false);
         if (session != null && session.getAttribute("currentUser") != null) {
             User user = (User) session.getAttribute("currentUser");
-            Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
             if (user.isAdmin() || user.isClubPresident()) {
-                if (Boolean.TRUE.equals(isEvaluator) || user.isProfileClaimed()) {
+                if (user.isProfileClaimed()) {
                     resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
                 } else {
                     resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
@@ -147,29 +146,14 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("sessionBrowserKey", sessionBrowserKey);
             session.setAttribute("justLoggedIn", true);
 
-            // Check if login was initiated from top evaluator preview chip ("Sign In Now ->")
-            String evaluatorPreview = req.getParameter("evaluatorPreview");
-            boolean isEvaluator = "true".equalsIgnoreCase(evaluatorPreview);
-            if (isEvaluator) {
-                session.setAttribute("evaluatorPreviewMode", true);
-                user.setProfileClaimed(true); // In-memory bypass for evaluator preview session
-            } else {
-                session.removeAttribute("evaluatorPreviewMode");
-            }
-
             // Safe Open-Redirect Defense
             if (util.SecurityUtil.isSafeRedirect(redirectUrl, req.getContextPath())) {
-                if (isEvaluator && redirectUrl.contains("claim-profile")) {
-                    // Suppress redirect if evaluator preview was initiated
-                    redirectUrl = null;
-                } else {
-                    resp.sendRedirect(redirectUrl);
-                    return;
-                }
+                resp.sendRedirect(redirectUrl);
+                return;
             }
 
             if (user.isAdmin() || user.isClubPresident()) {
-                if (isEvaluator || user.isProfileClaimed()) {
+                if (user.isProfileClaimed()) {
                     resp.sendRedirect(req.getContextPath() + "/admin/dashboard");
                 } else {
                     resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
