@@ -388,16 +388,58 @@ public class SecurityUtil {
 
     public static String getClientIp(HttpServletRequest req) {
         String remoteAddr = req.getRemoteAddr();
-        if (remoteAddr != null && (remoteAddr.equals("127.0.0.1") || remoteAddr.equals("0:0:0:0:0:0:0:1") || remoteAddr.equals("::1") || remoteAddr.startsWith("10.") || remoteAddr.startsWith("192.168."))) {
-            String xff = req.getHeader("X-Forwarded-For");
-            if (xff != null && !xff.trim().isEmpty()) {
-                String firstIp = xff.split(",")[0].trim();
-                if (firstIp.length() <= 45 && (firstIp.indexOf('.') != -1 || firstIp.indexOf(':') != -1)) {
-                    return firstIp;
+        if (remoteAddr == null || remoteAddr.trim().isEmpty()) {
+            return "unknown";
+        }
+        remoteAddr = remoteAddr.trim();
+        if (!isTrustedProxy(remoteAddr)) {
+            return remoteAddr;
+        }
+
+        String xff = req.getHeader("X-Forwarded-For");
+        if (xff != null && !xff.trim().isEmpty()) {
+            // Walk from right to left so client-spoofed leftmost entries are ignored
+            String[] parts = xff.split(",");
+            for (int i = parts.length - 1; i >= 0; i--) {
+                String candidate = parts[i].trim();
+                if (isValidIpLiteral(candidate) && !isTrustedProxy(candidate)) {
+                    return candidate;
                 }
             }
         }
-        return remoteAddr != null ? remoteAddr : "unknown";
+        return remoteAddr;
+    }
+
+    private static boolean isTrustedProxy(String ip) {
+        if (ip == null || ip.isEmpty()) return false;
+        String env = System.getenv("TRUSTED_PROXIES");
+        if (env == null || env.trim().isEmpty()) {
+            // In strict production, do not trust X-Forwarded-For unless TRUSTED_PROXIES is configured
+            if (DBConnection.isStrictProduction()) {
+                return false;
+            }
+            env = "127.0.0.1,::1,0:0:0:0:0:0:0:1";
+        }
+        for (String raw : env.split(",")) {
+            String rule = raw.trim();
+            if (rule.isEmpty()) continue;
+            if (rule.endsWith(".") || rule.endsWith(":")) {
+                if (ip.startsWith(rule)) return true;
+            } else if (ip.equalsIgnoreCase(rule)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isValidIpLiteral(String ip) {
+        if (ip == null || ip.isEmpty() || ip.length() > 45) return false;
+        for (int i = 0; i < ip.length(); i++) {
+            char c = ip.charAt(i);
+            boolean ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F') || c == '.' || c == ':';
+            if (!ok) return false;
+        }
+        return ip.indexOf('.') != -1 || ip.indexOf(':') != -1;
     }
 
     // -------------------------------------------------------------------------

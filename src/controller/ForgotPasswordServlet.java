@@ -27,10 +27,11 @@ public class ForgotPasswordServlet extends HttpServlet {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     // Dual-bucket rate limiting against brute-force recovery: key -> [attemptCount, timestamp]
-    private static final ConcurrentHashMap<String, long[]> ipLimits = new ConcurrentHashMap<>();
-    private static final ConcurrentHashMap<String, long[]> emailLimits = new ConcurrentHashMap<>();
-    private static final int MAX_REQUESTS_PER_WINDOW = 4;
-    private static final long WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+    private static final util.RateLimiter ipLimiter = new util.RateLimiter();
+    private static final util.RateLimiter emailLimiter = new util.RateLimiter();
+    private static final int MAX_IP_REQUESTS = 15;
+    private static final int MAX_EMAIL_REQUESTS = 4;
+    private static final long WINDOW_MS = 15 * 60 * 1000L; // 15 minutes
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -74,15 +75,15 @@ public class ForgotPasswordServlet extends HttpServlet {
                 return;
             }
 
-            // 1. IP Rate Limiting Check
-            if (isRateLimited(ipLimits, clientIp, now)) {
+            // 1. IP Rate Limiting Check (campus-NAT friendly)
+            if (ipLimiter.isBlocked(clientIp, MAX_IP_REQUESTS, WINDOW_MS)) {
                 req.setAttribute("errorMessage", "Too many recovery attempts from this network. Please wait a few minutes.");
                 req.getRequestDispatcher("/forgot-password.jsp").forward(req, resp);
                 return;
             }
 
             // 2. Email Rate Limiting Check
-            if (isRateLimited(emailLimits, normalizedEmail, now)) {
+            if (emailLimiter.isBlocked(normalizedEmail, MAX_EMAIL_REQUESTS, WINDOW_MS)) {
                 req.setAttribute("errorMessage", "A recovery code was recently requested for this account. Please wait or check your inbox.");
                 req.setAttribute("step", "verify");
                 req.setAttribute("enteredEmail", normalizedEmail);
@@ -101,10 +102,11 @@ public class ForgotPasswordServlet extends HttpServlet {
                 AuditDAO.log(user.getId(), "OTP_REQUESTED", "Password recovery code requested from IP: " + clientIp, clientIp);
 
                 // Track Rate Limits
-                recordAttempt(ipLimits, clientIp, now);
-                recordAttempt(emailLimits, normalizedEmail, now);
+                ipLimiter.recordAttempt(clientIp, WINDOW_MS);
+                emailLimiter.recordAttempt(normalizedEmail, WINDOW_MS);
             } else {
-                // Defense against account enumeration: delay slightly and pretend dispatched
+                // Defense against account enumeration: delay slightly and record IP attempt
+                ipLimiter.recordAttempt(clientIp, WINDOW_MS);
                 try { Thread.sleep(300); } catch (InterruptedException ignored) {}
                 AuditDAO.log(null, "OTP_REQUEST_UNKNOWN", "Password recovery requested for non-existent email: " + normalizedEmail, clientIp);
             }
@@ -162,25 +164,5 @@ public class ForgotPasswordServlet extends HttpServlet {
         } else {
             resp.sendRedirect(req.getContextPath() + "/forgot-password");
         }
-    }
-
-    private boolean isRateLimited(ConcurrentHashMap<String, long[]> map, String key, long now) {
-        long[] data = map.get(key);
-        if (data == null) return false;
-        if (now - data[1] >= WINDOW_MS) {
-            map.remove(key);
-            return false;
-        }
-        return data[0] >= MAX_REQUESTS_PER_WINDOW;
-    }
-
-    private void recordAttempt(ConcurrentHashMap<String, long[]> map, String key, long now) {
-        map.compute(key, (k, v) -> {
-            if (v == null || (now - v[1] >= WINDOW_MS)) {
-                return new long[]{1, now};
-            } else {
-                return new long[]{v[0] + 1, now};
-            }
-        });
     }
 }

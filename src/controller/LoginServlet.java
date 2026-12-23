@@ -63,21 +63,16 @@ public class LoginServlet extends HttpServlet {
         req.getRequestDispatcher("/login.jsp").forward(req, resp);
     }
 
-    // Dual-bucket rate limiting against brute-force attacks: key (IP or email) -> [failedCount, timestampMs]
-    private static final java.util.concurrent.ConcurrentHashMap<String, long[]> ipAttempts = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final java.util.concurrent.ConcurrentHashMap<String, long[]> emailAttempts = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final int MAX_IP_ATTEMPTS = 5;
-    private static final int MAX_EMAIL_ATTEMPTS = 8;
-    private static final long LOCK_WINDOW_MS = 3 * 60 * 1000; // 3 minutes
-
-    private static void pruneExpiredAttempts(long now) {
-        if (ipAttempts.size() > 500) {
-            ipAttempts.entrySet().removeIf(e -> (now - e.getValue()[1] >= LOCK_WINDOW_MS));
-        }
-        if (emailAttempts.size() > 500) {
-            emailAttempts.entrySet().removeIf(e -> (now - e.getValue()[1] >= LOCK_WINDOW_MS));
-        }
-    }
+    // Campus-NAT friendly multi-tier rate limiting (bounded cooldown, no indefinite lockout)
+    private static final util.RateLimiter ipLimiter = new util.RateLimiter();
+    private static final util.RateLimiter ipEmailLimiter = new util.RateLimiter();
+    private static final util.RateLimiter emailLimiter = new util.RateLimiter();
+    private static final int MAX_IP_ATTEMPTS = 40;
+    private static final int MAX_IP_EMAIL_ATTEMPTS = 5;
+    private static final int MAX_EMAIL_ATTEMPTS = 15;
+    private static final long IP_WINDOW_MS = 5 * 60 * 1000L;
+    private static final long PAIR_WINDOW_MS = 3 * 60 * 1000L;
+    private static final long EMAIL_WINDOW_MS = 5 * 60 * 1000L;
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -87,39 +82,34 @@ public class LoginServlet extends HttpServlet {
         }
 
         String clientIp = util.SecurityUtil.getClientIp(req);
-        long now = System.currentTimeMillis();
-        pruneExpiredAttempts(now);
 
-        // 1. Check IP rate limit
-        long[] ipData = ipAttempts.get(clientIp);
-        if (ipData != null) {
-            if (now - ipData[1] < LOCK_WINDOW_MS && ipData[0] >= MAX_IP_ATTEMPTS) {
-                long remainingSec = Math.max(1, (LOCK_WINDOW_MS - (now - ipData[1])) / 1000);
-                req.setAttribute("errorMessage", "Too many failed login attempts from this network. Please wait " + remainingSec + " seconds before trying again.");
-                req.getRequestDispatcher("/login.jsp").forward(req, resp);
-                return;
-            } else if (now - ipData[1] >= LOCK_WINDOW_MS) {
-                ipAttempts.remove(clientIp);
-            }
+        // 1. Check IP rate limit (campus-NAT threshold)
+        if (ipLimiter.isBlocked(clientIp, MAX_IP_ATTEMPTS, IP_WINDOW_MS)) {
+            long remainingSec = ipLimiter.remainingSeconds(clientIp, IP_WINDOW_MS);
+            req.setAttribute("errorMessage", "Too many failed login attempts from this network. Please wait " + remainingSec + " seconds before trying again.");
+            req.getRequestDispatcher("/login.jsp").forward(req, resp);
+            return;
         }
 
         String email = req.getParameter("email");
         String password = req.getParameter("password");
         String redirectUrl = req.getParameter("redirect");
         String normalizedEmail = email != null ? email.trim().toLowerCase() : "";
+        String ipEmailKey = clientIp + "|" + normalizedEmail;
 
-        // 2. Check Targeted Email rate limit (Distributed brute-force defense)
+        // 2. Check (IP + Email) and bounded global Email rate limits
         if (!normalizedEmail.isEmpty()) {
-            long[] emailData = emailAttempts.get(normalizedEmail);
-            if (emailData != null) {
-                if (now - emailData[1] < LOCK_WINDOW_MS && emailData[0] >= MAX_EMAIL_ATTEMPTS) {
-                    long remainingSec = Math.max(1, (LOCK_WINDOW_MS - (now - emailData[1])) / 1000);
-                    req.setAttribute("errorMessage", "This account is temporarily locked due to multiple failed login attempts. Please wait " + remainingSec + " seconds.");
-                    req.getRequestDispatcher("/login.jsp").forward(req, resp);
-                    return;
-                } else if (now - emailData[1] >= LOCK_WINDOW_MS) {
-                    emailAttempts.remove(normalizedEmail);
-                }
+            if (ipEmailLimiter.isBlocked(ipEmailKey, MAX_IP_EMAIL_ATTEMPTS, PAIR_WINDOW_MS)) {
+                long remainingSec = ipEmailLimiter.remainingSeconds(ipEmailKey, PAIR_WINDOW_MS);
+                req.setAttribute("errorMessage", "Too many failed login attempts for this account from your network. Please wait " + remainingSec + " seconds.");
+                req.getRequestDispatcher("/login.jsp").forward(req, resp);
+                return;
+            }
+            if (emailLimiter.isBlocked(normalizedEmail, MAX_EMAIL_ATTEMPTS, EMAIL_WINDOW_MS)) {
+                long remainingSec = emailLimiter.remainingSeconds(normalizedEmail, EMAIL_WINDOW_MS);
+                req.setAttribute("errorMessage", "This account is temporarily protected due to multiple failed login attempts. Please wait " + remainingSec + " seconds.");
+                req.getRequestDispatcher("/login.jsp").forward(req, resp);
+                return;
             }
         }
 
@@ -150,9 +140,9 @@ public class LoginServlet extends HttpServlet {
             }
 
             // Reset failed counters on successful login
-            ipAttempts.remove(clientIp);
+            ipEmailLimiter.reset(ipEmailKey);
             if (!normalizedEmail.isEmpty()) {
-                emailAttempts.remove(normalizedEmail);
+                emailLimiter.reset(normalizedEmail);
             }
 
             // Session Fixation Defense: Invalidate previous session and generate fresh ID
@@ -188,24 +178,10 @@ public class LoginServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/dashboard");
             }
         } else {
-            // Track failed attempt on IP
-            ipAttempts.compute(clientIp, (k, v) -> {
-                if (v == null || (now - v[1] >= LOCK_WINDOW_MS)) {
-                    return new long[]{1, now};
-                } else {
-                    return new long[]{v[0] + 1, now};
-                }
-            });
-
-            // Track failed attempt on Targeted Email
+            ipLimiter.recordAttempt(clientIp, IP_WINDOW_MS);
             if (!normalizedEmail.isEmpty()) {
-                emailAttempts.compute(normalizedEmail, (k, v) -> {
-                    if (v == null || (now - v[1] >= LOCK_WINDOW_MS)) {
-                        return new long[]{1, now};
-                    } else {
-                        return new long[]{v[0] + 1, now};
-                    }
-                });
+                ipEmailLimiter.recordAttempt(ipEmailKey, PAIR_WINDOW_MS);
+                emailLimiter.recordAttempt(normalizedEmail, EMAIL_WINDOW_MS);
             }
 
             dao.AuditDAO.log(null, "LOGIN_FAILED", "Failed login attempt", clientIp);

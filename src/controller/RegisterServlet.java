@@ -32,10 +32,10 @@ public class RegisterServlet extends HttpServlet {
         req.getRequestDispatcher("/register.jsp").forward(req, resp);
     }
 
-    // IP-based rate limiting on registration to prevent bot flooding
-    private static final java.util.concurrent.ConcurrentHashMap<String, long[]> regAttempts = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final int MAX_REG_ATTEMPTS = 5;
-    private static final long REG_LOCK_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+    // IP-based rate limiting on registration (campus-NAT friendly)
+    private static final util.RateLimiter regLimiter = new util.RateLimiter();
+    private static final int MAX_REG_ATTEMPTS = 15;
+    private static final long REG_LOCK_WINDOW_MS = 10 * 60 * 1000L; // 10 minutes
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -45,23 +45,13 @@ public class RegisterServlet extends HttpServlet {
         }
 
         String clientIp = util.SecurityUtil.getClientIp(req);
-        long now = System.currentTimeMillis();
-
-        if (regAttempts.size() > 500) {
-            regAttempts.entrySet().removeIf(e -> (now - e.getValue()[1] >= REG_LOCK_WINDOW_MS));
+        if (regLimiter.isBlocked(clientIp, MAX_REG_ATTEMPTS, REG_LOCK_WINDOW_MS)) {
+            long remainingMin = Math.max(1, (regLimiter.remainingSeconds(clientIp, REG_LOCK_WINDOW_MS) + 59) / 60);
+            req.setAttribute("errorMessage", "Too many account registrations from this network. Please wait " + remainingMin + " minutes.");
+            req.getRequestDispatcher("/register.jsp").forward(req, resp);
+            return;
         }
-
-        long[] ipData = regAttempts.get(clientIp);
-        if (ipData != null) {
-            if (now - ipData[1] < REG_LOCK_WINDOW_MS && ipData[0] >= MAX_REG_ATTEMPTS) {
-                long remainingMin = Math.max(1, (REG_LOCK_WINDOW_MS - (now - ipData[1])) / 60000);
-                req.setAttribute("errorMessage", "Too many account registrations from this network. Please wait " + remainingMin + " minutes.");
-                req.getRequestDispatcher("/register.jsp").forward(req, resp);
-                return;
-            } else if (now - ipData[1] >= REG_LOCK_WINDOW_MS) {
-                regAttempts.remove(clientIp);
-            }
-        }
+        regLimiter.recordAttempt(clientIp, REG_LOCK_WINDOW_MS);
 
         String name = req.getParameter("name");
         String email = req.getParameter("email");
