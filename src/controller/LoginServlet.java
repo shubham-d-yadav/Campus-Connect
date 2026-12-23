@@ -26,6 +26,10 @@ public class LoginServlet extends HttpServlet {
         if ("/logout".equals(servletPath)) {
             HttpSession session = req.getSession(false);
             if (session != null) {
+                User loggedOutUser = (User) session.getAttribute("currentUser");
+                if (loggedOutUser != null) {
+                    dao.AuditDAO.log(loggedOutUser.getId(), "LOGOUT", "User signed out", util.SecurityUtil.getClientIp(req));
+                }
                 session.invalidate();
             }
             javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie("JSESSIONID", "");
@@ -125,6 +129,21 @@ public class LoginServlet extends HttpServlet {
         User user = userDAO.authenticate(normalizedEmail, password);
 
         if (user != null) {
+            if (!user.isEmailVerified()) {
+                dao.AuditDAO.log(user.getId(), "LOGIN_BLOCKED_UNVERIFIED", "Blocked login for unverified email", clientIp);
+                req.setAttribute("errorMessage", "Please verify your email address using the link sent to your inbox before signing in.");
+                req.setAttribute("enteredEmail", util.SecurityUtil.escapeHtml(normalizedEmail));
+                req.getRequestDispatcher("/login.jsp").forward(req, resp);
+                return;
+            }
+            if (user.isMustResetPassword()) {
+                dao.AuditDAO.log(user.getId(), "LOGIN_BLOCKED_RESET_REQUIRED", "Blocked login for legacy password reset", clientIp);
+                req.setAttribute("errorMessage", "A password reset is required for your account. Please use Forgot Password to set a new password.");
+                req.setAttribute("enteredEmail", util.SecurityUtil.escapeHtml(normalizedEmail));
+                req.getRequestDispatcher("/login.jsp").forward(req, resp);
+                return;
+            }
+
             // Reset failed counters on successful login
             ipAttempts.remove(clientIp);
             if (!normalizedEmail.isEmpty()) {
@@ -139,7 +158,9 @@ public class LoginServlet extends HttpServlet {
             HttpSession session = req.getSession(true);
             user.setPassword(null); // Never retain password hash in in-memory session
             session.setAttribute("currentUser", user);
+            session.setAttribute("sessionVersion", user.getSessionVersion());
             util.SecurityUtil.getOrCreateCsrfToken(session);
+            dao.AuditDAO.log(user.getId(), "LOGIN_SUCCESS", "Authenticated successfully", clientIp);
 
             // Generate browser session key to detect browser close / restore
             String sessionBrowserKey = java.util.UUID.randomUUID().toString();
@@ -182,6 +203,7 @@ public class LoginServlet extends HttpServlet {
                 });
             }
 
+            dao.AuditDAO.log(null, "LOGIN_FAILED", "Failed login attempt", clientIp);
             req.setAttribute("errorMessage", "Invalid email or password. Please verify your credentials.");
             req.setAttribute("enteredEmail", util.SecurityUtil.escapeHtml(normalizedEmail));
             req.getRequestDispatcher("/login.jsp").forward(req, resp);

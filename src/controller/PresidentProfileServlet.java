@@ -103,8 +103,8 @@ public class PresidentProfileServlet extends HttpServlet {
             return;
         }
 
-        if (newPassword == null || newPassword.trim().length() < 6) {
-            req.setAttribute("errorMessage", "New private password must be at least 6 characters in length.");
+        if (newPassword == null || newPassword.length() < 8) {
+            req.setAttribute("errorMessage", "New private password must be at least 8 characters in length.");
             req.getRequestDispatcher("/president/claim-profile.jsp").forward(req, resp);
             return;
         }

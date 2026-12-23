@@ -31,9 +31,9 @@ public class SecurityUtil {
     private static final Pattern EVENT_HANDLER_PATTERN = Pattern.compile("(?i)on[a-z]+\\s*=");
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
 
-    // Cryptographic PBKDF2 configuration (OWASP recommended work factor)
+    // Cryptographic PBKDF2 configuration (OWASP Password Storage Cheat Sheet: 600,000+ iterations for PBKDF2-HMAC-SHA256)
     private static final String PBKDF2_ALGORITHM = "PBKDF2WithHmacSHA256";
-    private static final int PBKDF2_ITERATIONS = 65536;
+    private static final int PBKDF2_ITERATIONS = 600000;
     private static final int SALT_BYTES = 16;
     private static final int HASH_BYTES = 32; // 256 bits
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -63,53 +63,40 @@ public class SecurityUtil {
     }
 
     /**
-     * Verifies a candidate password against a stored hash.
-     * Supports:
-     * - PBKDF2$65536$... (Modern salted hash)
-     * - 64-char Hex string (Legacy SHA-256)
-     * - Plain-text match (Legacy demo seed accounts)
-     * All comparisons are executed in constant time.
+     * Verifies a candidate password against a stored PBKDF2 hash in constant time.
+     * Legacy plain-text and bare SHA-256 hashes are strictly rejected.
      */
     public static boolean verifyPassword(String candidatePassword, String storedHash) {
-        if (candidatePassword == null || storedHash == null || storedHash.isEmpty()) {
+        if (candidatePassword == null || storedHash == null || !storedHash.startsWith("PBKDF2$")) {
             return false;
         }
-
-        if (storedHash.startsWith("PBKDF2$")) {
-            String[] parts = storedHash.split("\\$");
-            if (parts.length != 4) return false;
-            try {
-                int iterations = Integer.parseInt(parts[1]);
-                byte[] salt = Base64.getDecoder().decode(parts[2]);
-                byte[] expectedHash = Base64.getDecoder().decode(parts[3]);
-                byte[] computedHash = pbkdf2(candidatePassword.toCharArray(), salt, iterations, expectedHash.length);
-                return MessageDigest.isEqual(computedHash, expectedHash);
-            } catch (Exception e) {
-                return false;
-            }
+        String[] parts = storedHash.split("\\$");
+        if (parts.length != 4) return false;
+        try {
+            int iterations = Integer.parseInt(parts[1]);
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] expectedHash = Base64.getDecoder().decode(parts[3]);
+            byte[] computedHash = pbkdf2(candidatePassword.toCharArray(), salt, iterations, expectedHash.length);
+            return MessageDigest.isEqual(computedHash, expectedHash);
+        } catch (Exception e) {
+            return false;
         }
-
-        // Legacy SHA-256 check (64 hex characters)
-        if (storedHash.length() == 64 && isHex(storedHash)) {
-            String computedSha256 = legacySha256(candidatePassword);
-            return MessageDigest.isEqual(
-                    computedSha256.toLowerCase().getBytes(StandardCharsets.UTF_8),
-                    storedHash.toLowerCase().getBytes(StandardCharsets.UTF_8)
-            );
-        }
-
-        // Fallback plain-text comparison (for unhashed seed passwords)
-        return MessageDigest.isEqual(
-                candidatePassword.getBytes(StandardCharsets.UTF_8),
-                storedHash.getBytes(StandardCharsets.UTF_8)
-        );
     }
 
     /**
-     * Determines whether the stored password hash needs migration to PBKDF2.
+     * Determines whether the stored password hash needs migration to current OWASP PBKDF2 cost.
      */
     public static boolean needsPasswordUpgrade(String storedHash) {
-        return storedHash == null || !storedHash.startsWith("PBKDF2$");
+        if (storedHash == null || !storedHash.startsWith("PBKDF2$")) {
+            return true;
+        }
+        String[] parts = storedHash.split("\\$");
+        if (parts.length != 4) return true;
+        try {
+            return Integer.parseInt(parts[1]) < PBKDF2_ITERATIONS;
+        } catch (NumberFormatException e) {
+            return true;
+        }
     }
 
     /**

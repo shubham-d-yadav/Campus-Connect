@@ -224,7 +224,7 @@ public class UserDAO {
     }
 
     public boolean updatePassword(int userId, String hashedPassword) {
-        String sql = "UPDATE users SET password = ? WHERE id = ?";
+        String sql = "UPDATE users SET password = ?, must_reset_password = FALSE, session_version = session_version + 1 WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, hashedPassword);
@@ -234,6 +234,22 @@ public class UserDAO {
             System.err.println("[UserDAO.updatePassword] " + e.getMessage());
             return false;
         }
+    }
+
+    public int getSessionVersion(int userId) {
+        String sql = "SELECT session_version FROM users WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.getSessionVersion] " + e.getMessage());
+        }
+        return -1;
     }
 
     public boolean demoteToStudent(int userId) {
@@ -562,7 +578,7 @@ public class UserDAO {
     }
 
     public boolean changeUserPassword(int userId, String currentPassword, String newPassword) {
-        if (currentPassword == null || newPassword == null || newPassword.trim().length() < 6) {
+        if (currentPassword == null || newPassword == null || newPassword.length() < 8) {
             return false;
         }
         User user = getUserById(userId);
@@ -570,8 +586,8 @@ public class UserDAO {
         if (!SecurityUtil.verifyPassword(currentPassword, user.getPassword())) {
             return false;
         }
-        String newHash = SecurityUtil.hashPassword(newPassword.trim());
-        String sql = "UPDATE users SET password = ? WHERE id = ?";
+        String newHash = SecurityUtil.hashPassword(newPassword);
+        String sql = "UPDATE users SET password = ?, must_reset_password = FALSE, session_version = session_version + 1 WHERE id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, newHash);

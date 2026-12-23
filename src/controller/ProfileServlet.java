@@ -232,7 +232,7 @@ public class ProfileServlet extends HttpServlet {
             return;
         }
 
-        if (newPassword == null || newPassword.trim().length() < 6) {
+        if (newPassword == null || newPassword.length() < 8) {
             resp.sendRedirect(req.getContextPath() + "/profile?error=weak_password#security");
             return;
         }
@@ -242,11 +242,16 @@ public class ProfileServlet extends HttpServlet {
             return;
         }
 
-        boolean success = userDAO.changeUserPassword(sessionUser.getId(), currentPassword.trim(), newPassword.trim());
+        boolean success = userDAO.changeUserPassword(sessionUser.getId(), currentPassword, newPassword);
         if (success) {
+            int newVersion = userDAO.getSessionVersion(sessionUser.getId());
+            if (newVersion > 0) {
+                req.getSession().setAttribute("sessionVersion", newVersion);
+                sessionUser.setSessionVersion(newVersion);
+            }
             // Non-blocking asynchronous security alert dispatch
             util.EmailService.sendPasswordChangedAlert(sessionUser.getEmail(), sessionUser.getName(), util.SecurityUtil.getClientIp(req));
-            AuditDAO.log(sessionUser.getId(), "PASSWORD_CHANGED", "User successfully changed password via profile settings", req.getRemoteAddr());
+            AuditDAO.log(sessionUser.getId(), "PASSWORD_CHANGED", "User successfully changed password via profile settings", util.SecurityUtil.getClientIp(req));
             resp.sendRedirect(req.getContextPath() + "/profile?msg=password_changed#security");
         } else {
             resp.sendRedirect(req.getContextPath() + "/profile?error=invalid_current_password#security");
