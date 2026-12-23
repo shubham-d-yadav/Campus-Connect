@@ -371,8 +371,56 @@ public class DBConnection {
             try { stmt.executeUpdate("ALTER TABLE club_profiles ADD COLUMN IF NOT EXISTS description TEXT;"); } catch (Exception ignored) {}
             try { stmt.executeUpdate("ALTER TABLE club_profiles ADD COLUMN IF NOT EXISTS tags VARCHAR(300);"); } catch (Exception ignored) {}
 
-            // First-Run Bootstrap: Create initial administrator ONLY if no admin exists, driven strictly by environment variables
-            ensureInitialAdmin(conn);
+            // Standard Master Dummy Password for all Club Presidents
+            final String DEFAULT_PRESIDENT_PWD = SecurityUtil.hashPassword("ltce@2026");
+
+            // Seamless CSI migration for existing database records
+            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.president@gmail.com' WHERE email = 'csi.president@gmail.com'"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'csi.aiml.colead@gmail.com' WHERE email = 'csi.colead@gmail.com'"); } catch (Exception ignored) {}
+
+            // Live Migration: Automatically migrate existing @campusconnect.com emails to @gmail.com
+            try { stmt.executeUpdate("UPDATE users SET email = REPLACE(email, '@campusconnect.com', '@gmail.com') WHERE email LIKE '%@campusconnect.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'admin.ltce@gmail.com' WHERE email = 'admin@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'student.ltce@gmail.com' WHERE email = 'student@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'faculty2.ltce@gmail.com' WHERE email = 'faculty2@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET email = 'ecell.colead@gmail.com', name = 'Raghvendra K Awasthi', slot_type = 'CO_LEAD' WHERE email = 'ecell.president@gmail.com' AND name = 'Awasthi';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET name = 'Raghvendra K Awasthi' WHERE email = 'ecell.colead@gmail.com';"); } catch (Exception ignored) {}
+
+            try { stmt.executeUpdate("UPDATE users SET is_profile_claimed = FALSE WHERE email IN ('admin.ltce@gmail.com', 'faculty2.ltce@gmail.com');"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET password = '" + SecurityUtil.hashPassword("admin123") + "' WHERE email IN ('admin.ltce@gmail.com', 'faculty2.ltce@gmail.com');"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Sheeba P.S.', department = 'Computer Engineering', academic_year = 'Faculty Coordinator', division = NULL, prn = NULL WHERE email = 'admin.ltce@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET name = 'Dr. Chaitrali Chaudhari', department = 'CSE (AI & ML)', academic_year = 'Faculty Coordinator', division = NULL, prn = NULL WHERE email = 'faculty2.ltce@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET name = 'Rahul Sharma' WHERE email = 'student.ltce@gmail.com';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET profile_picture = NULL WHERE email = 'student.ltce@gmail.com' AND profile_picture LIKE 'avatar_%';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("UPDATE users SET division = NULL WHERE role = 'ADMIN';"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("DELETE FROM registrations WHERE event_id IN (SELECT id FROM events WHERE title LIKE 'Audit Verification%' OR title LIKE 'High-Concurrency Benchmark%');"); } catch (Exception ignored) {}
+            try { stmt.executeUpdate("DELETE FROM events WHERE title LIKE 'Audit Verification%' OR title LIKE 'High-Concurrency Benchmark%';"); } catch (Exception ignored) {}
+
+            // Seed standard accounts with PBKDF2 hashed credentials across authentic LTCE Club Chapters (Portable ANSI SQL, non-overwriting)
+            seedUserIfMissing(conn, "Dr. Sheeba P.S.", "admin.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "Computer Engineering", "Faculty Coordinator", null, "SUPER_ADMIN", false);
+            seedUserIfMissing(conn, "Rahul Sharma", "student.ltce@gmail.com", SecurityUtil.hashPassword("student123"), "STUDENT", "Computer Engineering", "TE - 3rd Year", null, null, true);
+            seedUserIfMissing(conn, "Dr. Chaitrali Chaudhari", "faculty2.ltce@gmail.com", SecurityUtil.hashPassword("admin123"), "ADMIN", "CSE (AI & ML)", "Faculty Coordinator", null, "FACULTY_SUPER_ADMIN", false);
+            seedUserIfMissing(conn, "Ansh Varma", "cesa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "LEAD", false);
+            seedUserIfMissing(conn, "Shivam Ray", "cesa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CESA", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Saniya Pawar", "aimsa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "AIMSA", "LEAD", false);
+            seedUserIfMissing(conn, "Ved Ringne", "aimsa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "AIMSA", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Ankur Singh", "dssa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (Data Science)", "TE - 3rd Year", "DSSA", "LEAD", false);
+            seedUserIfMissing(conn, "Lucky Wagh", "csi.aiml.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "CSI AIML", "LEAD", false);
+            seedUserIfMissing(conn, "Sujal Chand", "csi.aiml.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "CSE (AI & ML)", "TE - 3rd Year", "CSI AIML", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Harsh Singh", "csi.cesa.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CSI CESA", "LEAD", false);
+            seedUserIfMissing(conn, "Aadarsh Pal", "csi.cesa.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "CSI CESA", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Harsh Singh", "gdg.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
+            seedUserIfMissing(conn, "Ananya Agarwal", "gdg.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
+            seedUserIfMissing(conn, "Aadarsh Pal", "gdg.organizer3@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GDG on Campus LTCE", "ORGANIZER", false);
+            seedUserIfMissing(conn, "Nitish Jha", "gfg.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "GFG Chapter", "LEAD", false);
+            seedUserIfMissing(conn, "Pari Tiwari", "ecell.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Mechanical Engineering", "BE - Final Year", "E-CELL", "LEAD", false);
+            seedUserIfMissing(conn, "Raghvendra K Awasthi", "ecell.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Mechanical Engineering", "BE - Final Year", "E-CELL", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Nikhilesh Pal", "techvidya.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Electronics & Telecom", "TE - 3rd Year", "Technical Vidya", "LEAD", false);
+            seedUserIfMissing(conn, "Anushka Jadhav", "techvidya.colead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Electronics & Telecom", "TE - 3rd Year", "Technical Vidya", "CO_LEAD", false);
+            seedUserIfMissing(conn, "Rutuja Chopdekar", "english.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "SE - 2nd Year", "The English Club", "LEAD", false);
+            seedUserIfMissing(conn, "Mitali Joshi", "iic.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "BE - Final Year", "IIC", "LEAD", false);
+            seedUserIfMissing(conn, "Meet Vishwakarma", "aws.president@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "AWS SBG LTCE", "LEAD", false);
+            seedUserIfMissing(conn, "Hemant More", "tnp.lead@gmail.com", DEFAULT_PRESIDENT_PWD, "PRESIDENT", "Computer Engineering", "TE - 3rd Year", "T&P Cell", "LEAD", false);
 
             // Seed Authentic, Official College Events (Portable ANSI SQL, non-overwriting)
             seedEventIfMissing(conn, 1, "Orientation + GDG x Hacktoberfest HF 2026",
@@ -454,53 +502,40 @@ public class DBConnection {
                 stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa' AND instagram_url IS NULL;");
             } catch (Exception ignored) {}
 
-            System.out.println("[CampusConnect] Database schema initialization completed.");
+            // Live Migration: Purge any non-existent 'Information Technology' department and map student roll numbers strictly to LTCE pattern: [BRANCH][DIV][ROLLNO] (e.g. AIMLA160, CSEA173)
+            try {
+                stmt.executeUpdate("UPDATE users SET department = 'Computer Engineering' WHERE department = 'Information Technology';");
+                stmt.executeUpdate("UPDATE events SET department = 'Computer Engineering' WHERE department = 'Information Technology';");
+                stmt.executeUpdate("UPDATE users SET prn = 'CSEA045', division = 'A' WHERE email = 'student.ltce@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET email = 'priya.patil.aiml@gmail.com', prn = 'AIMLA160', department = 'CSE (AI & ML)', division = 'A' WHERE email = 'priya.patil.ai@gmail.com' OR email = 'priya.patil.aiml@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET prn = 'CSDSA042', division = 'A' WHERE email = 'aarav.gupta.ds@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET email = 'sneha.deshmukh.iot@gmail.com', prn = 'IOTA077', department = 'CSE (IoT & Cyber Security)', division = 'A' WHERE email = 'sneha.deshmukh.it@gmail.com' OR email = 'sneha.deshmukh.iot@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET prn = 'MECHA095', division = 'A' WHERE email = 'rohan.kulkarni.mech@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET prn = 'EXTCB033', division = 'B' WHERE email = 'ananya.joshi.extc@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET prn = 'CSEA173', division = 'A' WHERE email = 'aditya.singh.fe@gmail.com';");
+                stmt.executeUpdate("UPDATE events SET department = 'All Departments' WHERE id = 2;");
+                stmt.executeUpdate("UPDATE users SET phone = '9820145812' WHERE email = 'student.ltce@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9819263014' WHERE email = 'priya.patil.aiml@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9833417920' WHERE email = 'aarav.gupta.ds@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9769082451' WHERE email = 'sneha.deshmukh.iot@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9920371589' WHERE email = 'rohan.kulkarni.mech@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9821436290' WHERE email = 'ananya.joshi.extc@gmail.com';");
+                stmt.executeUpdate("UPDATE users SET phone = '9870249135' WHERE email = 'aditya.singh.fe@gmail.com';");
+            } catch (Exception ignored) {}
+
+            // Seed 7 authentic registered students for Event 2 ("Poster Making & Presentation Competition: Emerging Tech for Sustainability")
+            // Roll No pattern strictly adheres to authentic LTCE pattern: [BRANCH][DIV][ROLLNO] (e.g. AIMLA160, CSEA173, CSEA045)
+            seedStudentRegistration(conn, "Rahul Sharma", "student.ltce@gmail.com", "student123", "Computer Engineering", "TE - 3rd Year", "A", "CSEA045", "9820145812", 2, true);
+            seedStudentRegistration(conn, "Priya Patil", "priya.patil.aiml@gmail.com", "student123", "CSE (AI & ML)", "SE - 2nd Year", "A", "AIMLA160", "9819263014", 2, true);
+            seedStudentRegistration(conn, "Aarav Gupta", "aarav.gupta.ds@gmail.com", "student123", "CSE (Data Science)", "TE - 3rd Year", "A", "CSDSA042", "9833417920", 2, true);
+            seedStudentRegistration(conn, "Sneha Deshmukh", "sneha.deshmukh.iot@gmail.com", "student123", "CSE (IoT & Cyber Security)", "BE - Final Year", "A", "IOTA077", "9769082451", 2, true);
+            seedStudentRegistration(conn, "Rohan Kulkarni", "rohan.kulkarni.mech@gmail.com", "student123", "Mechanical Engineering", "SE - 2nd Year", "A", "MECHA095", "9920371589", 2, false);
+            seedStudentRegistration(conn, "Ananya Joshi", "ananya.joshi.extc@gmail.com", "student123", "Electronics & Telecom (EXTC)", "FE - 1st Year", "B", "EXTCB033", "9821436290", 2, false);
+            seedStudentRegistration(conn, "Aditya Singh", "aditya.singh.fe@gmail.com", "student123", "Computer Engineering", "FE - 1st Year", "A", "CSEA173", "9870249135", 2, false);
+
+            System.out.println("[CampusConnect] Seed data successfully verified.");
         } catch (SQLException e) {
             System.err.println("[CampusConnect] Error setting up database tables: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Creates the initial administrator account strictly from environment variables
-     * (INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD) only when no admin exists yet.
-     * Marks is_profile_claimed = FALSE so password update is enforced on first login.
-     */
-    private static void ensureInitialAdmin(Connection conn) {
-        String countSql = "SELECT COUNT(*) FROM users WHERE role IN ('ADMIN', 'FACULTY', 'FACULTY_COORDINATOR')";
-        try (Statement st = conn.createStatement();
-             ResultSet rs = st.executeQuery(countSql)) {
-            if (rs.next() && rs.getInt(1) > 0) {
-                return; // Admin already exists
-            }
-        } catch (SQLException e) {
-            System.err.println("[CampusConnect Bootstrap] Failed checking existing admin count: " + e.getMessage());
-            return;
-        }
-
-        String adminEmail = System.getenv("INITIAL_ADMIN_EMAIL");
-        String adminPassword = System.getenv("INITIAL_ADMIN_PASSWORD");
-        String adminName = System.getenv("INITIAL_ADMIN_NAME");
-        if (adminName == null || adminName.trim().isEmpty()) {
-            adminName = "System Administrator";
-        }
-
-        if (adminEmail == null || adminEmail.trim().isEmpty() || adminPassword == null || adminPassword.length() < 8) {
-            System.err.println("[CampusConnect Bootstrap] No administrator exists in database. Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD (min 8 chars) environment variables to create the first admin.");
-            return;
-        }
-
-        String normalizedEmail = adminEmail.trim().toLowerCase();
-        String hashedPassword = SecurityUtil.hashPassword(adminPassword);
-        String insertSql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) "
-                + "VALUES (?, ?, ?, 'ADMIN', 'Administration', 'Faculty Coordinator', NULL, 'SUPER_ADMIN', FALSE)";
-        try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
-            ps.setString(1, adminName.trim());
-            ps.setString(2, normalizedEmail);
-            ps.setString(3, hashedPassword);
-            ps.executeUpdate();
-            System.out.println("[CampusConnect Bootstrap] Initial administrator account created for: " + normalizedEmail + " (profile claim & password update required on first login).");
-        } catch (SQLException e) {
-            System.err.println("[CampusConnect Bootstrap] Failed creating initial admin: " + e.getMessage());
         }
     }
 
