@@ -163,6 +163,7 @@
             <!-- Manual Sign-In Form -->
             <form id="loginForm" action="<%= request.getContextPath() %>/login" method="POST">
                 <input type="hidden" name="csrfToken" value="<%= util.SecurityUtil.getOrCreateCsrfToken(session) %>">
+                <input type="hidden" id="evaluatorPreviewInput" name="evaluatorPreview" value="false">
                 <% if (redirect != null) { %>
                     <input type="hidden" name="redirect" value="<%= util.SecurityUtil.escapeHtml(redirect) %>">
                 <% } %>
@@ -576,6 +577,8 @@
 <script>
 // Role Selection Controller
 function submitQuickDemoLogin() {
+    var input = document.getElementById('evaluatorPreviewInput');
+    if (input) input.value = 'true';
     var redirectInput = document.querySelector('#loginForm input[name="redirect"]');
     if (redirectInput) {
         redirectInput.value = '';

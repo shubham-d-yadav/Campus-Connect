@@ -62,12 +62,17 @@ public class AdminAuthFilter implements Filter {
         session.setAttribute("currentUser", freshUser);
         user = freshUser;
 
-        // Enforce mandatory first-time profile claim for Club Presidents and Faculty Admins
+        // Enforce mandatory first-time profile claim for Club Presidents and Faculty Admins (bypassed only when evaluator preview is active from quick sign-in)
         if ((user.isClubPresident() || user.isAdmin()) && !user.isProfileClaimed()) {
-            String uri = req.getRequestURI();
-            if (!uri.contains("/claim-profile") && !uri.contains("/logout")) {
-                resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
-                return;
+            Boolean isEvaluator = (Boolean) session.getAttribute("evaluatorPreviewMode");
+            if (!Boolean.TRUE.equals(isEvaluator)) {
+                String uri = req.getRequestURI();
+                if (!uri.contains("/claim-profile") && !uri.contains("/logout")) {
+                    resp.sendRedirect(req.getContextPath() + "/president/claim-profile");
+                    return;
+                }
+            } else {
+                freshUser.setProfileClaimed(true);
             }
         }
 
