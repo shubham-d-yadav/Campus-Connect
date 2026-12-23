@@ -1,9 +1,17 @@
 package util;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Iterator;
 
 /**
  * ImageUtil provides intelligent image processing routines for event posters and flyers.
@@ -170,5 +178,107 @@ public class ImageUtil {
             // Gracefully ignore and keep original if any unexpected format error occurs
         }
         return false;
+    }
+
+    public static final class ValidatedImage {
+        public final byte[] bytes;
+        public final String extension;
+        public final String contentType;
+
+        public ValidatedImage(byte[] bytes, String extension, String contentType) {
+            this.bytes = bytes;
+            this.extension = extension;
+            this.contentType = contentType;
+        }
+    }
+
+    /**
+     * Validates image magic bytes with ImageIO before saving, rejects SVG/non-raster/corrupt files,
+     * bounds dimensions, and re-encodes into a fresh BufferedImage to strip metadata and embedded payloads.
+     */
+    public static ValidatedImage validateAndReencodeImage(InputStream in, long maxBytes, int maxWidth, int maxHeight) throws IOException {
+        if (in == null) {
+            throw new IllegalArgumentException("Missing image stream");
+        }
+        ByteArrayOutputStream rawBuf = new ByteArrayOutputStream();
+        byte[] chunk = new byte[8192];
+        long total = 0;
+        int n;
+        while ((n = in.read(chunk)) != -1) {
+            total += n;
+            if (total > maxBytes) {
+                throw new IllegalArgumentException("Image exceeds maximum allowed size of " + (maxBytes / (1024 * 1024)) + " MB.");
+            }
+            rawBuf.write(chunk, 0, n);
+        }
+        byte[] raw = rawBuf.toByteArray();
+        if (raw.length == 0) {
+            throw new IllegalArgumentException("Empty image upload.");
+        }
+
+        String detectedFormat;
+        BufferedImage decoded;
+        try (ImageInputStream iis = ImageIO.createImageInputStream(new ByteArrayInputStream(raw))) {
+            if (iis == null) {
+                throw new IllegalArgumentException("Unsupported or invalid image file.");
+            }
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(iis);
+            if (!readers.hasNext()) {
+                throw new IllegalArgumentException("File magic bytes do not match a supported raster image (JPEG, PNG, GIF, BMP).");
+            }
+            ImageReader reader = readers.next();
+            try {
+                detectedFormat = reader.getFormatName().toLowerCase(java.util.Locale.ROOT);
+                if (!("jpeg".equals(detectedFormat) || "jpg".equals(detectedFormat)
+                        || "png".equals(detectedFormat) || "gif".equals(detectedFormat)
+                        || "bmp".equals(detectedFormat))) {
+                    throw new IllegalArgumentException("Unsupported image format: " + detectedFormat);
+                }
+                reader.setInput(iis, true, true);
+                int w = reader.getWidth(0);
+                int h = reader.getHeight(0);
+                if (w <= 0 || h <= 0 || w > 6000 || h > 6000 || (long) w * h > 25_000_000L) {
+                    throw new IllegalArgumentException("Image dimensions out of allowed bounds.");
+                }
+                decoded = reader.read(0);
+            } finally {
+                reader.dispose();
+            }
+        }
+
+        if (decoded == null) {
+            throw new IllegalArgumentException("Unable to decode image content.");
+        }
+
+        int targetW = decoded.getWidth();
+        int targetH = decoded.getHeight();
+        if (targetW > maxWidth || targetH > maxHeight) {
+            double scale = Math.min((double) maxWidth / targetW, (double) maxHeight / targetH);
+            targetW = Math.max(1, (int) Math.round(targetW * scale));
+            targetH = Math.max(1, (int) Math.round(targetH * scale));
+        }
+
+        boolean keepPng = "png".equals(detectedFormat) && decoded.getColorModel().hasAlpha();
+        String outFormat = keepPng ? "png" : "jpg";
+        int imgType = keepPng ? BufferedImage.TYPE_INT_ARGB : BufferedImage.TYPE_INT_RGB;
+
+        BufferedImage clean = new BufferedImage(targetW, targetH, imgType);
+        Graphics2D g = clean.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        if (!keepPng) {
+            g.setColor(java.awt.Color.WHITE);
+            g.fillRect(0, 0, targetW, targetH);
+        }
+        g.drawImage(decoded, 0, 0, targetW, targetH, null);
+        g.dispose();
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        if (!ImageIO.write(clean, outFormat, out)) {
+            throw new IOException("Failed to re-encode image.");
+        }
+
+        String ext = "." + outFormat;
+        String contentType = "png".equals(outFormat) ? "image/png" : "image/jpeg";
+        return new ValidatedImage(out.toByteArray(), ext, contentType);
     }
 }

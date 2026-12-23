@@ -155,41 +155,29 @@ public class ProfileServlet extends HttpServlet {
         try {
             Part filePart = req.getPart("avatarFile");
             if (filePart != null && filePart.getSize() > 0) {
-                String submittedName = filePart.getSubmittedFileName();
-                if (submittedName != null && !submittedName.trim().isEmpty()) {
-                    String ext = submittedName.contains(".") 
-                            ? submittedName.substring(submittedName.lastIndexOf(".")).toLowerCase() 
-                            : ".jpg";
-                    String mime = filePart.getContentType();
-                    boolean isImg = (mime != null && (mime.toLowerCase().startsWith("image/") || mime.equalsIgnoreCase("image/svg+xml")));
-
-                    if (isImg && (ext.equals(".jpg") || ext.equals(".jpeg") || ext.equals(".png") || ext.equals(".webp") || ext.equals(".svg"))) {
-                        String generatedName = "avatar_" + sessionUser.getId() + "_" + System.currentTimeMillis() + ext;
-
-                        // 1. Live serving directory in Tomcat
-                        String liveDir = req.getServletContext().getRealPath("/images/avatars");
-                        if (liveDir != null) {
-                            File dir = new File(liveDir);
-                            if (!dir.exists()) dir.mkdirs();
-                            filePart.write(new File(dir, generatedName).getAbsolutePath());
-                        }
-
-                        // 2. Source WebContent directory for deployment persistence
-                        try {
-                            String srcDir = System.getProperty("user.dir") + File.separator + "WebContent" + File.separator + "images" + File.separator + "avatars";
-                            File sDir = new File(srcDir);
-                            if (sDir.exists()) {
-                                filePart.write(new File(sDir, generatedName).getAbsolutePath());
-                            }
-                        } catch (Exception ignored) {}
-
-                        newAvatarFileName = generatedName;
-                        avatarModified = true;
-                    }
+                if (userDAO.countRecentUploads(sessionUser.getId(), 24) >= 20) {
+                    resp.sendRedirect(req.getContextPath() + "/profile?error=upload_quota_exceeded");
+                    return;
                 }
+                util.ImageUtil.ValidatedImage validated;
+                try (java.io.InputStream in = filePart.getInputStream()) {
+                    validated = util.ImageUtil.validateAndReencodeImage(in, 2L * 1024 * 1024, 512, 512);
+                }
+                String generatedName = "avatar_" + sessionUser.getId() + "_" + System.currentTimeMillis() + validated.extension;
+                String storedRef = util.StorageFactory.get(req.getServletContext())
+                        .store("images/avatars", generatedName, validated.bytes, validated.contentType);
+                userDAO.recordUpload(sessionUser.getId(), storedRef, validated.bytes.length);
+                newAvatarFileName = storedRef;
+                avatarModified = true;
             }
+        } catch (IllegalArgumentException e) {
+            System.err.println("[ProfileServlet.avatarUpload] Rejected invalid upload: " + e.getMessage());
+            resp.sendRedirect(req.getContextPath() + "/profile?error=invalid_image");
+            return;
         } catch (Exception e) {
             System.err.println("[ProfileServlet.avatarUpload] " + e.getMessage());
+            resp.sendRedirect(req.getContextPath() + "/profile?error=upload_failed");
+            return;
         }
 
         // If avatar was not modified, keep existing by passing null

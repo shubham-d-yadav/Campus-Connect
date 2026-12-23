@@ -599,4 +599,35 @@ public class UserDAO {
         }
     }
 
+    public int countRecentUploads(int userId, int hours) {
+        String sql = "SELECT COUNT(*) FROM user_uploads WHERE user_id = ? AND created_at >= ?";
+        Timestamp cutoff = new Timestamp(System.currentTimeMillis() - hours * 3600L * 1000L);
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setTimestamp(2, cutoff);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.countRecentUploads] " + e.getMessage());
+        }
+        return 0;
+    }
+
+    public void recordUpload(int userId, String storageKey, long sizeBytes) {
+        String sql = "INSERT INTO user_uploads (user_id, storage_key, size_bytes) VALUES (?, ?, ?)";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            ps.setString(2, storageKey);
+            ps.setLong(3, sizeBytes);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.recordUpload] " + e.getMessage());
+        }
+    }
+
 }

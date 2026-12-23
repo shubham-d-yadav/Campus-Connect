@@ -538,41 +538,42 @@ public class AdminEventServlet extends HttpServlet {
         try {
             javax.servlet.http.Part filePart = req.getPart("posterFile");
             if (filePart != null && filePart.getSize() > 0) {
-                String submittedFileName = filePart.getSubmittedFileName();
-                if (submittedFileName != null && !submittedFileName.trim().isEmpty()) {
-                    String ext = submittedFileName.contains(".") ? submittedFileName.substring(submittedFileName.lastIndexOf(".")).toLowerCase() : ".jpg";
-                    String mimeType = filePart.getContentType();
-                    boolean isImageMime = (mimeType != null && mimeType.toLowerCase().startsWith("image/"));
-                    if (isImageMime && (ext.equals(".jpg") || ext.equals(".jpeg") || ext.equals(".png") || ext.equals(".webp"))) {
-                        String newFileName = "poster_" + System.currentTimeMillis() + ext;
-                        String uploadDir = req.getServletContext().getRealPath("/images");
-                        java.io.File savedFile = null;
-                        if (uploadDir != null) {
-                            java.io.File dir = new java.io.File(uploadDir);
-                            if (!dir.exists()) dir.mkdirs();
-                            savedFile = new java.io.File(dir, newFileName);
-                            filePart.write(savedFile.getAbsolutePath());
-                            // Auto-trim any artificial blank/white margins (e.g. from Word/Docs print flyers)
-                            util.ImageUtil.autoTrimWhiteBorders(savedFile);
-                        }
-                        try {
-                            String devDir = System.getProperty("user.dir") + java.io.File.separator + "WebContent" + java.io.File.separator + "images";
-                            java.io.File dDir = new java.io.File(devDir);
-                            if (dDir.exists()) {
-                                java.io.File devFile = new java.io.File(dDir, newFileName);
-                                if (savedFile != null && savedFile.exists()) {
-                                    java.nio.file.Files.copy(savedFile.toPath(), devFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                                } else {
-                                    filePart.write(devFile.getAbsolutePath());
-                                    util.ImageUtil.autoTrimWhiteBorders(devFile);
-                                }
-                            }
-                        } catch (Exception ignored) {}
-                        image = newFileName;
+                if (userDAO.countRecentUploads(currentUser.getId(), 24) >= 20) {
+                    req.setAttribute("errorMessage", "Upload quota exceeded (max 20 uploads per 24 hours).");
+                    if ("/admin/create-event".equals(path)) {
+                        req.getRequestDispatcher("/admin/create-event.jsp").forward(req, resp);
+                    } else {
+                        req.getRequestDispatcher("/admin/edit-event.jsp").forward(req, resp);
                     }
+                    return;
                 }
+                util.ImageUtil.ValidatedImage validated;
+                try (java.io.InputStream in = filePart.getInputStream()) {
+                    validated = util.ImageUtil.validateAndReencodeImage(in, 5L * 1024 * 1024, 1600, 1600);
+                }
+                String newFileName = "poster_" + System.currentTimeMillis() + validated.extension;
+                String storedRef = util.StorageFactory.get(req.getServletContext())
+                        .store("images", newFileName, validated.bytes, validated.contentType);
+                userDAO.recordUpload(currentUser.getId(), storedRef, validated.bytes.length);
+                image = storedRef;
             }
-        } catch (Exception ignored) {}
+        } catch (IllegalArgumentException e) {
+            req.setAttribute("errorMessage", "Invalid poster image: " + e.getMessage());
+            if ("/admin/create-event".equals(path)) {
+                req.getRequestDispatcher("/admin/create-event.jsp").forward(req, resp);
+            } else {
+                req.getRequestDispatcher("/admin/edit-event.jsp").forward(req, resp);
+            }
+            return;
+        } catch (Exception e) {
+            req.setAttribute("errorMessage", "Unable to store uploaded poster image.");
+            if ("/admin/create-event".equals(path)) {
+                req.getRequestDispatcher("/admin/create-event.jsp").forward(req, resp);
+            } else {
+                req.getRequestDispatcher("/admin/edit-event.jsp").forward(req, resp);
+            }
+            return;
+        }
 
         // Validate essentials
         if (title == null || title.trim().isEmpty() ||
