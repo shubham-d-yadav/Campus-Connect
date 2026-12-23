@@ -431,9 +431,27 @@ public class SecurityUtil {
             }
         }
 
-        // If Origin & Referer headers are absent or Origin is "null" (privacy mode / local repost),
-        // allow the request to proceed to Synchronizer CSRF Token verification.
-        return true;
+        // If Origin & Referer headers are absent or Origin is "null", reject state-changing request.
+        return false;
+    }
+
+    private static java.util.Set<String> getAllowedOriginHosts() {
+        String env = System.getenv("ALLOWED_ORIGINS");
+        if (env == null || env.trim().isEmpty()) {
+            env = "campus-connect-ltceclg.vercel.app,campusconnect-ltce.onrender.com";
+        }
+        java.util.Set<String> hosts = new java.util.HashSet<>();
+        for (String raw : env.split(",")) {
+            String h = raw.trim().toLowerCase(java.util.Locale.ROOT);
+            if (h.startsWith("https://")) h = h.substring(8);
+            else if (h.startsWith("http://")) h = h.substring(7);
+            int slash = h.indexOf('/');
+            if (slash != -1) h = h.substring(0, slash);
+            int colon = h.indexOf(':');
+            if (colon != -1) h = h.substring(0, colon);
+            if (!h.isEmpty()) hosts.add(h);
+        }
+        return hosts;
     }
 
     private static boolean isMatchingHost(String clientHost, HttpServletRequest req) {
@@ -450,21 +468,9 @@ public class SecurityUtil {
         if (clientHost.equalsIgnoreCase(serverHost)) return true;
         if (hostHeaderName != null && clientHost.equalsIgnoreCase(hostHeaderName.trim())) return true;
 
-        // 2. Reverse proxy / Edge header verification (Vercel rewrites, Cloudflare, etc.)
-        String xForwardedHost = req.getHeader("X-Forwarded-Host");
-        if (xForwardedHost != null && !xForwardedHost.trim().isEmpty()) {
-            for (String fHost : xForwardedHost.split(",")) {
-                String cleanFHost = fHost.trim();
-                int colonIdx = cleanFHost.indexOf(':');
-                if (colonIdx != -1) cleanFHost = cleanFHost.substring(0, colonIdx);
-                if (clientHost.equalsIgnoreCase(cleanFHost)) return true;
-            }
-        }
-
-        // 3. Authorized Cloud Deployment Domains (Strict Vercel edge domain & Render production origins)
-        String lowerClient = clientHost.trim().toLowerCase();
-        if (lowerClient.equals("campus-connect-ltceclg.vercel.app") ||
-            lowerClient.endsWith(".onrender.com") || lowerClient.equals("onrender.com")) {
+        // 2. Authorized Cloud Deployment Domains (Exact-host allow-list via ALLOWED_ORIGINS)
+        String lowerClient = clientHost.trim().toLowerCase(java.util.Locale.ROOT);
+        if (getAllowedOriginHosts().contains(lowerClient)) {
             return true;
         }
 

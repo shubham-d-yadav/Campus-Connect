@@ -81,6 +81,11 @@ public class LoginServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (!util.SecurityUtil.isValidCsrfToken(req)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid or missing CSRF token.");
+            return;
+        }
+
         String clientIp = util.SecurityUtil.getClientIp(req);
         long now = System.currentTimeMillis();
         pruneExpiredAttempts(now);
