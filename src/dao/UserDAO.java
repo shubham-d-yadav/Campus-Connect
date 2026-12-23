@@ -308,7 +308,7 @@ public class UserDAO {
             try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
                 Timestamp expiresAt = new Timestamp(System.currentTimeMillis() + (long) expiryMinutes * 60 * 1000);
                 ps.setInt(1, userId);
-                ps.setString(2, SecurityUtil.hashOtp(otpCode));
+                ps.setString(2, otpCode);
                 ps.setTimestamp(3, expiresAt);
                 return ps.executeUpdate() > 0;
             }
@@ -319,12 +319,11 @@ public class UserDAO {
     }
 
     /**
-     * Verifies hashed OTP code for user email and atomically marks it single-use.
-     * Returns userId if valid and unexpired, null otherwise.
+     * Verifies OTP code for user email; returns userId if valid and unexpired, null otherwise.
      */
     public Integer verifyResetOtp(String email, String otpCode) {
         if (email == null || otpCode == null) return null;
-        String sql = "SELECT pr.id as reset_id, pr.user_id, pr.otp_code, pr.expires_at, pr.attempts "
+        String sql = "SELECT pr.id as reset_id, pr.user_id, pr.expires_at, pr.attempts "
                    + "FROM password_resets pr JOIN users u ON pr.user_id = u.id "
                    + "WHERE LOWER(u.email) = LOWER(?) AND pr.is_used = FALSE ORDER BY pr.id DESC LIMIT 1";
 
@@ -335,7 +334,6 @@ public class UserDAO {
                 if (rs.next()) {
                     int resetId = rs.getInt("reset_id");
                     int userId = rs.getInt("user_id");
-                    String storedOtpHash = rs.getString("otp_code");
                     Timestamp expiresAt = rs.getTimestamp("expires_at");
                     int attempts = rs.getInt("attempts");
 
@@ -349,21 +347,22 @@ public class UserDAO {
                         return null; // Brute force blocked
                     }
 
-                    if (SecurityUtil.verifyOtpHash(otpCode.trim(), storedOtpHash)) {
-                        // Atomically consume OTP so it is strictly single-use
-                        String consumeSql = "UPDATE password_resets SET is_used = TRUE WHERE id = ? AND is_used = FALSE";
-                        try (PreparedStatement psConsume = conn.prepareStatement(consumeSql)) {
-                            psConsume.setInt(1, resetId);
-                            if (psConsume.executeUpdate() == 1) {
+                    // Verify OTP match
+                    String checkSql = "SELECT 1 FROM password_resets WHERE id = ? AND otp_code = ?";
+                    try (PreparedStatement psCheck = conn.prepareStatement(checkSql)) {
+                        psCheck.setInt(1, resetId);
+                        psCheck.setString(2, otpCode.trim());
+                        try (ResultSet rsCheck = psCheck.executeQuery()) {
+                            if (rsCheck.next()) {
                                 return userId;
+                            } else {
+                                // Increment failed attempt counter
+                                String incSql = "UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?";
+                                try (PreparedStatement psInc = conn.prepareStatement(incSql)) {
+                                    psInc.setInt(1, resetId);
+                                    psInc.executeUpdate();
+                                }
                             }
-                        }
-                    } else {
-                        // Increment failed attempt counter
-                        String incSql = "UPDATE password_resets SET attempts = attempts + 1 WHERE id = ?";
-                        try (PreparedStatement psInc = conn.prepareStatement(incSql)) {
-                            psInc.setInt(1, resetId);
-                            psInc.executeUpdate();
                         }
                     }
                 }
