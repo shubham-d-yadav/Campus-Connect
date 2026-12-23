@@ -78,9 +78,9 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        String trimmedEmail = email.trim().toLowerCase();
-        if (!util.SecurityUtil.isValidEmail(trimmedEmail)) {
-            req.setAttribute("errorMessage", "Please provide a valid college email address format.");
+        String trimmedEmail = email.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!util.SecurityUtil.isAllowedCollegeEmail(trimmedEmail)) {
+            req.setAttribute("errorMessage", "Registration requires a valid institutional college email address.");
             setFormAttributes(req, name, email, department, year);
             req.getRequestDispatcher("/register.jsp").forward(req, resp);
             return;
@@ -93,8 +93,8 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
-        if (password.length() < 6) {
-            req.setAttribute("errorMessage", "Password must be at least 6 characters long.");
+        if (password.length() < 8) {
+            req.setAttribute("errorMessage", "Password must be at least 8 characters long.");
             setFormAttributes(req, name, email, department, year);
             req.getRequestDispatcher("/register.jsp").forward(req, resp);
             return;
@@ -107,9 +107,12 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
+        // Generic response to prevent account enumeration
+        String genericNotice = "If this email is eligible and not yet verified, a verification link has been sent to your inbox.";
+
         if (userDAO.emailExists(trimmedEmail)) {
-            req.setAttribute("errorMessage", "An account with this email already exists. Please login instead.");
-            setFormAttributes(req, name, email, department, year);
+            dao.AuditDAO.log(null, "REGISTER_DUPLICATE_ATTEMPT", "Registration attempted for existing email", clientIp);
+            req.setAttribute("successMessage", genericNotice);
             req.getRequestDispatcher("/register.jsp").forward(req, resp);
             return;
         }
@@ -117,27 +120,29 @@ public class RegisterServlet extends HttpServlet {
         User newUser = new User();
         newUser.setName(util.SecurityUtil.sanitize(name.trim()));
         newUser.setEmail(trimmedEmail);
-        newUser.setPassword(UserDAO.hashPassword(password.trim()));
+        // R24: Hash exact password without silent .trim() so registration and login match identically
+        newUser.setPassword(UserDAO.hashPassword(password));
         newUser.setRole("STUDENT");
         newUser.setDepartment(util.SecurityUtil.sanitize(department.trim()));
         newUser.setYear(util.SecurityUtil.sanitize(year.trim()));
+        newUser.setEmailVerified(false);
 
-        boolean success = userDAO.register(newUser);
+        String rawToken = util.SecurityUtil.generateVerificationToken();
+        String tokenHash = util.SecurityUtil.hashToken(rawToken);
+        java.sql.Timestamp expiresAt = new java.sql.Timestamp(System.currentTimeMillis() + 24L * 60 * 60 * 1000);
+
+        boolean success = userDAO.registerWithVerification(newUser, tokenHash, expiresAt, false);
 
         if (success) {
-            // Non-blocking asynchronous welcome email dispatch
-            util.EmailService.sendWelcomeEmail(newUser.getEmail(), newUser.getName(), newUser.getPrn(), newUser.getDepartment());
+            String baseUrl = req.getScheme() + "://" + req.getServerName()
+                    + ((req.getServerPort() == 80 || req.getServerPort() == 443) ? "" : ":" + req.getServerPort())
+                    + req.getContextPath();
+            String verifyUrl = baseUrl + "/verify-email?token=" + rawToken;
+            util.EmailService.sendVerificationEmail(newUser.getEmail(), newUser.getName(), verifyUrl);
+            dao.AuditDAO.log(newUser.getId(), "REGISTER_SUCCESS", "Student registered (pending email verification)", clientIp);
 
-            // Session Fixation Defense: Invalidate previous session and generate fresh ID
-            HttpSession oldSession = req.getSession(false);
-            if (oldSession != null) {
-                oldSession.invalidate();
-            }
-            HttpSession session = req.getSession(true);
-            newUser.setPassword(null); // Never retain password hash in in-memory session
-            session.setAttribute("currentUser", newUser);
-            util.SecurityUtil.getOrCreateCsrfToken(session);
-            resp.sendRedirect(req.getContextPath() + "/dashboard?registered=true");
+            req.setAttribute("successMessage", genericNotice);
+            req.getRequestDispatcher("/register.jsp").forward(req, resp);
         } else {
             req.setAttribute("errorMessage", "Failed to create account due to a database error. Please try again.");
             setFormAttributes(req, name, email, department, year);

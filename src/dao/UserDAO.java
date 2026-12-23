@@ -16,47 +16,17 @@ public class UserDAO {
 
     public static String resolveEmailAlias(String email) {
         if (email == null) return "";
-        String trimmed = email.trim().toLowerCase();
-        // Support shorthand student@gmail.com and admin@gmail.com
-        if ("student@gmail.com".equals(trimmed)) {
-            return "student.ltce@gmail.com";
-        }
-        if ("admin@gmail.com".equals(trimmed)) {
-            return "admin.ltce@gmail.com";
-        }
-        if ("faculty2@gmail.com".equals(trimmed)) {
-            return "faculty2.ltce@gmail.com";
-        }
-        // Backward-compatibility: if user typed @campusconnect.com, map to @gmail.com
-        if (trimmed.endsWith("@campusconnect.com")) {
-            String prefix = trimmed.substring(0, trimmed.length() - "@campusconnect.com".length());
-            if ("student".equals(prefix)) return "student.ltce@gmail.com";
-            if ("admin".equals(prefix)) return "admin.ltce@gmail.com";
-            if ("faculty2".equals(prefix)) return "faculty2.ltce@gmail.com";
-            return prefix + "@gmail.com";
-        }
-        if ("csi.president@gmail.com".equals(trimmed)) {
-            return "csi.aiml.president@gmail.com";
-        } else if ("csi.colead@gmail.com".equals(trimmed)) {
-            return "csi.aiml.colead@gmail.com";
-        } else if ("gdg.ananya@gmail.com".equals(trimmed)) {
-            return "gdg.colead@gmail.com";
-        } else if ("gdg.adarsh@gmail.com".equals(trimmed) || "gdg.aadarsh@gmail.com".equals(trimmed)) {
-            return "gdg.organizer3@gmail.com";
-        } else if ("gdg.harsh@gmail.com".equals(trimmed)) {
-            return "gdg.president@gmail.com";
-        }
-        return trimmed;
+        return email.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     /**
-     * Authenticates a user by email and password with PBKDF2 verification.
+     * Authenticates a user by normalized email (plain equality for index usage) and PBKDF2 verification.
      */
     public User authenticate(String email, String password) {
         if (email == null || password == null) return null;
 
         String lookupEmail = resolveEmailAlias(email);
-        String sql = "SELECT * FROM users WHERE LOWER(email) = LOWER(?)";
+        String sql = "SELECT * FROM users WHERE email = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -95,10 +65,10 @@ public class UserDAO {
 
     public boolean emailExists(String email) {
         if (email == null) return false;
-        String sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)";
+        String sql = "SELECT 1 FROM users WHERE email = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email.trim());
+            ps.setString(1, resolveEmailAlias(email));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
@@ -110,10 +80,10 @@ public class UserDAO {
 
     public boolean emailExistsExcludingUser(String email, int userId) {
         if (email == null) return false;
-        String sql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?) AND id <> ?";
+        String sql = "SELECT 1 FROM users WHERE email = ? AND id <> ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email.trim());
+            ps.setString(1, resolveEmailAlias(email));
             ps.setInt(2, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
@@ -125,13 +95,17 @@ public class UserDAO {
     }
 
     public boolean register(User user) {
-        String sql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        return registerWithVerification(user, null, null, user.isEmailVerified());
+    }
+
+    public boolean registerWithVerification(User user, String tokenHash, Timestamp expiresAt, boolean emailVerified) {
+        String sql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, phone, prn, is_profile_claimed, slot_type, email_verified, verification_token_hash, verification_expires_at, session_version) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setString(1, user.getName());
-            ps.setString(2, user.getEmail().trim().toLowerCase());
+            ps.setString(2, resolveEmailAlias(user.getEmail()));
             ps.setString(3, user.getPassword());
             ps.setString(4, user.getRole() != null ? user.getRole() : "STUDENT");
             ps.setString(5, user.getDepartment());
@@ -141,6 +115,9 @@ public class UserDAO {
             ps.setString(9, user.getPrn());
             ps.setBoolean(10, user.isProfileClaimed());
             ps.setString(11, user.getSlotType());
+            ps.setBoolean(12, emailVerified);
+            ps.setString(13, tokenHash);
+            ps.setTimestamp(14, expiresAt);
 
             int affected = ps.executeUpdate();
             if (affected > 0) {
@@ -155,6 +132,40 @@ public class UserDAO {
             System.err.println("[UserDAO.register] " + e.getMessage());
         }
         return false;
+    }
+
+    /**
+     * Verifies a student's email using a single-use SHA-256 hashed verification token.
+     * Returns the verified userId if valid and unexpired, or null otherwise.
+     */
+    public Integer verifyEmailToken(String rawToken) {
+        if (rawToken == null || rawToken.trim().isEmpty()) return null;
+        String tokenHash = SecurityUtil.hashToken(rawToken.trim());
+        String selectSql = "SELECT id, verification_expires_at FROM users WHERE verification_token_hash = ? AND email_verified = FALSE";
+        String updateSql = "UPDATE users SET email_verified = TRUE, verification_token_hash = NULL, verification_expires_at = NULL WHERE id = ? AND email_verified = FALSE";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(selectSql)) {
+            ps.setString(1, tokenHash);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    int userId = rs.getInt("id");
+                    Timestamp exp = rs.getTimestamp("verification_expires_at");
+                    if (exp == null || exp.before(new Timestamp(System.currentTimeMillis()))) {
+                        return null;
+                    }
+                    try (PreparedStatement upd = conn.prepareStatement(updateSql)) {
+                        upd.setInt(1, userId);
+                        if (upd.executeUpdate() == 1) {
+                            return userId;
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("[UserDAO.verifyEmailToken] " + e.getMessage());
+        }
+        return null;
     }
 
     public User getUserById(int userId) {
@@ -176,7 +187,7 @@ public class UserDAO {
     public User getUserByEmail(String email) {
         if (email == null) return null;
         String lookupEmail = resolveEmailAlias(email);
-        String sql = "SELECT * FROM users WHERE LOWER(email) = LOWER(?)";
+        String sql = "SELECT * FROM users WHERE email = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -326,11 +337,11 @@ public class UserDAO {
         if (email == null || otpCode == null) return null;
         String sql = "SELECT pr.id as reset_id, pr.user_id, pr.otp_code, pr.expires_at, pr.attempts "
                    + "FROM password_resets pr JOIN users u ON pr.user_id = u.id "
-                   + "WHERE LOWER(u.email) = LOWER(?) AND pr.is_used = FALSE ORDER BY pr.id DESC LIMIT 1";
+                   + "WHERE u.email = ? AND pr.is_used = FALSE ORDER BY pr.id DESC LIMIT 1";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, email.trim());
+            ps.setString(1, resolveEmailAlias(email));
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     int resetId = rs.getInt("reset_id");
@@ -418,6 +429,9 @@ public class UserDAO {
         try { user.setPrn(rs.getString("prn")); } catch (Exception ignored) {}
         try { user.setProfileClaimed(rs.getBoolean("is_profile_claimed")); } catch (Exception ignored) {}
         try { user.setSlotType(rs.getString("slot_type")); } catch (Exception ignored) {}
+        try { user.setEmailVerified(rs.getBoolean("email_verified")); } catch (Exception ignored) {}
+        try { user.setSessionVersion(rs.getInt("session_version")); } catch (Exception ignored) {}
+        try { user.setMustResetPassword(rs.getBoolean("must_reset_password")); } catch (Exception ignored) {}
         try { user.setCreatedAt(rs.getTimestamp("created_at")); } catch (Exception ignored) {}
         return user;
     }

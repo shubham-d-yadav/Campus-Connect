@@ -153,6 +153,56 @@ public class SecurityUtil {
         }
     }
 
+    /**
+     * Checks whether the given email belongs to an allowed institutional domain
+     * configured via ALLOWED_EMAIL_DOMAINS (comma-separated, defaults to "ltce.in").
+     */
+    public static boolean isAllowedCollegeEmail(String email) {
+        if (!isValidEmail(email)) return false;
+        String clean = email.trim().toLowerCase(java.util.Locale.ROOT);
+        int atIdx = clean.lastIndexOf('@');
+        if (atIdx < 1 || atIdx >= clean.length() - 1) return false;
+        String domain = clean.substring(atIdx + 1);
+
+        String configured = System.getenv("ALLOWED_EMAIL_DOMAINS");
+        if (configured == null || configured.trim().isEmpty()) {
+            configured = System.getProperty("campusconnect.allowed.email.domains", "ltce.in");
+        }
+        for (String allowed : configured.split(",")) {
+            String d = allowed.trim().toLowerCase(java.util.Locale.ROOT);
+            if ("*".equals(d)) return true;
+            if (!d.isEmpty() && domain.equals(d)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Generates a 32-byte URL-safe random verification token.
+     */
+    public static String generateVerificationToken() {
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    /**
+     * Computes an unkeyed SHA-256 hex digest for high-entropy random tokens.
+     */
+    public static String hashToken(String rawToken) {
+        if (rawToken == null || rawToken.isEmpty()) return "";
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(rawToken.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(64);
+            for (byte b : digest) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("SHA-256 unavailable: " + e.getMessage(), e);
+        }
+    }
+
     private static byte[] pbkdf2(char[] password, byte[] salt, int iterations, int keyLengthBytes) {
         try {
             PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, keyLengthBytes * 8);

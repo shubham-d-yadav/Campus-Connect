@@ -20,6 +20,9 @@ public class User {
     private String slotType = "LEAD"; // 'LEAD' or 'CO_LEAD'
     private String division = "A";
     private String profilePicture;
+    private boolean emailVerified = true;
+    private int sessionVersion = 1;
+    private boolean mustResetPassword = false;
     private Timestamp createdAt;
 
     public User() {}
@@ -106,6 +109,15 @@ public class User {
 
     public Timestamp getCreatedAt() { return createdAt; }
     public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+
+    public boolean isEmailVerified() { return emailVerified; }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+
+    public int getSessionVersion() { return sessionVersion; }
+    public void setSessionVersion(int sessionVersion) { this.sessionVersion = sessionVersion; }
+
+    public boolean isMustResetPassword() { return mustResetPassword; }
+    public void setMustResetPassword(boolean mustResetPassword) { this.mustResetPassword = mustResetPassword; }
 
     public boolean isAdmin() {
         return "ADMIN".equalsIgnoreCase(this.role)

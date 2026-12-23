@@ -226,6 +226,37 @@ public class EmailService {
     }
 
     /**
+     * Dispatches email verification link asynchronously off the request thread.
+     * Never logs or exposes the raw verification token.
+     */
+    public static boolean sendVerificationEmail(String toEmail, String userName, String verificationUrl) {
+        if (toEmail == null || toEmail.trim().isEmpty() || verificationUrl == null) return false;
+        String safeName = (userName != null && !userName.trim().isEmpty()) ? userName.trim() : "Student";
+        String subject = "[CampusConnect LTCE] Verify Your Institutional Email Address";
+        String body = "Dear " + safeName + ",\n\n"
+                + "Thank you for registering on CampusConnect (Lokmanya Tilak College of Engineering).\n\n"
+                + "Please verify your email address by opening the link below within 24 hours:\n"
+                + verificationUrl + "\n\n"
+                + "If you did not create this account, you can safely ignore this message.\n\n"
+                + "Lokmanya Tilak College of Engineering (LTCE), Navi Mumbai\n"
+                + "CampusConnect Technical Coordination Council";
+
+        try {
+            mailExecutor.submit(() -> {
+                try {
+                    dispatchOffThread(toEmail, subject, body, true);
+                } catch (Throwable t) {
+                    System.err.println("[EmailService.sendVerificationEmail] Dispatch error: " + t.getMessage());
+                }
+            });
+            return true;
+        } catch (RejectedExecutionException ex) {
+            System.err.println("[EmailService.sendVerificationEmail] Mail queue saturated.");
+            return false;
+        }
+    }
+
+    /**
      * Dispatches password recovery 6-digit OTP asynchronously off the request thread.
      * Never places the OTP in the email subject or application logs.
      */

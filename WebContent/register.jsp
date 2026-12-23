@@ -155,6 +155,14 @@
                 <p class="auth-form-subtitle">Create your verified student profile to unlock exclusive campus opportunities, check attendance policies, and claim entry passes.</p>
             </div>
 
+            <%
+                String successMsg = (String) request.getAttribute("successMessage");
+                if (successMsg != null) {
+            %>
+                <div class="alert alert-success" style="margin-bottom: 1.25rem; background:#dcfce7; color:#166534; border:1px solid #86efac; padding:0.9rem 1rem; border-radius:8px;">
+                    <span><%= util.SecurityUtil.escapeHtml(successMsg) %></span>
+                </div>
+            <% } %>
             <% if (error != null) { %>
                 <div class="auth-feedback-banner error" style="margin-bottom: 1.25rem;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>

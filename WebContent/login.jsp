@@ -100,6 +100,19 @@
                 <div class="alert alert-success" style="margin-bottom:1.25rem;">
                     <span><strong>Success:</strong> Password updated! Please sign in with your new credentials.</span>
                 </div>
+            <% } else if ("email_verified".equals(msg)) { %>
+                <div class="alert alert-success" style="margin-bottom:1.25rem;">
+                    <span><strong>Email Verified:</strong> Your institutional email is confirmed. You may now sign in.</span>
+                </div>
+            <% } else if ("session_expired".equals(msg)) { %>
+                <div class="alert alert-info" style="margin-bottom:1.25rem;">
+                    <span>Your session expired due to a security/password update. Please sign in again.</span>
+                </div>
+            <% } %>
+            <% if ("invalid_verification_link".equals(request.getParameter("error"))) { %>
+                <div class="alert alert-danger" style="margin-bottom:1.25rem;">
+                    <span>The email verification link is invalid or has expired.</span>
+                </div>
             <% } %>
 
             <!-- Sign-In Form -->
