@@ -2,9 +2,9 @@ package util;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import org.flywaydb.core.Flyway;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,20 +12,35 @@ import java.sql.Statement;
 
 /**
  * DBConnection - Production-Grade Database Connection Manager for CampusConnect.
- * 
- * Powered by HikariCP Connection Pool for ultra-low latency, thread-safe connection reuse,
- * and high-concurrency throughput under massive traffic spikes.
- * Supports MySQL as primary database with automated initialization.
- * If MySQL service is unavailable, gracefully falls back to an embedded H2 database
- * in MySQL compatibility mode to guarantee 100% operational demo readiness during academic vivas and evaluations.
+ *
+ * Uses HikariCP connection pooling and Flyway versioned schema migrations.
+ * - Production mode (default unless CAMPUSCONNECT_ENV=development): requires explicit MySQL
+ *   environment variables (MYSQL_URL / DATABASE_URL and MYSQL_USER), retries with bounded backoff,
+ *   and fails fast without silent H2 fallback or permanent static-initializer lockouts.
+ * - Development mode (CAMPUSCONNECT_ENV=development): tries local MySQL, then falls back to H2.
  */
 public class DBConnection {
 
-    // Primary MySQL configuration (Overridable via environment variables on Render / Cloud)
     private static final String MYSQL_DRIVER = "com.mysql.cj.jdbc.Driver";
-    private static final String DEFAULT_MYSQL_URL = "jdbc:mysql://localhost:3306/campusconnect_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true";
-    private static final String DEFAULT_MYSQL_USER = "root";
-    private static final String DEFAULT_MYSQL_PASSWORD = "";
+    private static final String DEV_MYSQL_URL = "jdbc:mysql://localhost:3306/campusconnect_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true";
+    private static final String DEV_MYSQL_USER = "root";
+    private static final String DEV_MYSQL_PASSWORD = "";
+
+    private static final String H2_DRIVER = "org.h2.Driver";
+    private static final String H2_URL = "jdbc:h2:./campusconnect_db;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;AUTO_SERVER=TRUE";
+    private static final String H2_USER = "sa";
+    private static final String H2_PASSWORD = "";
+
+    private static volatile HikariDataSource dataSource = null;
+    private static volatile boolean useFallback = false;
+    private static volatile boolean initialized = false;
+
+    static {
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
+        } catch (Exception ignored) {}
+        Runtime.getRuntime().addShutdownHook(new Thread(DBConnection::shutdown, "HikariPool-Shutdown-Hook"));
+    }
 
     public static boolean isStrictProduction() {
         String env = System.getenv("CAMPUSCONNECT_ENV");
@@ -36,102 +51,79 @@ public class DBConnection {
         String env = System.getenv("MYSQL_URL");
         if (env == null || env.trim().isEmpty()) env = System.getenv("DATABASE_URL");
         if (env != null && !env.trim().isEmpty()) {
-            if (env.startsWith("mysql://")) {
-                env = "jdbc:" + env;
+            String trimmed = env.trim();
+            if (trimmed.startsWith("mysql://")) {
+                trimmed = "jdbc:" + trimmed;
             }
-            return env;
+            return trimmed;
         }
-        return DEFAULT_MYSQL_URL;
+        return isStrictProduction() ? null : DEV_MYSQL_URL;
     }
 
     public static String getMysqlUser() {
         String env = System.getenv("MYSQL_USER");
-        if (env != null && !env.trim().isEmpty()) return env;
-        return DEFAULT_MYSQL_USER;
+        if (env != null && !env.trim().isEmpty()) return env.trim();
+        return isStrictProduction() ? null : DEV_MYSQL_USER;
     }
 
     public static String getMysqlPassword() {
         String env = System.getenv("MYSQL_PASSWORD");
         if (env != null) return env;
-        return DEFAULT_MYSQL_PASSWORD;
+        return isStrictProduction() ? "" : DEV_MYSQL_PASSWORD;
     }
 
-    // Embedded Fallback configuration (Zero-config embedded DB for offline demo / instant cloud viva)
-    private static final String H2_DRIVER = "org.h2.Driver";
-    private static final String H2_URL = "jdbc:h2:./campusconnect_db;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;AUTO_SERVER=TRUE";
-    private static final String H2_USER = "sa";
-    private static final String H2_PASSWORD = "";
-
-    // HikariCP Connection Pool Instance
-    private static volatile HikariDataSource dataSource = null;
-    private static boolean useFallback = false;
-    private static boolean initialized = false;
-
-    static {
-        // Enforce Indian Standard Time (IST - Asia/Kolkata) across the application
-        try {
-            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
-        } catch (Exception ignored) {}
-        initializeDatabase();
-        // Register JVM shutdown hook for clean connection pool drainage
-        Runtime.getRuntime().addShutdownHook(new Thread(DBConnection::shutdown, "HikariPool-Shutdown-Hook"));
-    }
-
-    public static synchronized void initializeDatabase() {
+    public static synchronized void initializeDatabase() throws SQLException {
         if (initialized && dataSource != null && !dataSource.isClosed()) return;
 
-        // Try primary MySQL first (local or cloud via environment variables)
-        try {
-            Class.forName(MYSQL_DRIVER);
-            HikariConfig mysqlConfig = new HikariConfig();
-            mysqlConfig.setJdbcUrl(getMysqlUrl());
-            mysqlConfig.setUsername(getMysqlUser());
-            mysqlConfig.setPassword(getMysqlPassword());
-            mysqlConfig.setDriverClassName(MYSQL_DRIVER);
-            mysqlConfig.setMaximumPoolSize(35);
-            mysqlConfig.setMinimumIdle(10);
-            mysqlConfig.setConnectionTimeout(5000);
-            mysqlConfig.setValidationTimeout(2000);
-            mysqlConfig.setIdleTimeout(300000);
-            mysqlConfig.setMaxLifetime(1800000);
-            mysqlConfig.setLeakDetectionThreshold(10000);
-            mysqlConfig.setPoolName("CampusConnect-MySQL-Pool");
-            
-            // Enterprise MySQL high-concurrency optimizations
-            mysqlConfig.addDataSourceProperty("cachePrepStmts", "true");
-            mysqlConfig.addDataSourceProperty("prepStmtCacheSize", "500");
-            mysqlConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
-            mysqlConfig.addDataSourceProperty("useServerPrepStmts", "true");
-            mysqlConfig.addDataSourceProperty("useLocalSessionState", "true");
-            mysqlConfig.addDataSourceProperty("rewriteBatchedStatements", "true");
-            mysqlConfig.addDataSourceProperty("cacheResultSetMetadata", "true");
-            mysqlConfig.addDataSourceProperty("cacheServerConfiguration", "true");
-            mysqlConfig.addDataSourceProperty("elideSetAutoCommits", "true");
-            mysqlConfig.addDataSourceProperty("maintainTimeStats", "false");
+        boolean strictProd = isStrictProduction();
+        String mysqlUrl = getMysqlUrl();
+        String mysqlUser = getMysqlUser();
+        String mysqlPass = getMysqlPassword();
 
-            HikariDataSource ds = new HikariDataSource(mysqlConfig);
-            try (Connection conn = ds.getConnection()) {
-                System.out.println("[CampusConnect] Connected successfully to MySQL Database via HikariCP Pool.");
-                useFallback = false;
-                createTables(conn);
-                dataSource = ds;
-                initialized = true;
-                return;
-            } catch (SQLException e) {
-                if (isStrictProduction()) {
-                    throw new RuntimeException("CRITICAL: Failed to connect to production MySQL database. Silent fallback to embedded H2 is strictly disabled in production: " + e.getMessage(), e);
-                }
-                System.out.println("[CampusConnect] Primary database not reachable (" + e.getMessage() + "). Switching to embedded fallback engine.");
-                ds.close();
-            }
-        } catch (Throwable e) {
-            if (isStrictProduction()) {
-                throw new RuntimeException("CRITICAL: Production MySQL initialization failed. Silent fallback to embedded H2 is strictly disabled in production: " + e.getMessage(), e);
-            }
-            System.out.println("[CampusConnect] MySQL Driver or Server unavailable (" + e.getMessage() + "). Switching to embedded fallback engine.");
+        if (strictProd && (mysqlUrl == null || mysqlUser == null)) {
+            throw new SQLException("Production database configuration missing: MYSQL_URL (or DATABASE_URL) and MYSQL_USER environment variables must be set when CAMPUSCONNECT_ENV is not 'development'.");
         }
 
-        // Initialize H2 Fallback with HikariCP
+        if (mysqlUrl != null && mysqlUser != null) {
+            SQLException lastEx = null;
+            int maxAttempts = strictProd ? 3 : 1;
+            long backoffMs = 1000L;
+
+            for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+                HikariDataSource ds = null;
+                try {
+                    Class.forName(MYSQL_DRIVER);
+                    HikariConfig mysqlConfig = buildMysqlConfig(mysqlUrl, mysqlUser, mysqlPass);
+                    ds = new HikariDataSource(mysqlConfig);
+                    try (Connection conn = ds.getConnection()) {
+                        runMigrations(ds);
+                        ensureInitialAdmin(conn);
+                        dataSource = ds;
+                        useFallback = false;
+                        initialized = true;
+                        System.out.println("[CampusConnect] Connected to MySQL via HikariCP and verified Flyway migrations.");
+                        return;
+                    }
+                } catch (Exception e) {
+                    if (ds != null) {
+                        try { ds.close(); } catch (Exception ignored) {}
+                    }
+                    lastEx = (e instanceof SQLException) ? (SQLException) e : new SQLException(e.getMessage(), e);
+                    if (strictProd && attempt < maxAttempts) {
+                        System.err.println("[CampusConnect] MySQL connection attempt " + attempt + "/" + maxAttempts + " failed: " + e.getMessage() + ". Retrying in " + backoffMs + "ms...");
+                        try { Thread.sleep(backoffMs); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                        backoffMs *= 2;
+                    }
+                }
+            }
+
+            if (strictProd) {
+                throw new SQLException("Production MySQL initialization failed after " + maxAttempts + " attempts. Silent H2 fallback is disabled: " + (lastEx != null ? lastEx.getMessage() : "unknown error"), lastEx);
+            }
+            System.out.println("[CampusConnect] Development MySQL unavailable (" + (lastEx != null ? lastEx.getMessage() : "") + "). Using embedded H2.");
+        }
+
+        // Development-only H2 fallback
         try {
             Class.forName(H2_DRIVER);
             HikariConfig h2Config = new HikariConfig();
@@ -148,16 +140,47 @@ public class DBConnection {
 
             HikariDataSource ds = new HikariDataSource(h2Config);
             try (Connection conn = ds.getConnection()) {
-                System.out.println("[CampusConnect] Initialized Embedded Database via HikariCP Pool for 100% zero-setup resilience.");
-                useFallback = true;
-                createTables(conn);
+                runMigrations(ds);
+                ensureInitialAdmin(conn);
                 dataSource = ds;
+                useFallback = true;
                 initialized = true;
+                System.out.println("[CampusConnect] Initialized Development H2 Database via HikariCP and Flyway.");
             }
         } catch (Exception e) {
-            System.err.println("[CampusConnect] Critical DB Init Error: " + e.getMessage());
-            e.printStackTrace();
+            throw new SQLException("Development H2 initialization failed: " + e.getMessage(), e);
         }
+    }
+
+    private static HikariConfig buildMysqlConfig(String url, String user, String pass) {
+        HikariConfig mysqlConfig = new HikariConfig();
+        mysqlConfig.setJdbcUrl(url);
+        mysqlConfig.setUsername(user);
+        mysqlConfig.setPassword(pass);
+        mysqlConfig.setDriverClassName(MYSQL_DRIVER);
+        mysqlConfig.setMaximumPoolSize(20);
+        mysqlConfig.setMinimumIdle(5);
+        mysqlConfig.setConnectionTimeout(5000);
+        mysqlConfig.setValidationTimeout(2000);
+        mysqlConfig.setIdleTimeout(300000);
+        mysqlConfig.setMaxLifetime(1800000);
+        mysqlConfig.setLeakDetectionThreshold(10000);
+        mysqlConfig.setPoolName("CampusConnect-MySQL-Pool");
+        mysqlConfig.addDataSourceProperty("cachePrepStmts", "true");
+        mysqlConfig.addDataSourceProperty("prepStmtCacheSize", "500");
+        mysqlConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");
+        mysqlConfig.addDataSourceProperty("useServerPrepStmts", "true");
+        return mysqlConfig;
+    }
+
+    private static void runMigrations(HikariDataSource ds) {
+        Flyway flyway = Flyway.configure()
+                .dataSource(ds)
+                .locations("classpath:db/migration")
+                .baselineOnMigrate(true)
+                .baselineVersion("1")
+                .load();
+        flyway.migrate();
     }
 
     public static Connection getConnection() throws SQLException {
@@ -184,291 +207,15 @@ public class DBConnection {
     }
 
     public static String getDatabaseType() {
-        return useFallback ? "Embedded Engine (Zero-Config Viva Mode - HikariCP Pooled)" : "MySQL (Primary Production Database - HikariCP Pooled)";
+        return useFallback ? "H2 Embedded (Development Mode)" : "MySQL (Production HikariCP Pool)";
     }
 
-    /**
-     * Initializes tables and demo seed data.
-     */
-    private static void createTables(Connection conn) {
-        try (Statement stmt = conn.createStatement()) {
-            // Users table
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS users ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "name VARCHAR(100) NOT NULL,"
-                    + "email VARCHAR(120) NOT NULL UNIQUE,"
-                    + "password VARCHAR(255) NOT NULL,"
-                    + "role VARCHAR(20) NOT NULL DEFAULT 'STUDENT',"
-                    + "department VARCHAR(80),"
-                    + "academic_year VARCHAR(50),"
-                    + "club_name VARCHAR(100),"
-                    + "phone VARCHAR(20),"
-                    + "prn VARCHAR(30),"
-                    + "is_profile_claimed BOOLEAN DEFAULT FALSE,"
-                    + "slot_type VARCHAR(20) DEFAULT 'LEAD',"
-                    + "division VARCHAR(20) DEFAULT 'A',"
-                    + "profile_picture VARCHAR(255),"
-                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
-                    + ");");
-
-            // Events table
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS events ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "title VARCHAR(200) NOT NULL,"
-                    + "short_description VARCHAR(300) NOT NULL,"
-                    + "description TEXT NOT NULL,"
-                    + "category VARCHAR(50) NOT NULL,"
-                    + "department VARCHAR(80) NOT NULL,"
-                    + "eligible_year VARCHAR(50) NOT NULL,"
-                    + "event_date DATE NOT NULL,"
-                    + "start_time VARCHAR(20) NOT NULL,"
-                    + "end_time VARCHAR(20) NOT NULL,"
-                    + "venue VARCHAR(150) NOT NULL,"
-                    + "organizer_name VARCHAR(120) NOT NULL,"
-                    + "organizer_contact VARCHAR(100) NOT NULL,"
-                    + "registration_deadline DATE NOT NULL,"
-                    + "max_participants INT DEFAULT 100,"
-                    + "eligibility VARCHAR(200),"
-                    + "image VARCHAR(255),"
-                    + "status VARCHAR(20) DEFAULT 'Published',"
-                    + "created_by INT,"
-                    + "benefits VARCHAR(500),"
-                    + "attendance VARCHAR(120),"
-                    + "registration_mode VARCHAR(30) DEFAULT 'INTERNAL',"
-                    + "external_form_url VARCHAR(500),"
-                    + "certificate_drive_url VARCHAR(500),"
-                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
-                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
-                    + ");");
-
-            // Migration: Ensure benefits and attendance columns exist
-            try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS benefits VARCHAR(500);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS attendance VARCHAR(120);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS registration_mode VARCHAR(30) DEFAULT 'INTERNAL';"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS external_form_url VARCHAR(500);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE events ADD COLUMN IF NOT EXISTS certificate_drive_url VARCHAR(500);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS club_name VARCHAR(100);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS prn VARCHAR(30);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_profile_claimed BOOLEAN DEFAULT FALSE;"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS slot_type VARCHAR(20) DEFAULT 'LEAD';"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS division VARCHAR(20) DEFAULT 'A';"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_picture VARCHAR(255);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users ALTER COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE users MODIFY COLUMN academic_year VARCHAR(50);"); } catch (Exception ignored) {}
-
-            // Registrations table
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS registrations ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "user_id INT NOT NULL,"
-                    + "event_id INT NOT NULL,"
-                    + "registered_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
-                    + "status VARCHAR(20) DEFAULT 'CONFIRMED',"
-                    + "attended_at TIMESTAMP NULL,"
-                    + "CONSTRAINT uq_reg_user_event UNIQUE (user_id, event_id)"
-                    + ");");
-
-            try { stmt.executeUpdate("ALTER TABLE registrations ADD COLUMN IF NOT EXISTS attended_at TIMESTAMP NULL;"); } catch (Exception ignored) {}
-
-            // Saved Events table
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS saved_events ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "user_id INT NOT NULL,"
-                    + "event_id INT NOT NULL,"
-                    + "saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
-                    + "CONSTRAINT uq_saved_user_event UNIQUE (user_id, event_id)"
-                    + ");");
-
-            // Password Recovery Resets Table (Cryptographic 6-digit OTP with 15-min TTL)
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS password_resets ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "user_id INT NOT NULL,"
-                    + "otp_code VARCHAR(10) NOT NULL,"
-                    + "expires_at TIMESTAMP NOT NULL,"
-                    + "is_used BOOLEAN DEFAULT FALSE,"
-                    + "attempts INT DEFAULT 0,"
-                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
-                    + ");");
-
-            // Leadership Handovers Table (Tenure Succession with Faculty Approvals)
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS leadership_handovers ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "club_name VARCHAR(100) NOT NULL,"
-                    + "slot_type VARCHAR(20) NOT NULL,"
-                    + "outgoing_user_id INT,"
-                    + "successor_name VARCHAR(100) NOT NULL,"
-                    + "successor_email VARCHAR(120) NOT NULL,"
-                    + "successor_phone VARCHAR(20) NOT NULL,"
-                    + "successor_prn VARCHAR(30) NOT NULL,"
-                    + "department VARCHAR(80) NOT NULL,"
-                    + "academic_year VARCHAR(30) NOT NULL,"
-                    + "status VARCHAR(30) DEFAULT 'PENDING_APPROVAL',"
-                    + "notes VARCHAR(300),"
-                    + "reviewed_by INT,"
-                    + "requested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
-                    + "reviewed_at TIMESTAMP"
-                    + ");");
-
-            // Security Audit Trail Table
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS audit_logs ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "user_id INT,"
-                    + "action VARCHAR(50) NOT NULL,"
-                    + "details VARCHAR(500),"
-                    + "ip_address VARCHAR(50),"
-                    + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
-                    + ");");
-
-            // Club Profiles Table (Official Web Portals & Social Handles)
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS club_profiles ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "club_name VARCHAR(100) NOT NULL UNIQUE,"
-                    + "display_name VARCHAR(120),"
-                    + "website_url VARCHAR(300),"
-                    + "instagram_url VARCHAR(300),"
-                    + "linkedin_url VARCHAR(300),"
-                    + "twitter_url VARCHAR(300),"
-                    + "github_url VARCHAR(300),"
-                    + "discord_url VARCHAR(300),"
-                    + "description TEXT,"
-                    + "tags VARCHAR(300),"
-                    + "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
-                    + "updated_by INT"
-                    + ");");
-
-            // Event Feedback Table (Mandatory before certificate download)
-            stmt.executeUpdate("CREATE TABLE IF NOT EXISTS event_feedback ("
-                    + "id INT AUTO_INCREMENT PRIMARY KEY,"
-                    + "event_id INT NOT NULL,"
-                    + "user_id INT NOT NULL,"
-                    + "rating INT NOT NULL,"
-                    + "comments TEXT,"
-                    + "submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,"
-                    + "CONSTRAINT uq_feedback_user_event UNIQUE (user_id, event_id)"
-                    + ");");
-
-            // Production Scalability: Performance Composite Indexes
-            createIndexSafe(stmt, "events", "idx_events_status_date", "status, event_date");
-            createIndexSafe(stmt, "events", "idx_events_status_cat", "status, category");
-            createIndexSafe(stmt, "events", "idx_events_status_dept", "status, department");
-            createIndexSafe(stmt, "events", "idx_events_organizer", "organizer_name");
-            createIndexSafe(stmt, "events", "idx_events_deadline", "status, registration_deadline");
-            createIndexSafe(stmt, "registrations", "idx_reg_event_status", "event_id, status");
-            createIndexSafe(stmt, "event_feedback", "idx_feedback_event_user", "event_id, user_id");
-            createIndexSafe(stmt, "registrations", "idx_reg_user_status", "user_id, status");
-            createIndexSafe(stmt, "saved_events", "idx_saved_user_date", "user_id, saved_at");
-            createIndexSafe(stmt, "password_resets", "idx_pwd_user_otp", "user_id, otp_code, expires_at");
-            createIndexSafe(stmt, "leadership_handovers", "idx_handover_status", "status, club_name");
-            createIndexSafe(stmt, "audit_logs", "idx_audit_user_time", "user_id, created_at");
-            createIndexSafe(stmt, "club_profiles", "idx_club_profiles_name", "club_name");
-            createIndexSafe(stmt, "users", "idx_users_div_prn", "division, prn");
-            createIndexSafe(stmt, "users", "idx_users_yr_div_prn", "academic_year, division, prn");
-            createIndexSafe(stmt, "registrations", "idx_reg_event_user", "event_id, user_id, status");
-
-            // Dynamic Club Description and Focus Tags support
-            try { stmt.executeUpdate("ALTER TABLE club_profiles ADD COLUMN IF NOT EXISTS description TEXT;"); } catch (Exception ignored) {}
-            try { stmt.executeUpdate("ALTER TABLE club_profiles ADD COLUMN IF NOT EXISTS tags VARCHAR(300);"); } catch (Exception ignored) {}
-
-            // First-Run Bootstrap: Create initial administrator ONLY if no admin exists, driven strictly by environment variables
-            ensureInitialAdmin(conn);
-
-            // Seed Authentic, Official College Events (Portable ANSI SQL, non-overwriting)
-            seedEventIfMissing(conn, 1, "Orientation + GDG x Hacktoberfest HF 2026",
-                    "Kickstart your Open Source journey with GDG on Campus LTCE! Featuring expert guest speakers, Devcon passes worth $99, and exclusive MLH swag.",
-                    "Join the official Orientation of Google Developer Groups (GDG) on Campus Lokmanya Tilak College of Engineering in collaboration with Hacktoberfest 2026!\n\nGuest Speakers:\n• Shankar Warang (Co-founder & Investor @Nothing, Tychee Labs & GRYD)\n• Anurag Pandey (Maintainer & Contributor @IPFS-Meshkit)\n\nLearn how to contribute to Open Source, get mentorship on Git/GitHub, build impactful projects, and discover how to win exclusive Devcon passes, stickers, badges, and limited-edition tech merchandise. Free entry for all LTCE students!",
-                    "Technical", "Computer Engineering", "All Years (FE, SE, TE, BE)", "2026-10-06", "2:00 PM", "4:30 PM", "A510 Auditorium, LTCE Campus", "GDG on Campus LTCE", "gdg@ltce.in | Student Chapter Desk", "2026-10-06", 250, "Open to all branches & years of LTCE", "gdg_hacktoberfest.jpg", "Completed", 1,
-                    "Free Devcon Passes worth $99 for Quiz Winners, Official MLH T-Shirts, Stickers & Badges", "Official College Attendance Provided", "INTERNAL", null);
-
-            seedEventIfMissing(conn, 2, "Poster Making & Presentation Competition: Emerging Tech for Sustainability",
-                    "Organized by Institution Innovation Council (IIC) x AIMSA. Present your ideas on AI, IoT, Robotics, and Renewable Energy for a greener future.",
-                    "Lokmanya Tilak College of Engineering (An Autonomous Institute Affiliated to University of Mumbai) - Institution Innovation Council (IIC) in collaboration with AIMSA presents the Annual Poster Making and Presentation Competition.\n\nTheme: \"Emerging Technology Integration for Environment and Sustainability\"\n\nExplore how AI, IoT, Robotics, Drones, Renewable Energy, Smart Systems & Data Analytics can drive a sustainable future.\n\nCoordinators:\n• Student Coordinators: Bhavishya Chauhan, Haresh Chavan (AIMSA), Vishal Gupta, Mitali Joshi (IIC)\n• Faculty Coordinators: Prof. Arti Ochani, Prof. Megha Khadke, Prof. Ujjwala Pandharkar\n• Leadership: Dr. Snehal Junnarkar (IIC Convener), Dr. Sheeba P.S (IIC VP), Dr. Chaitrali Chaudhari (HOD CSE AI&ML), Dr. Subhash Shinde (Principal & IIC President).\n\nPrizes and Certificates of Merit for Top 3 Presenters!",
-                    "Competition", "CSE (AI & ML)", "SE, TE, BE", "2026-10-05", "1:00 PM", "2:00 PM", "C Building, 4th Floor Quadrangle", "AIMSA", "aimsa@ltce.in | Student Coordination Desk", "2026-10-05", 120, "Teams of 1-3 students from any engineering department", "iic_aimsa_poster.jpg", "Completed", 1,
-                    "Cash Prizes & Certificates of Merit for Top 3 Presenters, Project Mentorship", "Official College Attendance Provided", "INTERNAL", null);
-
-            seedEventIfMissing(conn, 3, "Rookery Hackathon - Keep Building!",
-                    "8-Hour open innovation hackathon organized by Department of CSE AI & ML x Dropcode. Build anything, get $20-$30 seed funding, and win $500 AI credits!",
-                    "Department of CSE AI & ML presents ROOKERY HACKATHON - KEEP BUILDING!\n\nGot an idea? Build anything. Get funded. Sell it after.\n\nJoin us for an 8-hour open innovation hackathon with NO fixed problem statement: just your idea, your team, and the freedom to build.\n\nHighlights:\n• $20-$30 seed funding per team\n• 1st Place Prize + Cash Prizes for Top 3\n• $500 worth of AI credits\n• Winning projects can go live on Dropcode and reach real users!\n\nFaculty & Leadership:\n• Dr. Chaitrali Chaudhari (HOD CSE-AIML)\n• Dr. Subhash Shinde (Principal)\n• Student Coordinators: Shreyash Pandey, Aditya Pandey (AIMSA Student Team)\n\nOnline registration portal: https://Rookery.dropcode.in",
-                    "Hackathon", "CSE (AI & ML)", "All Years (FE, SE, TE, BE)", "2026-10-03", "9:00 AM", "5:00 PM", "Lokmanya Tilak College of Engineering Campus", "AIMSA", "aimsa@ltce.in | Event Helpdesk", "2026-10-02", 100, "Teams of 2-4 students. Open Innovation.", "rookery_hackathon.jpg", "Completed", 1,
-                    "$20-$30 Seed Funding per team, $500 AI Credits, Top 3 Cash Prizes, Live App Launch on Dropcode", "Official College Attendance Provided", "INTERNAL", null);
-
-            seedEventIfMissing(conn, 4, "Hands-on Group Discussion Practice Workshop",
-                    "Interactive placement GD preparation session by Training & Placement Cell under IQAC. Practice live GDs, learn evaluation criteria, and gain confidence.",
-                    "Training & Placement Session Under IQAC: Hands-on Group Discussion Practice Workshop.\n\nKeynote Trainer: Dr. Rashmi Rani (M.A., MPhil, PhD)\n\nStep in. Speak up. Stand out! Remember our GD Orientation Session? You learned the rules, strategies & techniques - now it is time to PUT THEM INTO PRACTICE!\n\nSession Highlights:\n• Participate in live GD simulations\n• Apply learned evaluation strategies\n• Practice teamwork & active listening\n• Build communication & interview confidence\n• Receive personalized feedback from panel mentors\n\nCoordinators & Leadership:\n• Mr. Hemant More (Assistant TPO)\n• Dr. Prerana Shrivastava (Training & Placement Officer)\n• Dr. Subhash K. Shinde (Principal)",
-                    "Workshop", "Computer Engineering", "SE, TE, BE", "2026-10-01", "3:00 PM", "5:30 PM", "C-410 Seminar Hall, LTCE Campus", "CESA", "cesa@ltce.in | Student Association Desk", "2026-09-30", 80, "Open to all engineering branches", "gd_workshop.jpg", "Completed", 1,
-                    "Live GD Simulation Practice, Personalized Panel Feedback, T&P Placement Readiness Kit", "Official College Attendance Provided", "INTERNAL", null);
-
-            seedEventIfMissing(conn, 5, "Orientation on Project Deep Blue Season 12",
-                    "Institution Innovation Council (IIC) invites students to the orientation of Project Deep Blue, a prestigious Mastek industry initiative.",
-                    "The Institution Innovation Council (IIC) of Lokmanya Tilak College of Engineering cordially invites students to attend the official orientation of Project Deep Blue - Season 12 (A Mastek initiative).\n\nSpeaker: Mr. Swapnil Pawar (Senior Executive PMO, Mastek Ltd.)\n\nProject Deep Blue empowers engineering students to solve real-world social and technological challenges through cutting-edge software solutions with direct mentorship from Mastek industry leaders.\n\nLeadership & Organization:\n• Student Coordinators: Mitali Joshi, Vishal Gupta\n• Faculty Coordinators: Prof. Ujjwala Pandharkar, Dr. Snehal Junnarkar\n• Convener: Dr. Nimisha Shirbhate\n• Vice President: Dr. Sheeba P.S\n• President & Principal: Dr. Subhash Shinde",
-                    "Technical", "Computer Engineering", "SE, TE, BE", "2026-09-07", "3:30 PM", "5:00 PM", "Online Session (Virtual Link)", "CESA", "cesa@ltce.in | Innovation Helpdesk", "2026-09-07", 200, "Open to all students of LTCE", "project_deep_blue.jpg", "Completed", 1,
-                    "Direct Industry Mentorship from Mastek Leaders, Social Innovation Project Grants", "Official College Attendance Provided", "INTERNAL", null);
-
-            seedEventIfMissing(conn, 6, "Navratri Carnival 2026 - Garba, Fun & Festive Vibes",
-                    "Get ready to dance & celebrate! The Cultural Club of AIML Department invites you to an evening full of Garba, Dandiya, and festive beats.",
-                    "✨ NAVRATRI CARNIVAL 2026 ✨\n\nGet ready to dance & celebrate! 💃🪩\nThe Cultural Club of AIML Department invites you all to an evening full of Garba, fun, and festive vibes! 🪔❤️\n\n📅 Date: 13th October 2026\n⏰ Time: 3:00 PM onwards\n📍 Venue: QUADRANGLE, 4th floor, C Wing, LTCE Campus\n\n💃 Activities & Highlights:\n• Navratri Garba & Dandiya Beats\n• 🎨 Face & Hand Painting Competition\n• 👗 Traditional Dress Code (Come dressed in your festive best!)\n• 🎵 Live Festive Beats & Music by Student DJs\n\nFaculty Incharges & Leadership:\n• Prof. Firdos Patel (Faculty Incharge)\n• Dr. Smita Ganjare (Faculty Incharge)\n• Dr. Chaitrali Chaudhari (HOD - CSE AIML)\n• Dr. Subhash Shinde (Principal)\n\n🌟 Want to be a participant?\nOfficial Registration Form: https://forms.gle/iiM9pCySvKBxKePV7\n\nCome dressed in your festive best and let us make this Navratri unforgettable! ❤️✨\nSee you all on the Garba floor! 💃🔥\n\nRegards,\nCULTURAL CLUB | AIML Dept",
-                    "Cultural", "CSE (AI & ML)", "All Years (FE, SE, TE, BE)", "2026-10-13", "3:00 PM", "7:00 PM", "QUADRANGLE, 4th floor, C Wing", "AIMSA", "aimsa@ltce.in | Cultural Council Desk", "2026-10-13", 300, "Open to all LTCE students. Traditional dress code mandatory.", "navratri_carnival.jpg", "Published", 1,
-                    "Student DJ Performances, Face & Hand Painting Prizes, Festive Refreshments", "Cultural Activity - Attendance Provided for Scheduled Slots", "EXTERNAL_FORM", "https://forms.gle/iiM9pCySvKBxKePV7");
-
-            // Maintain published/completed baseline status for standard events
-            try {
-                stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE id IN (1, 2, 3, 4, 5, 6);");
-                stmt.executeUpdate("UPDATE events SET status = 'Completed' WHERE status = 'Published' AND event_date < CURRENT_DATE();");
-                stmt.executeUpdate("UPDATE events SET event_date = '2026-10-13', registration_deadline = '2026-10-13', " +
-                        "description = REPLACE(description, '29th October', '13th October'), " +
-                        "short_description = REPLACE(short_description, '29th October', '13th October') " +
-                        "WHERE id = 6;");
-                stmt.executeUpdate("UPDATE events SET attendance = 'Official College Attendance Provided' WHERE attendance LIKE '%Duty Leave%';");
-            } catch (Exception ignored) {}
-
-            // Sanitize all existing event titles and descriptions: strip out em-dashes and literal escaped newlines
-            try {
-                stmt.executeUpdate("UPDATE events SET title = REPLACE(title, '—', '-')");
-                stmt.executeUpdate("UPDATE events SET description = REPLACE(description, '—', '-')");
-                stmt.executeUpdate("UPDATE events SET description = REPLACE(REPLACE(description, '\\r\\n', CHAR(10)), '\\n', CHAR(10))");
-                stmt.executeUpdate("UPDATE events SET short_description = REPLACE(REPLACE(short_description, '\\r\\n', ' '), '\\n', ' ')");
-                stmt.executeUpdate("UPDATE events SET external_form_url = 'https://forms.gle/iiM9pCySvKBxKePV7' WHERE id = 6");
-            } catch (Exception ignored) {}
-
-            // Clean up any legacy dummy sample saved events
-            try {
-                stmt.executeUpdate("DELETE FROM saved_events WHERE user_id = 2;");
-            } catch (Exception ignored) {}
-
-            // Seed Authentic Club Social Profiles and Official Links (Portable ANSI SQL, non-overwriting)
-            seedClubProfileIfMissing(conn, 1, "CSI", "CSI LTCE Chapter", "https://csi-aiml-ltce.ai.studio/", "https://www.instagram.com/csiaiml.ltce", "https://www.linkedin.com/company/csi-ltce/", null, null, null, 1);
-            seedClubProfileIfMissing(conn, 2, "AIMSA", "AIMSA (CSE AI & ML)", null, "https://www.instagram.com/aimsa_ltce", "https://www.linkedin.com/company/ltce-aimsa/", null, null, null, 1);
-            seedClubProfileIfMissing(conn, 3, "DSSA", "DSSA (CSE Data Science)", null, "https://www.instagram.com/dssa.ltce", "https://www.linkedin.com/company/data-science-student-s-association-dssa-ltce/", null, null, null, 1);
-            seedClubProfileIfMissing(conn, 4, "Technical Vidya", "Technical Vidya", null, "https://www.instagram.com/technicalvidya_ltce/", "https://www.linkedin.com/company/technicalvidya/", null, null, null, 1);
-            seedClubProfileIfMissing(conn, 5, "The English Club", "The English Club", null, "https://www.instagram.com/tec.ltcoe", "https://www.linkedin.com/company/the-english-club-ltce/", null, null, null, 1);
-            seedClubProfileIfMissing(conn, 6, "GDG on Campus LTCE", "GDG on Campus LTCE", null, "https://www.instagram.com/gdg_ltce", "https://www.linkedin.com/company/gdg-ltcoe/", "https://x.com/GDG_LTCoE", null, null, 1);
-            seedClubProfileIfMissing(conn, 7, "GFG Chapter", "GFG Student Chapter", null, "https://www.instagram.com/geeksforgeeks_ltcoe", "https://www.linkedin.com/company/geeksforgeeks-student-chapter-ltce/", null, null, null, 1);
-            seedClubProfileIfMissing(conn, 8, "CESA", "CESA (Computer Engineering)", null, "https://www.instagram.com/cesa_ltce", "https://www.linkedin.com/company/cesa-ltce/", null, null, null, 1);
-            seedClubProfileIfMissing(conn, 9, "AWS SBG LTCE", "AWS SBG LTCE", null, null, null, null, null, null, 1);
-            seedClubProfileIfMissing(conn, 10, "E-CELL", "E-CELL LTCE", null, null, null, null, null, null, 1);
-            seedClubProfileIfMissing(conn, 11, "IIC", "IIC LTCE", null, null, null, null, null, null, 1);
-            seedClubProfileIfMissing(conn, 12, "T&P Cell", "Training & Placement Cell", null, null, null, null, null, null, 1);
-
-            try {
-                stmt.executeUpdate("UPDATE club_profiles SET instagram_url = 'https://www.instagram.com/cesa_ltce', linkedin_url = 'https://www.linkedin.com/company/cesa-ltce/' WHERE LOWER(club_name) = 'cesa' AND instagram_url IS NULL;");
-            } catch (Exception ignored) {}
-
-            System.out.println("[CampusConnect] Database schema initialization completed.");
-        } catch (SQLException e) {
-            System.err.println("[CampusConnect] Error setting up database tables: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Creates the initial administrator account strictly from environment variables
-     * (INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD) only when no admin exists yet.
-     * Marks is_profile_claimed = FALSE so password update is enforced on first login.
-     */
     private static void ensureInitialAdmin(Connection conn) {
         String countSql = "SELECT COUNT(*) FROM users WHERE role IN ('ADMIN', 'FACULTY', 'FACULTY_COORDINATOR')";
         try (Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(countSql)) {
             if (rs.next() && rs.getInt(1) > 0) {
-                return; // Admin already exists
+                return;
             }
         } catch (SQLException e) {
             System.err.println("[CampusConnect Bootstrap] Failed checking existing admin count: " + e.getMessage());
@@ -489,8 +236,8 @@ public class DBConnection {
 
         String normalizedEmail = adminEmail.trim().toLowerCase();
         String hashedPassword = SecurityUtil.hashPassword(adminPassword);
-        String insertSql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) "
-                + "VALUES (?, ?, ?, 'ADMIN', 'Administration', 'Faculty Coordinator', NULL, 'SUPER_ADMIN', FALSE)";
+        String insertSql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed, email_verified) "
+                + "VALUES (?, ?, ?, 'ADMIN', 'Administration', 'Faculty Coordinator', NULL, 'SUPER_ADMIN', FALSE, TRUE)";
         try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
             ps.setString(1, adminName.trim());
             ps.setString(2, normalizedEmail);
@@ -499,196 +246,6 @@ public class DBConnection {
             System.out.println("[CampusConnect Bootstrap] Initial administrator account created for: " + normalizedEmail + " (profile claim & password update required on first login).");
         } catch (SQLException e) {
             System.err.println("[CampusConnect Bootstrap] Failed creating initial admin: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Safely creates indexes across both H2 and MySQL engines without throwing duplicate index errors.
-     */
-    private static void createIndexSafe(Statement stmt, String tableName, String indexName, String columns) {
-        try {
-            if (useFallback) {
-                stmt.executeUpdate("CREATE INDEX IF NOT EXISTS " + indexName + " ON " + tableName + " (" + columns + ")");
-            } else {
-                try {
-                    stmt.executeUpdate("ALTER TABLE " + tableName + " ADD INDEX IF NOT EXISTS " + indexName + " (" + columns + ")");
-                } catch (Exception ex) {
-                    try {
-                        stmt.executeUpdate("CREATE INDEX " + indexName + " ON " + tableName + " (" + columns + ")");
-                    } catch (Exception ignored) {}
-                }
-            }
-        } catch (Exception ignored) {}
-    }
-
-    private static void seedUserIfMissing(Connection conn, String name, String email, String passwordHash, String role, String department, String academicYear, String clubName, String slotType, boolean isProfileClaimed) {
-        String checkSql = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)";
-        try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
-            checkStmt.setString(1, email);
-            try (ResultSet rs = checkStmt.executeQuery()) {
-                if (!rs.next()) {
-                    String insertSql = "INSERT INTO users (name, email, password, role, department, academic_year, club_name, slot_type, is_profile_claimed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                    try (PreparedStatement insStmt = conn.prepareStatement(insertSql)) {
-                        insStmt.setString(1, name);
-                        insStmt.setString(2, email);
-                        insStmt.setString(3, passwordHash);
-                        insStmt.setString(4, role);
-                        insStmt.setString(5, department);
-                        insStmt.setString(6, academicYear);
-                        insStmt.setString(7, clubName);
-                        insStmt.setString(8, slotType);
-                        insStmt.setBoolean(9, isProfileClaimed);
-                        insStmt.executeUpdate();
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[CampusConnect Seed User] " + email + ": " + e.getMessage());
-        }
-    }
-
-    private static void seedEventIfMissing(Connection conn, int id, String title, String shortDesc, String desc, String category, String department, String eligibleYear, String eventDate, String startTime, String endTime, String venue, String organizerName, String organizerContact, String regDeadline, int maxParticipants, String eligibility, String image, String status, int createdBy, String benefits, String attendance, String regMode, String extUrl) {
-        String checkSql = "SELECT 1 FROM events WHERE id = ?";
-        try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
-            checkStmt.setInt(1, id);
-            try (ResultSet rs = checkStmt.executeQuery()) {
-                if (!rs.next()) {
-                    String insertSql = "INSERT INTO events (id, title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                    try (PreparedStatement insStmt = conn.prepareStatement(insertSql)) {
-                        insStmt.setInt(1, id);
-                        insStmt.setString(2, title);
-                        insStmt.setString(3, shortDesc);
-                        insStmt.setString(4, desc);
-                        insStmt.setString(5, category);
-                        insStmt.setString(6, department);
-                        insStmt.setString(7, eligibleYear);
-                        insStmt.setDate(8, java.sql.Date.valueOf(eventDate));
-                        insStmt.setString(9, startTime);
-                        insStmt.setString(10, endTime);
-                        insStmt.setString(11, venue);
-                        insStmt.setString(12, organizerName);
-                        insStmt.setString(13, organizerContact);
-                        insStmt.setDate(14, java.sql.Date.valueOf(regDeadline));
-                        insStmt.setInt(15, maxParticipants);
-                        insStmt.setString(16, eligibility);
-                        insStmt.setString(17, image);
-                        insStmt.setString(18, status);
-                        insStmt.setInt(19, createdBy);
-                        insStmt.setString(20, benefits);
-                        insStmt.setString(21, attendance);
-                        insStmt.setString(22, regMode);
-                        insStmt.setString(23, extUrl);
-                        insStmt.executeUpdate();
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[CampusConnect Seed Event] ID " + id + ": " + e.getMessage());
-        }
-    }
-
-    private static void seedClubProfileIfMissing(Connection conn, int id, String clubName, String displayName, String websiteUrl, String instagramUrl, String linkedinUrl, String twitterUrl, String githubUrl, String discordUrl, int updatedBy) {
-        String checkSql = "SELECT 1 FROM club_profiles WHERE LOWER(club_name) = LOWER(?)";
-        try (PreparedStatement checkStmt = conn.prepareStatement(checkSql)) {
-            checkStmt.setString(1, clubName);
-            try (ResultSet rs = checkStmt.executeQuery()) {
-                if (!rs.next()) {
-                    String insertSql = "INSERT INTO club_profiles (id, club_name, display_name, website_url, instagram_url, linkedin_url, twitter_url, github_url, discord_url, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                    try (PreparedStatement insStmt = conn.prepareStatement(insertSql)) {
-                        insStmt.setInt(1, id);
-                        insStmt.setString(2, clubName);
-                        insStmt.setString(3, displayName);
-                        insStmt.setString(4, websiteUrl);
-                        insStmt.setString(5, instagramUrl);
-                        insStmt.setString(6, linkedinUrl);
-                        insStmt.setString(7, twitterUrl);
-                        insStmt.setString(8, githubUrl);
-                        insStmt.setString(9, discordUrl);
-                        insStmt.setInt(10, updatedBy);
-                        insStmt.executeUpdate();
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[CampusConnect Seed ClubProfile] " + clubName + ": " + e.getMessage());
-        }
-    }
-
-    public static void seedStudentRegistration(Connection conn, String name, String email, String password, String dept, String year, String division, String prn, int eventId, boolean isAttended) {
-        seedStudentRegistration(conn, name, email, password, dept, year, division, prn, "", eventId, isAttended);
-    }
-
-    public static void seedStudentRegistration(Connection conn, String name, String email, String password, String dept, String year, String division, String prn, String phone, int eventId, boolean isAttended) {
-        try {
-            int userId = -1;
-            String userSql = "SELECT id FROM users WHERE LOWER(email) = LOWER(?)";
-            try (PreparedStatement uStmt = conn.prepareStatement(userSql)) {
-                uStmt.setString(1, email);
-                try (ResultSet rs = uStmt.executeQuery()) {
-                    if (rs.next()) {
-                        userId = rs.getInt("id");
-                        try (PreparedStatement upd = conn.prepareStatement("UPDATE users SET name=?, department=?, academic_year=?, division=?, prn=?, phone=? WHERE id=?")) {
-                            upd.setString(1, name);
-                            upd.setString(2, dept);
-                            upd.setString(3, year);
-                            upd.setString(4, division);
-                            upd.setString(5, prn);
-                            upd.setString(6, phone);
-                            upd.setInt(7, userId);
-                            upd.executeUpdate();
-                        }
-                    } else {
-                        String ins = "INSERT INTO users (name, email, password, role, department, academic_year, division, prn, phone, is_profile_claimed) VALUES (?, ?, ?, 'STUDENT', ?, ?, ?, ?, ?, TRUE)";
-                        try (PreparedStatement insStmt = conn.prepareStatement(ins, Statement.RETURN_GENERATED_KEYS)) {
-                            insStmt.setString(1, name);
-                            insStmt.setString(2, email);
-                            insStmt.setString(3, SecurityUtil.hashPassword(password));
-                            insStmt.setString(4, dept);
-                            insStmt.setString(5, year);
-                            insStmt.setString(6, division);
-                            insStmt.setString(7, prn);
-                            insStmt.setString(8, phone);
-                            insStmt.executeUpdate();
-                            try (ResultSet gen = insStmt.getGeneratedKeys()) {
-                                if (gen.next()) {
-                                    userId = gen.getInt(1);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (userId > 0) {
-                String regSql = "SELECT id FROM registrations WHERE user_id = ? AND event_id = ?";
-                try (PreparedStatement rStmt = conn.prepareStatement(regSql)) {
-                    rStmt.setInt(1, userId);
-                    rStmt.setInt(2, eventId);
-                    try (ResultSet rRs = rStmt.executeQuery()) {
-                        if (rRs.next()) {
-                            int regId = rRs.getInt("id");
-                            String updReg = isAttended ?
-                                    "UPDATE registrations SET status='ATTENDED', attended_at = COALESCE(attended_at, CURRENT_TIMESTAMP) WHERE id=?" :
-                                    "UPDATE registrations SET status='CONFIRMED', attended_at = NULL WHERE id=?";
-                            try (PreparedStatement upStmt = conn.prepareStatement(updReg)) {
-                                upStmt.setInt(1, regId);
-                                upStmt.executeUpdate();
-                            }
-                        } else {
-                            String insReg = isAttended ?
-                                    "INSERT INTO registrations (user_id, event_id, status, attended_at) VALUES (?, ?, 'ATTENDED', CURRENT_TIMESTAMP)" :
-                                    "INSERT INTO registrations (user_id, event_id, status, attended_at) VALUES (?, ?, 'CONFIRMED', NULL)";
-                            try (PreparedStatement inStmt = conn.prepareStatement(insReg)) {
-                                inStmt.setInt(1, userId);
-                                inStmt.setInt(2, eventId);
-                                inStmt.executeUpdate();
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            System.err.println("[CampusConnect Seed Registration] " + email + " for Event " + eventId + ": " + e.getMessage());
         }
     }
 }
