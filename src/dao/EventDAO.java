@@ -435,10 +435,10 @@ public class EventDAO {
         String sql = "SELECT e.*, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = 'ATTENDED') AS attended_count "
-                + "FROM events e WHERE LOWER(e.organizer_name) LIKE ? ORDER BY e.event_date DESC, e.id DESC";
+                + "FROM events e WHERE LOWER(TRIM(e.organizer_name)) = ? ORDER BY e.event_date DESC, e.id DESC";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, "%" + clubName.trim().toLowerCase() + "%");
+            ps.setString(1, clubName.trim().toLowerCase(java.util.Locale.ROOT));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Event event = mapResultSetToEvent(rs);
@@ -464,15 +464,15 @@ public class EventDAO {
         stats.put("totalAttended", 0);
         if (clubName == null) return stats;
 
-        String term = "%" + clubName.trim().toLowerCase() + "%";
+        String term = clubName.trim().toLowerCase(java.util.Locale.ROOT);
         String eventSql = "SELECT COUNT(*) AS total, "
                 + "SUM(CASE WHEN status IN ('Published', 'Demo') AND event_date >= CURRENT_DATE THEN 1 ELSE 0 END) AS active "
-                + "FROM events WHERE LOWER(organizer_name) LIKE ?";
+                + "FROM events WHERE LOWER(TRIM(organizer_name)) = ?";
         String regSql = "SELECT COUNT(*) AS total_reg, "
                 + "SUM(CASE WHEN r.status = 'ATTENDED' THEN 1 ELSE 0 END) AS total_att "
                 + "FROM registrations r "
                 + "INNER JOIN events e ON r.event_id = e.id "
-                + "WHERE r.status != 'CANCELLED' AND LOWER(e.organizer_name) LIKE ?";
+                + "WHERE r.status != 'CANCELLED' AND LOWER(TRIM(e.organizer_name)) = ?";
 
         try (Connection conn = DBConnection.getConnection()) {
             try (PreparedStatement ps = conn.prepareStatement(eventSql)) {

@@ -119,6 +119,10 @@ public class User {
     public boolean isMustResetPassword() { return mustResetPassword; }
     public void setMustResetPassword(boolean mustResetPassword) { this.mustResetPassword = mustResetPassword; }
 
+    private Integer clubId;
+    public Integer getClubId() { return clubId; }
+    public void setClubId(Integer clubId) { this.clubId = clubId; }
+
     public boolean isAdmin() {
         return "ADMIN".equalsIgnoreCase(this.role)
                 || "FACULTY".equalsIgnoreCase(this.role)
@@ -144,12 +148,9 @@ public class User {
     public boolean canManageClub(String club) {
         if (isAdmin()) return true;
         if (isClubPresident() && this.clubName != null && club != null) {
-            String c1 = this.clubName.trim().toLowerCase();
-            String c2 = club.trim().toLowerCase();
-            if (c1.equals(c2) || c2.contains(c1) || c1.contains(c2)) return true;
-            String n1 = c1.replaceAll("[^a-z0-9]", "");
-            String n2 = c2.replaceAll("[^a-z0-9]", "");
-            return n1.equals(n2) || n2.contains(n1) || n1.contains(n2);
+            String c1 = this.clubName.trim().toLowerCase(java.util.Locale.ROOT);
+            String c2 = club.trim().toLowerCase(java.util.Locale.ROOT);
+            return !c1.isEmpty() && c1.equals(c2);
         }
         return false;
     }

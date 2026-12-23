@@ -422,13 +422,13 @@ public class RegistrationDAO {
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
                 + "INNER JOIN events e ON r.event_id = e.id "
-                + "WHERE r.status != 'CANCELLED' AND LOWER(e.organizer_name) LIKE ? "
+                + "WHERE r.status != 'CANCELLED' AND LOWER(TRIM(e.organizer_name)) = ? "
                 + "ORDER BY r.registered_at DESC, r.id DESC "
                 + "LIMIT ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, "%" + clubName.trim().toLowerCase() + "%");
+            ps.setString(1, clubName.trim().toLowerCase(java.util.Locale.ROOT));
             ps.setInt(2, limit > 0 ? limit : 20);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -472,7 +472,7 @@ public class RegistrationDAO {
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
                 + "INNER JOIN events e ON r.event_id = e.id "
-                + "WHERE r.event_id = ? AND LOWER(e.organizer_name) LIKE ? AND r.status != 'CANCELLED' "
+                + "WHERE r.event_id = ? AND LOWER(TRIM(e.organizer_name)) = ? AND r.status != 'CANCELLED' "
                 + "ORDER BY "
                 + "CASE "
                 + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%FE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%1%' THEN 1 "
@@ -489,7 +489,7 @@ public class RegistrationDAO {
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, eventId);
-            ps.setString(2, "%" + clubName.trim().toLowerCase() + "%");
+            ps.setString(2, clubName.trim().toLowerCase(java.util.Locale.ROOT));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Registration reg = new Registration();
@@ -532,7 +532,7 @@ public class RegistrationDAO {
             sql = "UPDATE registrations SET status = ?, attended_at = ? WHERE id = ?";
         } else {
             sql = "UPDATE registrations SET status = ?, attended_at = ? WHERE id = ? AND event_id IN ("
-                    + "  SELECT id FROM events WHERE LOWER(organizer_name) LIKE ?"
+                    + "  SELECT id FROM events WHERE LOWER(TRIM(organizer_name)) = ?"
                     + ")";
         }
 
@@ -546,7 +546,7 @@ public class RegistrationDAO {
             }
             ps.setInt(3, registrationId);
             if (!isAdmin) {
-                ps.setString(4, "%" + (clubName != null ? clubName.trim().toLowerCase() : "") + "%");
+                ps.setString(4, clubName != null ? clubName.trim().toLowerCase(java.util.Locale.ROOT) : "");
             }
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -562,11 +562,11 @@ public class RegistrationDAO {
         if (eventId <= 0) return false;
 
         if (!isAdmin) {
-            String checkSql = "SELECT 1 FROM events WHERE id = ? AND LOWER(organizer_name) LIKE ?";
+            String checkSql = "SELECT 1 FROM events WHERE id = ? AND LOWER(TRIM(organizer_name)) = ?";
             try (Connection conn = DBConnection.getConnection();
                  PreparedStatement ps = conn.prepareStatement(checkSql)) {
                 ps.setInt(1, eventId);
-                ps.setString(2, "%" + (clubName != null ? clubName.trim().toLowerCase() : "") + "%");
+                ps.setString(2, clubName != null ? clubName.trim().toLowerCase(java.util.Locale.ROOT) : "");
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) return false;
                 }
