@@ -1,0 +1,56 @@
+name: CampusConnect CI
+
+on:
+  push:
+    branches: ["main", "production-release", "development-v1"]
+  pull_request:
+    branches: ["main", "production-release"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: campusconnect_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uci_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+
+      - name: Compile Java MVC application and Phase 4 test suite
+        run: |
+          mkdir -p build/classes
+          javac -encoding UTF-8 -cp "lib/*:WebContent/WEB-INF/lib/*" -d build/classes \
+            src/util/*.java src/model/*.java src/dao/*.java src/filter/*.java src/controller/*.java
+          cp -r WebContent/WEB-INF/classes/db build/classes/
+          javac -encoding UTF-8 -cp "build/classes:lib/*:WebContent/WEB-INF/lib/*" -d build/classes \
+            tests/Phase4SecurityAndConcurrencyTests.java
+
+      - name: Run Java security and concurrency tests against MySQL 8.0
+        env:
+          CAMPUSCONNECT_ENV: production
+          MYSQL_URL: "jdbc:mysql://127.0.0.1:3306/campusconnect_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ci_root_password
+          INITIAL_ADMIN_EMAIL: "admin@ltce.in"
+          INITIAL_ADMIN_PASSWORD: "CiAdminPassword!123"
+          STORAGE_PROVIDER: local
+        run: |
+          java -cp "build/classes:lib/*:WebContent/WEB-INF/lib/*" Phase4SecurityAndConcurrencyTests
