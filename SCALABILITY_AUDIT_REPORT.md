@@ -3,9 +3,12 @@
 **System:** CampusConnect (Lokmanya Tilak College of Engineering - LTCE)  
 **Target Audience:** CSE (AI & ML) Department Pilot Rollout $\rightarrow$ College-Wide Deployment  
 **Audit Scope:** 100,000–150,000+ Records, High-Concurrency Seat Allocation, Connection Pooling & Security  
-**Status:** **AUDIT COMPLETE — ALL BENCHMARKS & 15 SECURITY CONTROLS VERIFIED (100% GREEN)**  
+**Status:** **REMEDIATION IN PROGRESS (Phases 1–4 Implemented; Phase 5 Query Plans, Externalized State & Load Tests Pending)**  
 
 ---
+
+> [!NOTE]
+> Earlier sections below describe the baseline pre-remediation architecture. On `production-release`, Flyway migrations (`V1`–`V3`), fail-fast production MySQL enforcement, PBKDF2 600k hashing, SMTP verification/OTP, `StorageService` S3 uploads, `RateLimiter`, exact-host CSRF, exact club authorization, `/health`, and CI concurrency/security tests have been implemented. Multi-node session/rate-limit externalization, `EXPLAIN` query optimization, full pagination, and k6/Locust load runs remain scheduled for Phase 5.
 
 ## 1. Executive Summary
 
