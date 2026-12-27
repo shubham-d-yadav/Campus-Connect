@@ -11,8 +11,8 @@ CREATE TABLE IF NOT EXISTS user_uploads (
 
 CREATE INDEX idx_user_uploads_user_time ON user_uploads(user_id, created_at);
 
-ALTER TABLE users ADD COLUMN IF NOT EXISTS club_id INT NULL;
-ALTER TABLE events ADD COLUMN IF NOT EXISTS club_id INT NULL;
+ALTER TABLE users ADD COLUMN club_id INT NULL;
+ALTER TABLE events ADD COLUMN club_id INT NULL;
 
 CREATE INDEX idx_users_club_id ON users(club_id);
 CREATE INDEX idx_events_club_id ON events(club_id);

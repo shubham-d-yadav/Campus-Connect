@@ -41,7 +41,7 @@ jobs:
             src/util/*.java src/model/*.java src/dao/*.java src/filter/*.java src/controller/*.java
           cp -r WebContent/WEB-INF/classes/db build/classes/
           javac -encoding UTF-8 -cp "build/classes:lib/*:WebContent/WEB-INF/lib/*" -d build/classes \
-            tests/Phase4SecurityAndConcurrencyTests.java
+            tests/Phase4SecurityAndConcurrencyTests.java tests/Phase5ExplainAndScaleTest.java
 
       - name: Run Java security and concurrency tests against MySQL 8.0
         env:
@@ -54,3 +54,4 @@ jobs:
           STORAGE_PROVIDER: local
         run: |
           java -cp "build/classes:lib/*:WebContent/WEB-INF/lib/*" Phase4SecurityAndConcurrencyTests
+          java -cp "build/classes:lib/*:WebContent/WEB-INF/lib/*" Phase5ExplainAndScaleTest
