@@ -343,12 +343,15 @@ public class EventDAO {
      */
     public boolean createEvent(Event event) {
         String sql = "INSERT INTO events (title, short_description, description, category, department, eligible_year, "
-                + "event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, "
+                + "event_date, start_time, end_time, venue, organizer_name, normalized_organizer, organizer_contact, registration_deadline, "
                 + "max_participants, eligibility, image, status, created_by, benefits, attendance, registration_mode, external_form_url, certificate_drive_url) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            String orgName = event.getOrganizerName();
+            String normOrg = orgName != null ? orgName.trim().toLowerCase(java.util.Locale.ROOT) : "";
 
             ps.setString(1, event.getTitle());
             ps.setString(2, event.getShortDescription());
@@ -360,19 +363,20 @@ public class EventDAO {
             ps.setString(8, event.getStartTime());
             ps.setString(9, event.getEndTime());
             ps.setString(10, event.getVenue());
-            ps.setString(11, event.getOrganizerName());
-            ps.setString(12, event.getOrganizerContact());
-            ps.setString(13, event.getRegistrationDeadline() != null ? event.getRegistrationDeadline().toString() : "");
-            ps.setInt(14, event.getMaxParticipants());
-            ps.setString(15, event.getEligibility());
-            ps.setString(16, event.getImage());
-            ps.setString(17, event.getStatus() != null ? event.getStatus() : "Published");
-            ps.setInt(18, event.getCreatedBy());
-            ps.setString(19, event.getBenefits() != null ? event.getBenefits() : "");
-            ps.setString(20, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
-            ps.setString(21, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
-            ps.setString(22, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
-            ps.setString(23, event.getCertificateDriveUrl());
+            ps.setString(11, orgName);
+            ps.setString(12, normOrg);
+            ps.setString(13, event.getOrganizerContact());
+            ps.setString(14, event.getRegistrationDeadline() != null ? event.getRegistrationDeadline().toString() : "");
+            ps.setInt(15, event.getMaxParticipants());
+            ps.setString(16, event.getEligibility());
+            ps.setString(17, event.getImage());
+            ps.setString(18, event.getStatus() != null ? event.getStatus() : "Published");
+            ps.setInt(19, event.getCreatedBy());
+            ps.setString(20, event.getBenefits() != null ? event.getBenefits() : "");
+            ps.setString(21, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
+            ps.setString(22, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
+            ps.setString(23, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
+            ps.setString(24, event.getCertificateDriveUrl());
 
             int rows = ps.executeUpdate();
             if (rows > 0) {
@@ -395,12 +399,15 @@ public class EventDAO {
      */
     public boolean updateEvent(Event event) {
         String sql = "UPDATE events SET title = ?, short_description = ?, description = ?, category = ?, department = ?, "
-                + "eligible_year = ?, event_date = ?, start_time = ?, end_time = ?, venue = ?, organizer_name = ?, "
+                + "eligible_year = ?, event_date = ?, start_time = ?, end_time = ?, venue = ?, organizer_name = ?, normalized_organizer = ?, "
                 + "organizer_contact = ?, registration_deadline = ?, max_participants = ?, eligibility = ?, "
                 + "image = ?, status = ?, benefits = ?, attendance = ?, registration_mode = ?, external_form_url = ?, certificate_drive_url = ? WHERE id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            String orgName = event.getOrganizerName();
+            String normOrg = orgName != null ? orgName.trim().toLowerCase(java.util.Locale.ROOT) : "";
 
             ps.setString(1, event.getTitle());
             ps.setString(2, event.getShortDescription());
@@ -412,19 +419,20 @@ public class EventDAO {
             ps.setString(8, event.getStartTime());
             ps.setString(9, event.getEndTime());
             ps.setString(10, event.getVenue());
-            ps.setString(11, event.getOrganizerName());
-            ps.setString(12, event.getOrganizerContact());
-            ps.setString(13, event.getRegistrationDeadline() != null ? event.getRegistrationDeadline().toString() : "");
-            ps.setInt(14, event.getMaxParticipants());
-            ps.setString(15, event.getEligibility());
-            ps.setString(16, event.getImage());
-            ps.setString(17, event.getStatus());
-            ps.setString(18, event.getBenefits() != null ? event.getBenefits() : "");
-            ps.setString(19, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
-            ps.setString(20, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
-            ps.setString(21, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
-            ps.setString(22, event.getCertificateDriveUrl());
-            ps.setInt(23, event.getId());
+            ps.setString(11, orgName);
+            ps.setString(12, normOrg);
+            ps.setString(13, event.getOrganizerContact());
+            ps.setString(14, event.getRegistrationDeadline() != null ? event.getRegistrationDeadline().toString() : "");
+            ps.setInt(15, event.getMaxParticipants());
+            ps.setString(16, event.getEligibility());
+            ps.setString(17, event.getImage());
+            ps.setString(18, event.getStatus());
+            ps.setString(19, event.getBenefits() != null ? event.getBenefits() : "");
+            ps.setString(20, event.getAttendance() != null ? event.getAttendance() : "Attendance Provided");
+            ps.setString(21, event.getRegistrationMode() != null ? event.getRegistrationMode() : "INTERNAL");
+            ps.setString(22, event.getExternalFormUrl() != null ? event.getExternalFormUrl() : "");
+            ps.setString(23, event.getCertificateDriveUrl());
+            ps.setInt(24, event.getId());
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -450,7 +458,7 @@ public class EventDAO {
         String sql = "SELECT e.*, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = 'ATTENDED') AS attended_count "
-                + "FROM events e WHERE LOWER(TRIM(e.organizer_name)) = ? ORDER BY e.event_date DESC, e.id DESC LIMIT ? OFFSET ?";
+                + "FROM events e WHERE e.normalized_organizer = ? ORDER BY e.event_date DESC, e.id DESC LIMIT ? OFFSET ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, clubName.trim().toLowerCase(java.util.Locale.ROOT));
@@ -484,12 +492,12 @@ public class EventDAO {
         String term = clubName.trim().toLowerCase(java.util.Locale.ROOT);
         String eventSql = "SELECT COUNT(*) AS total, "
                 + "SUM(CASE WHEN status IN ('Published', 'Demo') AND event_date >= CURRENT_DATE THEN 1 ELSE 0 END) AS active "
-                + "FROM events WHERE LOWER(TRIM(organizer_name)) = ?";
+                + "FROM events WHERE normalized_organizer = ?";
         String regSql = "SELECT COUNT(*) AS total_reg, "
                 + "SUM(CASE WHEN r.status = 'ATTENDED' THEN 1 ELSE 0 END) AS total_att "
                 + "FROM registrations r "
                 + "INNER JOIN events e ON r.event_id = e.id "
-                + "WHERE r.status != 'CANCELLED' AND LOWER(TRIM(e.organizer_name)) = ?";
+                + "WHERE r.status != 'CANCELLED' AND e.normalized_organizer = ?";
 
         try (Connection conn = DBConnection.getConnection()) {
             try (PreparedStatement ps = conn.prepareStatement(eventSql)) {

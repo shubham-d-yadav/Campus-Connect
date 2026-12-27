@@ -74,55 +74,28 @@ public class RateLimiter {
         if (key == null || key.isEmpty()) return;
         long now = System.currentTimeMillis();
         long expiresAt = now + windowMs;
+        long cutoff = now - windowMs;
         String dbKey = boundKey(key);
         maybeCleanupExpired(now);
 
-        try (Connection conn = DBConnection.getConnection()) {
-            boolean updatedExisting = false;
-            try (PreparedStatement sel = conn.prepareStatement(
-                    "SELECT attempts, window_start_ms FROM rate_limits WHERE rate_key = ?")) {
-                sel.setString(1, dbKey);
-                try (ResultSet rs = sel.executeQuery()) {
-                    if (rs.next()) {
-                        long startMs = rs.getLong("window_start_ms");
-                        if (now - startMs >= windowMs) {
-                            try (PreparedStatement upd = conn.prepareStatement(
-                                    "UPDATE rate_limits SET attempts = 1, window_start_ms = ?, expires_at_ms = ? WHERE rate_key = ?")) {
-                                upd.setLong(1, now);
-                                upd.setLong(2, expiresAt);
-                                upd.setString(3, dbKey);
-                                upd.executeUpdate();
-                            }
-                        } else {
-                            try (PreparedStatement upd = conn.prepareStatement(
-                                    "UPDATE rate_limits SET attempts = attempts + 1, expires_at_ms = ? WHERE rate_key = ?")) {
-                                upd.setLong(1, expiresAt);
-                                upd.setString(2, dbKey);
-                                upd.executeUpdate();
-                            }
-                        }
-                        updatedExisting = true;
-                    }
-                }
-            }
+        String upsertSql =
+                "INSERT INTO rate_limits (rate_key, attempts, window_start_ms, expires_at_ms) " +
+                "VALUES (?, 1, ?, ?) " +
+                "ON DUPLICATE KEY UPDATE " +
+                "attempts = CASE WHEN window_start_ms <= ? THEN 1 ELSE attempts + 1 END, " +
+                "window_start_ms = CASE WHEN window_start_ms <= ? THEN ? ELSE window_start_ms END, " +
+                "expires_at_ms = ?";
 
-            if (!updatedExisting) {
-                try (PreparedStatement ins = conn.prepareStatement(
-                        "INSERT INTO rate_limits (rate_key, attempts, window_start_ms, expires_at_ms) VALUES (?, 1, ?, ?)")) {
-                    ins.setString(1, dbKey);
-                    ins.setLong(2, now);
-                    ins.setLong(3, expiresAt);
-                    ins.executeUpdate();
-                } catch (SQLException dup) {
-                    // Concurrent insert race: increment existing row
-                    try (PreparedStatement upd = conn.prepareStatement(
-                            "UPDATE rate_limits SET attempts = attempts + 1, expires_at_ms = ? WHERE rate_key = ?")) {
-                        upd.setLong(1, expiresAt);
-                        upd.setString(2, dbKey);
-                        upd.executeUpdate();
-                    }
-                }
-            }
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(upsertSql)) {
+            ps.setString(1, dbKey);
+            ps.setLong(2, now);
+            ps.setLong(3, expiresAt);
+            ps.setLong(4, cutoff);
+            ps.setLong(5, cutoff);
+            ps.setLong(6, now);
+            ps.setLong(7, expiresAt);
+            ps.executeUpdate();
         } catch (SQLException e) {
             recordAttemptLocal(dbKey, windowMs, now);
         }

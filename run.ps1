@@ -25,8 +25,7 @@ $env:CATALINA_HOME = "$PSScriptRoot\tomcat"
 $env:CATALINA_BASE = "$PSScriptRoot\tomcat"
 
 Write-Host "Starting Apache Tomcat at http://localhost:8080/CampusConnect/" -ForegroundColor Green
-Write-Host "Demo Student Login: student@campusconnect.com / student123" -ForegroundColor Cyan
-Write-Host "Demo Admin Login:   admin@campusconnect.com / admin123" -ForegroundColor Cyan
+Write-Host "Configure INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD for first-run admin setup." -ForegroundColor Cyan
 Write-Host "Press Ctrl+C to terminate." -ForegroundColor Yellow
 Write-Host ""
 

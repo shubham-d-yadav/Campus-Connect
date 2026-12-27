@@ -38,7 +38,7 @@ public class SessionValidationFilter implements Filter {
 
             HttpSession session = req.getSession(false);
             if (session == null || session.getAttribute("currentUser") == null) {
-                session = util.SharedSessionStore.tryHydrateSession(req, userDAO);
+                session = util.SharedSessionStore.tryHydrateSession(req, resp, userDAO);
             }
             if (session != null) {
                 User user = (User) session.getAttribute("currentUser");
@@ -51,6 +51,7 @@ public class SessionValidationFilter implements Filter {
                         resp.sendRedirect(req.getContextPath() + "/login?msg=session_expired");
                         return;
                     }
+                    util.SharedSessionStore.touchIfNeeded(req);
                 }
             }
         }

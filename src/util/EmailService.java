@@ -55,8 +55,6 @@ public class EmailService {
             new ThreadPoolExecutor.AbortPolicy()
     );
 
-    private static final List<SimulatedEmailLog> simulatedEmailHistory = Collections.synchronizedList(new LinkedList<>());
-
     // SMTP Credentials configured strictly via environment variables
     private static final String SMTP_HOST = envOrProp("SMTP_HOST", "campusconnect.smtp.host", "smtp.gmail.com");
     private static final String SMTP_PORT = envOrProp("SMTP_PORT", "campusconnect.smtp.port", "587");
@@ -78,25 +76,6 @@ public class EmailService {
         if (val == null || val.trim().isEmpty()) val = System.getenv("SMTP_PASSWORD");
         if (val != null && !val.trim().isEmpty()) return val;
         return System.getProperty("campusconnect.smtp.pass", "");
-    }
-
-    public static class SimulatedEmailLog {
-        private final String to;
-        private final String subject;
-        private final String body;
-        private final long timestamp;
-
-        public SimulatedEmailLog(String to, String subject, String body) {
-            this.to = to;
-            this.subject = subject;
-            this.body = body;
-            this.timestamp = System.currentTimeMillis();
-        }
-
-        public String getTo() { return to; }
-        public String getSubject() { return subject; }
-        public String getBody() { return body; }
-        public long getTimestamp() { return timestamp; }
     }
 
     public static boolean isSmtpConfigured() {
@@ -311,28 +290,11 @@ public class EmailService {
         return true;
     }
 
-    /**
-     * Returns recent email metadata (only in development mode; sensitive bodies redacted).
-     */
-    public static List<SimulatedEmailLog> getSimulatedEmailHistory() {
-        if (DBConnection.isStrictProduction()) {
-            return Collections.emptyList();
-        }
-        return new LinkedList<>(simulatedEmailHistory);
-    }
-
     private static void recordAndDispatch(String toEmail, String subject, String body) {
         dispatchOffThread(toEmail, subject, body, false);
     }
 
     private static void dispatchOffThread(String toEmail, String subject, String body, boolean containsSecret) {
-        if (!DBConnection.isStrictProduction() && !containsSecret) {
-            if (simulatedEmailHistory.size() >= 200) {
-                simulatedEmailHistory.remove(0);
-            }
-            simulatedEmailHistory.add(new SimulatedEmailLog(toEmail, subject, body));
-        }
-
         if (isSmtpConfigured()) {
             sendViaSmtp(toEmail, subject, body);
         } else if (!DBConnection.isStrictProduction()) {

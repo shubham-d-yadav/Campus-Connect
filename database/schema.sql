@@ -84,12 +84,7 @@ CREATE TABLE IF NOT EXISTS saved_events (
 -- Initial Seed Data
 -- ===================================================
 
--- Demo Accounts (passwords: 'admin123', 'student123' or plain/hashed)
-INSERT INTO users (id, name, email, password, role, department, academic_year) VALUES
-(1, 'Admin / Organizer Coordinator', 'admin.ltce@gmail.com', 'admin123', 'ADMIN', 'Computer Engineering', 'Faculty'),
-(2, 'Student Demo Account', 'student.ltce@gmail.com', 'student123', 'STUDENT', 'Computer Engineering', 'TE - 3rd Year'),
-(3, 'Aarav Patel', 'aarav.patel@gmail.com', 'student123', 'STUDENT', 'CSE (AI & ML)', 'SE - 2nd Year')
-ON DUPLICATE KEY UPDATE name=name;
+-- Initial admin account is provisioned on first startup via INITIAL_ADMIN_EMAIL / INITIAL_ADMIN_PASSWORD env vars.
 
 -- Realistic Campus Events (Based on LTCE College Posters and Top Campus Opportunities)
 INSERT INTO events (id, title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by) VALUES

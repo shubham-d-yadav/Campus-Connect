@@ -1,6 +1,6 @@
 # ==============================================================================
 # CampusConnect - Render Blueprint Specification
-# One-click deployment configuration on Render.com
+# One-click deployment configuration on Render.com (no secrets committed)
 # ==============================================================================
 services:
   - type: web
@@ -9,14 +9,47 @@ services:
     plan: free
     region: oregon
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /
+    healthCheckPath: /health
     envVars:
       - key: PORT
         value: 8080
-      # Optional: To use external MySQL instead of zero-config embedded H2:
-      # - key: MYSQL_URL
-      #   value: jdbc:mysql://<host>:<port>/<dbname>?useSSL=true
-      # - key: MYSQL_USER
-      #   value: <username>
-      # - key: MYSQL_PASSWORD
-      #   value: <password>
+      - key: CAMPUSCONNECT_ENV
+        value: production
+      - key: MYSQL_URL
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: ALLOWED_COLLEGE_EMAIL_DOMAINS
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: TRUSTED_PROXIES
+        sync: false
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false

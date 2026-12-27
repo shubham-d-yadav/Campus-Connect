@@ -20,8 +20,7 @@ set "CATALINA_HOME=%~dp0tomcat"
 set "CATALINA_BASE=%~dp0tomcat"
 
 echo Starting Apache Tomcat at http://localhost:8080/CampusConnect/
-echo Demo Student Login: student@campusconnect.com / student123
-echo Demo Admin Login:   admin@campusconnect.com / admin123
+echo Configure INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD for first-run admin setup.
 echo Press Ctrl+C in this terminal to stop the server.
 echo.
 

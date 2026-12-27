@@ -430,7 +430,7 @@ public class RegistrationDAO {
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
                 + "INNER JOIN events e ON r.event_id = e.id "
-                + "WHERE r.status != 'CANCELLED' AND LOWER(TRIM(e.organizer_name)) = ? "
+                + "WHERE r.status != 'CANCELLED' AND e.normalized_organizer = ? "
                 + "ORDER BY r.registered_at DESC, r.id DESC "
                 + "LIMIT ?";
 
@@ -486,7 +486,7 @@ public class RegistrationDAO {
                 + "FROM registrations r "
                 + "INNER JOIN users u ON r.user_id = u.id "
                 + "INNER JOIN events e ON r.event_id = e.id "
-                + "WHERE r.event_id = ? AND LOWER(TRIM(e.organizer_name)) = ? AND r.status != 'CANCELLED' "
+                + "WHERE r.event_id = ? AND e.normalized_organizer = ? AND r.status != 'CANCELLED' "
                 + "ORDER BY "
                 + "CASE "
                 + "  WHEN UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%FE%' OR UPPER(TRIM(COALESCE(u.academic_year, ''))) LIKE '%1%' THEN 1 "
@@ -548,7 +548,7 @@ public class RegistrationDAO {
             sql = "UPDATE registrations SET status = ?, attended_at = ? WHERE id = ?";
         } else {
             sql = "UPDATE registrations SET status = ?, attended_at = ? WHERE id = ? AND event_id IN ("
-                    + "  SELECT id FROM events WHERE LOWER(TRIM(organizer_name)) = ?"
+                    + "  SELECT id FROM events WHERE normalized_organizer = ?"
                     + ")";
         }
 
@@ -578,7 +578,7 @@ public class RegistrationDAO {
         if (eventId <= 0) return false;
 
         if (!isAdmin) {
-            String checkSql = "SELECT 1 FROM events WHERE id = ? AND LOWER(TRIM(organizer_name)) = ?";
+            String checkSql = "SELECT 1 FROM events WHERE id = ? AND normalized_organizer = ?";
             try (Connection conn = DBConnection.getConnection();
                  PreparedStatement ps = conn.prepareStatement(checkSql)) {
                 ps.setInt(1, eventId);
