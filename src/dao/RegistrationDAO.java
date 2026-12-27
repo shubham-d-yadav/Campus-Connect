@@ -308,7 +308,13 @@ public class RegistrationDAO {
      * Retrieves all registered students for a specific event (Admin view).
      */
     public List<Registration> getRegistrationsByEvent(int eventId) {
+        return getRegistrationsByEvent(eventId, 1, 200);
+    }
+
+    public List<Registration> getRegistrationsByEvent(int eventId, int page, int pageSize) {
         List<Registration> list = new ArrayList<>();
+        int limit = Math.min(Math.max(pageSize, 1), 500);
+        int offset = Math.max(page - 1, 0) * limit;
         String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
                 + "u.division AS user_division, u.prn AS user_prn, u.phone AS user_phone, "
@@ -328,11 +334,13 @@ public class RegistrationDAO {
                 + "COALESCE(NULLIF(TRIM(u.division), ''), 'A') ASC, "
                 + "COALESCE(NULLIF(TRIM(u.prn), ''), '') ASC, "
                 + "u.name ASC, "
-                + "r.id ASC";
+                + "r.id ASC LIMIT ? OFFSET ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, eventId);
+            ps.setInt(2, limit);
+            ps.setInt(3, offset);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Registration reg = new Registration();
@@ -463,8 +471,14 @@ public class RegistrationDAO {
      * Retrieves all registrations for an event, verifying that the event belongs to the organizer's club (IDOR protection).
      */
     public List<Registration> getRegistrationsByEventAndClub(int eventId, String clubName) {
+        return getRegistrationsByEventAndClub(eventId, clubName, 1, 200);
+    }
+
+    public List<Registration> getRegistrationsByEventAndClub(int eventId, String clubName, int page, int pageSize) {
         List<Registration> list = new ArrayList<>();
         if (clubName == null) return list;
+        int limit = Math.min(Math.max(pageSize, 1), 500);
+        int offset = Math.max(page - 1, 0) * limit;
         String sql = "SELECT r.id, r.user_id, r.event_id, r.registered_at, r.status, r.attended_at, "
                 + "u.name AS user_name, u.email AS user_email, u.department AS user_department, u.academic_year AS user_year, "
                 + "u.division AS user_division, u.prn AS user_prn, u.phone AS user_phone, "
@@ -484,12 +498,14 @@ public class RegistrationDAO {
                 + "COALESCE(NULLIF(TRIM(u.division), ''), 'A') ASC, "
                 + "COALESCE(NULLIF(TRIM(u.prn), ''), '') ASC, "
                 + "u.name ASC, "
-                + "r.id ASC";
+                + "r.id ASC LIMIT ? OFFSET ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, eventId);
             ps.setString(2, clubName.trim().toLowerCase(java.util.Locale.ROOT));
+            ps.setInt(3, limit);
+            ps.setInt(4, offset);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Registration reg = new Registration();

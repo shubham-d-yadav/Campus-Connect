@@ -306,22 +306,31 @@ public class EventDAO {
     }
 
     public List<Event> getAllEventsForAdmin() {
+        return getAllEventsForAdmin(1, 100);
+    }
+
+    public List<Event> getAllEventsForAdmin(int page, int pageSize) {
         syncPastEventsStatus();
         List<Event> list = new ArrayList<>();
+        int limit = Math.min(Math.max(pageSize, 1), 200);
+        int offset = Math.max(page - 1, 0) * limit;
         String sql = "SELECT e.*, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = 'ATTENDED') AS attended_count "
-                + "FROM events e ORDER BY e.event_date DESC, e.id DESC";
+                + "FROM events e ORDER BY e.event_date DESC, e.id DESC LIMIT ? OFFSET ?";
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            ps.setInt(2, offset);
+            try (ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 Event event = mapResultSetToEvent(rs);
                 event.setRegisteredCount(rs.getInt("reg_count"));
                 event.setAttendedCount(rs.getInt("attended_count"));
                 list.add(event);
+            }
             }
         } catch (SQLException e) {
             System.err.println("[EventDAO.getAllEventsForAdmin] " + e.getMessage());
@@ -429,16 +438,24 @@ public class EventDAO {
      * Retrieves all events belonging to a specific student club.
      */
     public List<Event> getEventsByClub(String clubName) {
+        return getEventsByClub(clubName, 1, 100);
+    }
+
+    public List<Event> getEventsByClub(String clubName, int page, int pageSize) {
         syncPastEventsStatus();
         List<Event> list = new ArrayList<>();
         if (clubName == null) return list;
+        int limit = Math.min(Math.max(pageSize, 1), 200);
+        int offset = Math.max(page - 1, 0) * limit;
         String sql = "SELECT e.*, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status != 'CANCELLED') AS reg_count, "
                 + "(SELECT COUNT(*) FROM registrations r WHERE r.event_id = e.id AND r.status = 'ATTENDED') AS attended_count "
-                + "FROM events e WHERE LOWER(TRIM(e.organizer_name)) = ? ORDER BY e.event_date DESC, e.id DESC";
+                + "FROM events e WHERE LOWER(TRIM(e.organizer_name)) = ? ORDER BY e.event_date DESC, e.id DESC LIMIT ? OFFSET ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, clubName.trim().toLowerCase(java.util.Locale.ROOT));
+            ps.setInt(2, limit);
+            ps.setInt(3, offset);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Event event = mapResultSetToEvent(rs);

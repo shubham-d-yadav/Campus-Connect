@@ -32,6 +32,7 @@ public class LoginServlet extends HttpServlet {
                 }
                 session.invalidate();
             }
+            util.SharedSessionStore.invalidate(req, resp);
             javax.servlet.http.Cookie cookie = new javax.servlet.http.Cookie("JSESSIONID", "");
             cookie.setPath(req.getContextPath().isEmpty() ? "/" : req.getContextPath());
             cookie.setMaxAge(0);
@@ -154,7 +155,8 @@ public class LoginServlet extends HttpServlet {
             user.setPassword(null); // Never retain password hash in in-memory session
             session.setAttribute("currentUser", user);
             session.setAttribute("sessionVersion", user.getSessionVersion());
-            util.SecurityUtil.getOrCreateCsrfToken(session);
+            String csrf = util.SecurityUtil.getOrCreateCsrfToken(session);
+            util.SharedSessionStore.createAndSetCookie(req, resp, user, csrf);
             dao.AuditDAO.log(user.getId(), "LOGIN_SUCCESS", "Authenticated successfully", clientIp);
 
             // Generate browser session key to detect browser close / restore
