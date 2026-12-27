@@ -55,3 +55,37 @@ jobs:
         run: |
           java -cp "build/classes:lib/*:WebContent/WEB-INF/lib/*" Phase4SecurityAndConcurrencyTests
           java -cp "build/classes:lib/*:WebContent/WEB-INF/lib/*" Phase5ExplainAndScaleTest
+
+      - name: Run MySQL 8.0 backup and restore drill and compare row counts
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: 3306
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ci_root_password
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mysql-client
+          chmod +x scripts/backup_mysql.sh scripts/restore_mysql.sh
+          MYSQL_DB=campusconnect_db ./scripts/backup_mysql.sh ./backups
+          BACKUP_FILE="$(ls -1 ./backups/campusconnect_*.sql.gz | head -n 1)"
+          MYSQL_DB=campusconnect_restore_drill ./scripts/restore_mysql.sh "$BACKUP_FILE"
+          echo "=== Row Count Comparison (campusconnect_db vs campusconnect_restore_drill) ==="
+          MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -e "
+            SELECT t1.table_name,
+                   t1.table_rows AS source_rows,
+                   t2.table_rows AS restored_rows
+            FROM information_schema.tables t1
+            JOIN information_schema.tables t2
+              ON t1.table_name = t2.table_name
+            WHERE t1.table_schema = 'campusconnect_db'
+              AND t2.table_schema = 'campusconnect_restore_drill'
+            ORDER BY t1.table_name;
+          "
+          for tbl in users events registrations saved_events password_resets leadership_handovers audit_logs club_profiles event_feedback user_uploads rate_limits shared_sessions flyway_schema_history; do
+            c1=$(MYSQL_PWD="$MYSQL_PASSWORD" mysql -N -s -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -e "SELECT COUNT(*) FROM campusconnect_db.\`$tbl\`;")
+            c2=$(MYSQL_PWD="$MYSQL_PASSWORD" mysql -N -s -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -e "SELECT COUNT(*) FROM campusconnect_restore_drill.\`$tbl\`;")
+            echo "$tbl: source=$c1 restored=$c2"
+            if [ "$c1" != "$c2" ]; then
+              echo "MISMATCH on $tbl"
+              exit 1
+            fi
+          done
