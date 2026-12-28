@@ -1,7 +1,7 @@
 # CampusConnect MySQL Backup & Restore Runbook
 
 ## 1. Automated / Manual Backup
-Run `scripts/backup_mysql.sh` against your managed MySQL instance (never commit `.sql.gz` backups or credentials to Git):
+Run `scripts/backup_mysql.sh` against your managed MySQL instance (**keep backups on the server or encrypted server storage only; never commit `.sql.gz` backups or credentials to Git, and never download production dumps to developer laptops**):
 
 ```bash
 export MYSQL_HOST="your-mysql-host"

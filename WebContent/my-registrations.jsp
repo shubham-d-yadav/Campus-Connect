@@ -67,14 +67,14 @@
                 <div class="pass-ticket-card">
                     <div class="pass-ticket-main">
                         <div class="pass-ticket-img-wrap skeleton-shimmer">
-                            <img src="<%= request.getContextPath() %>/images/<%= r.getEventImage() %>" loading="lazy" decoding="async" alt="<%= r.getEventTitle() %>" 
+                            <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(r.getEventImage()) %>" loading="lazy" decoding="async" alt="<%= util.SecurityUtil.escapeHtml(r.getEventTitle()) %>" 
                                  class="pass-ticket-img img-loading"
                                  onload="this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');"
                                  onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'; this.classList.remove('img-loading'); this.parentElement.classList.remove('skeleton-shimmer');">
                         </div>
                         <div class="pass-ticket-details">
                             <div class="pass-ticket-tag-row">
-                                <span class="cat-pill active" style="font-size: 0.72rem; padding: 2px 8px;"><%= r.getEventCategory() %></span>
+                                <span class="cat-pill active" style="font-size: 0.72rem; padding: 2px 8px;"><%= util.SecurityUtil.escapeHtml(r.getEventCategory()) %></span>
                                 <% if (r.isAttended()) { %>
                                     <span class="seat-status-pill open" style="padding: 3px 10px; font-size: 0.75rem; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; font-weight:700;">
                                         &#10003; Attendance Verified (Attended)
@@ -86,11 +86,11 @@
                                 <% } %>
                             </div>
                             <h3 class="pass-ticket-title">
-                                <a href="<%= request.getContextPath() %>/event-details?id=<%= r.getEventId() %>"><%= r.getEventTitle() %></a>
+                                <a href="<%= request.getContextPath() %>/event-details?id=<%= r.getEventId() %>"><%= util.SecurityUtil.escapeHtml(r.getEventTitle()) %></a>
                             </h3>
                             <div class="pass-ticket-meta">
-                                <div>&#128197; <strong><%= r.getFormattedEventDate() %></strong> &bull; <%= r.getEventStartTime() %></div>
-                                <div>&#128205; <%= r.getEventVenue() %> &bull; <%= r.getEventOrganizer() %></div>
+                                <div>&#128197; <strong><%= r.getFormattedEventDate() %></strong> &bull; <%= util.SecurityUtil.escapeHtml(r.getEventStartTime()) %></div>
+                                <div>&#128205; <%= util.SecurityUtil.escapeHtml(r.getEventVenue()) %> &bull; <%= util.SecurityUtil.escapeHtml(r.getEventOrganizer()) %></div>
                                 <div style="color: var(--text-muted); font-size: 0.75rem; margin-top: 2px;">Registered on <%= r.getFormattedRegisteredAt() %></div>
                             </div>
                         </div>

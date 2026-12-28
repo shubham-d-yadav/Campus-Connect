@@ -101,7 +101,10 @@ public class LeadershipHandoverServlet extends HttpServlet {
                 AuditDAO.log(currentUser.getId(), "HANDOVER_INITIATED",
                         "Handover nominated: " + h.getSuccessorName() + " (" + h.getSuccessorEmail() + ") for " + currentUser.getClubName(), clientIp);
 
-                EmailService.sendHandoverNotification("admin.ltce@gmail.com", currentUser.getClubName(), h.getSuccessorName(), currentUser.getSlotType());
+                String rootAdminEmail = util.SecurityUtil.getRootAdminEmail();
+                if (!rootAdminEmail.isEmpty()) {
+                    EmailService.sendHandoverNotification(rootAdminEmail, currentUser.getClubName(), h.getSuccessorName(), currentUser.getSlotType());
+                }
                 resp.sendRedirect(req.getContextPath() + "/admin/dashboard?tab=handovers&msg=handover_submitted");
             } else {
                 resp.sendRedirect(req.getContextPath() + "/admin/dashboard?tab=handovers&error=handover_failed");

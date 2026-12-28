@@ -20,6 +20,13 @@ public class AppStartupListener implements ServletContextListener {
         SessionCookieConfig cookieConfig = sce.getServletContext().getSessionCookieConfig();
         cookieConfig.setHttpOnly(true);
         cookieConfig.setSecure(DBConnection.isStrictProduction());
+        if (DBConnection.isStrictProduction()) {
+            String allowedOrigins = System.getenv("ALLOWED_ORIGINS");
+            if (allowedOrigins == null || allowedOrigins.trim().isEmpty()) {
+                util.AppLogger.error("CONFIG_MISSING",
+                        "ALLOWED_ORIGINS environment variable is not set in production; cross-origin requests will be rejected.");
+            }
+        }
     }
 
     @Override

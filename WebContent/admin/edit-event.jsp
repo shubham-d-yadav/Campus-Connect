@@ -111,7 +111,7 @@
                     <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
                         <div style="text-align:center;">
                             <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">Current Poster:</div>
-                            <img id="currentPosterThumb" src="<%= request.getContextPath() %>/images/<%= event.getImage() %>" alt="Current Poster" style="height:90px; border-radius:4px; border:1px solid var(--border-color);">
+                            <img id="currentPosterThumb" src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(event.getImage()) %>" alt="Current Poster" style="height:90px; border-radius:4px; border:1px solid var(--border-color);">
                         </div>
 
                         <div style="flex:1; min-width:240px; border: 2px dashed #94a3b8; border-radius: var(--radius-sm); padding: 1rem; text-align: center; cursor: pointer; background: #ffffff;"
@@ -133,7 +133,7 @@
                     <div style="display:flex; align-items:center; gap:10px;">
                         <span style="font-size:0.825rem; color:var(--text-muted); white-space:nowrap;">Or select preset poster:</span>
                         <select id="eventImage" name="image" class="form-select" style="font-size:0.85rem;">
-                            <option value="<%= event.getImage() %>">Current: <%= event.getImage() %></option>
+                            <option value="<%= util.SecurityUtil.escapeHtml(event.getImage()) %>">Current: <%= util.SecurityUtil.escapeHtml(event.getImage()) %></option>
                             <option value="navratri_carnival.jpg">Navratri Carnival Poster</option>
                             <option value="gdg_hacktoberfest.jpg">GDG x Hacktoberfest Poster</option>
                             <option value="iic_aimsa_poster.jpg">IIC x AIMSA Emerging Tech Poster</option>

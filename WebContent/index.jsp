@@ -139,9 +139,9 @@
                                      data-slide-index="<%= slideIdx %>" 
                                      data-past="<%= ev.isPastEvent() %>">
                                     <a href="<%= cp %>/event-details?id=<%= ev.getId() %>" class="ticket-banner-wrap" style="display:block;">
-                                        <img src="<%= cp %>/images/<%= ev.getImage() %>" alt="<%= ev.getTitle() %>" 
+                                        <img src="<%= cp %>/images/<%= util.SecurityUtil.escapeHtml(ev.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(ev.getTitle()) %>" 
                                              class="ticket-banner-img" onerror="this.src='<%= cp %>/images/default_event.jpg'">
-                                        <span class="ticket-badge-cat"><%= ev.getCategory() %></span>
+                                        <span class="ticket-badge-cat"><%= util.SecurityUtil.escapeHtml(ev.getCategory()) %></span>
                                         <% if (ev.isPastEvent()) { %>
                                             <span class="ticket-badge-concluded">&#9679; Past Event</span>
                                         <% } %>
@@ -149,9 +149,9 @@
 
                                     <div class="ticket-body">
                                         <div class="ticket-club-row">
-                                            <img src="<%= cp %>/images/clubs/<%= ev.getClubLogo() %>?v=3.0" alt="<%= ev.getOrganizerName() %>" 
+                                            <img src="<%= cp %>/images/clubs/<%= util.SecurityUtil.escapeHtml(ev.getClubLogo()) %>?v=3.0" alt="<%= util.SecurityUtil.escapeHtml(ev.getOrganizerName()) %>" 
                                                  class="ticket-club-mini-logo" onerror="this.src='<%= cp %>/images/campusconnect-mark.svg'">
-                                            <span class="ticket-club-name"><%= ev.getOrganizerName() %></span>
+                                            <span class="ticket-club-name"><%= util.SecurityUtil.escapeHtml(ev.getOrganizerName()) %></span>
                                             <% if (ev.isDutyLeaveProvided()) { %>
                                                 <span style="display:inline-flex; align-items:center; gap:3px; font-size:0.7rem; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #bbf7d0; padding:2px 7px; border-radius:4px; margin-left:auto;">
                                                     &#127891; Attendance
@@ -163,7 +163,7 @@
                                             <% } %>
                                         </div>
 
-                                        <h3 class="ticket-title"><%= ev.getTitle() %></h3>
+                                        <h3 class="ticket-title"><%= util.SecurityUtil.escapeHtml(ev.getTitle()) %></h3>
 
                                         <div class="ticket-meta-grid" style="margin-bottom: 1.25rem;">
                                             <div class="ticket-meta-cell">
@@ -172,7 +172,7 @@
                                             </div>
                                             <div class="ticket-meta-cell">
                                                 <span class="ticket-meta-label">Campus Venue</span>
-                                                <span class="ticket-meta-val">&#128205; <%= ev.getVenue() %></span>
+                                                <span class="ticket-meta-val">&#128205; <%= util.SecurityUtil.escapeHtml(ev.getVenue()) %></span>
                                             </div>
                                         </div>
 
@@ -396,10 +396,10 @@
                     <div class="event-modern-card">
                         <!-- Card Banner / Image -->
                         <a href="<%= cp %>/event-details?id=<%= ev.getId() %>" class="card-media-wrap" style="display:block;">
-                            <img src="<%= cp %>/images/<%= ev.getImage() %>" alt="<%= ev.getTitle() %>" 
+                            <img src="<%= cp %>/images/<%= util.SecurityUtil.escapeHtml(ev.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(ev.getTitle()) %>" 
                                  class="card-event-img" onerror="this.src='<%= cp %>/images/default_event.jpg'">
-                            <span class="card-category-badge <%= ev.getCategory().toLowerCase() %>">
-                                <%= ev.getCategory() %>
+                            <span class="card-category-badge <%= util.SecurityUtil.escapeHtml(ev.getCategory().toLowerCase()) %>">
+                                <%= util.SecurityUtil.escapeHtml(ev.getCategory()) %>
                             </span>
                             <% if (ev.isExternalForm()) { %>
                                 <span style="position:absolute; bottom:12px; left:12px; background:rgba(15,23,42,0.85); color:#60a5fa; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(96,165,250,0.3); z-index:2;">
@@ -428,21 +428,21 @@
                         <div class="card-details-wrap">
                             <!-- Organizer Pill with Club Logo -->
                             <div class="card-club-author">
-                                <img src="<%= cp %>/images/clubs/<%= ev.getClubLogo() %>?v=3.0" alt="<%= ev.getOrganizerName() %>" 
+                                <img src="<%= cp %>/images/clubs/<%= util.SecurityUtil.escapeHtml(ev.getClubLogo()) %>?v=3.0" alt="<%= util.SecurityUtil.escapeHtml(ev.getOrganizerName()) %>" 
                                      class="card-club-mini-logo" onerror="this.src='<%= cp %>/images/campusconnect-mark.svg'">
-                                <span class="card-club-name"><%= ev.getOrganizerName() %></span>
+                                <span class="card-club-name"><%= util.SecurityUtil.escapeHtml(ev.getOrganizerName()) %></span>
                             </div>
 
                             <h3 class="card-event-title">
-                                <a href="<%= cp %>/event-details?id=<%= ev.getId() %>"><%= ev.getTitle() %></a>
+                                <a href="<%= cp %>/event-details?id=<%= ev.getId() %>"><%= util.SecurityUtil.escapeHtml(ev.getTitle()) %></a>
                             </h3>
 
-                            <p class="card-event-snippet"><%= ev.getShortDescription() %></p>
+                            <p class="card-event-snippet"><%= util.SecurityUtil.escapeHtml(ev.getShortDescription()) %></p>
 
                             <!-- Meta Details (Venue & Time) -->
                             <div class="card-meta-list">
-                                <span class="card-meta-pill">&#128205; <%= ev.getVenue() %></span>
-                                <span class="card-meta-pill">&#128337; <%= ev.getStartTime() %></span>
+                                <span class="card-meta-pill">&#128205; <%= util.SecurityUtil.escapeHtml(ev.getVenue()) %></span>
+                                <span class="card-meta-pill">&#128337; <%= util.SecurityUtil.escapeHtml(ev.getStartTime()) %></span>
                             </div>
 
                             <!-- Footer Actions -->

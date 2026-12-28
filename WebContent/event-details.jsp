@@ -54,7 +54,7 @@
         <div class="details-main">
             <!-- Event Banner with Clickable Full Poster Trigger -->
             <div class="details-banner-wrapper" onclick="openPosterModal()" title="Click to view full uncropped event poster">
-                <img class="details-banner" src="<%= request.getContextPath() %>/images/<%= event.getImage() %>" alt="<%= event.getTitle() %>" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
+                <img class="details-banner" src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(event.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(event.getTitle()) %>" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
                 <% if (event.isPastEvent()) { %>
                     <span class="card-concluded-badge" style="font-size:0.75rem; padding:4px 10px; top:14px; left:14px;">Past Event</span>
                 <% } %>
@@ -70,7 +70,7 @@
                 <button type="button" class="btn-view-full-poster" onclick="openPosterModal()">
                     <span>&#128269;</span> View Complete Official Poster (Full Size)
                 </button>
-                <a href="<%= request.getContextPath() %>/images/<%= event.getImage() %>" target="_blank" class="link-open-original" download title="Download full poster image">
+                <a href="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(event.getImage()) %>" target="_blank" class="link-open-original" download title="Download full poster image">
                     &#128190; Download Poster
                 </a>
             </div>
@@ -417,7 +417,7 @@
             <!-- Organizer Contact Box -->
             <div class="sidebar-organizer-box">
                 <div class="organizer-avatar-title" style="display:flex; align-items:center; gap:12px;">
-                    <img src="<%= request.getContextPath() %>/images/clubs/<%= event.getClubLogo() %>?v=3.0" alt="<%= event.getOrganizerName() %> logo" style="width:42px; height:42px; border-radius:8px; object-fit:contain; background:#ffffff; box-shadow:0 1px 3px rgba(0,0,0,0.1); padding:2px;" onerror="this.src='<%= request.getContextPath() %>/images/clubs/ltce.svg'">
+                    <img src="<%= request.getContextPath() %>/images/clubs/<%= util.SecurityUtil.escapeHtml(event.getClubLogo()) %>?v=3.0" alt="<%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %> logo" style="width:42px; height:42px; border-radius:8px; object-fit:contain; background:#ffffff; box-shadow:0 1px 3px rgba(0,0,0,0.1); padding:2px;" onerror="this.src='<%= request.getContextPath() %>/images/clubs/ltce.svg'">
                     <div>
                         <div style="font-size:0.75rem; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Organized By</div>
                         <div style="font-size:0.95rem; font-weight:700; color:var(--secondary);"><%= util.SecurityUtil.escapeHtml(event.getOrganizerName()) %></div>
@@ -510,7 +510,7 @@
                 <h3 class="poster-lightbox-title"><%= util.SecurityUtil.escapeHtml(event.getTitle()) %></h3>
             </div>
             <div class="poster-lightbox-actions">
-                <a href="<%= request.getContextPath() %>/images/<%= event.getImage() %>" target="_blank" download class="btn-lightbox-action" title="Open original image or download">
+                <a href="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(event.getImage()) %>" target="_blank" download class="btn-lightbox-action" title="Open original image or download">
                     <span>&#128190;</span> Download Original
                 </a>
                 <button type="button" class="btn-lightbox-close" onclick="closePosterModal()" aria-label="Close poster viewer" title="Close (Esc)">
@@ -520,8 +520,8 @@
         </div>
         <div class="poster-lightbox-body" onclick="closePosterModal()">
             <img id="lightboxPosterImg" 
-                 src="<%= request.getContextPath() %>/images/<%= event.getImage() %>" 
-                 alt="<%= event.getTitle() %> Full Poster" 
+                 src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(event.getImage()) %>" 
+                 alt="<%= util.SecurityUtil.escapeHtml(event.getTitle()) %> Full Poster" 
                  class="poster-lightbox-img"
                  onclick="event.stopPropagation()">
         </div>
@@ -554,13 +554,13 @@
             <!-- Flyer Preview & Download Strip -->
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; margin-bottom: 1rem;">
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <img src="<%= request.getContextPath() %>/images/<%= event.getImage() %>" alt="Flyer" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #86efac;" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
+                    <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(event.getImage()) %>" alt="Flyer" style="width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #86efac;" onerror="this.src='<%= request.getContextPath() %>/images/default_event.jpg'">
                     <div>
                         <strong style="color: #166534; font-size: 0.85rem; display: block;">Official Event Flyer Ready</strong>
                         <span style="font-size: 0.75rem; color: #15803d;">Download and attach this flyer alongside circular text</span>
                     </div>
                 </div>
-                <a href="<%= request.getContextPath() %>/images/<%= event.getImage() %>" download class="btn btn-outline btn-xs" style="background: #fff; color: #15803d; border-color: #86efac; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <a href="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(event.getImage()) %>" download class="btn btn-outline btn-xs" style="background: #fff; color: #15803d; border-color: #86efac; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg> <span>Download Flyer</span>
                 </a>
             </div>
@@ -568,7 +568,7 @@
             <label style="font-size: 0.825rem; font-weight: 700; color: #334155; margin-bottom: 6px; display: block;">
                 Formatted WhatsApp Notice Circular:
             </label>
-            <textarea id="broadcastMessageText" rows="11" class="form-control" style="font-family: inherit; font-size: 0.85rem; line-height: 1.5; background: #f8fafc; border: 1px solid #cbd5e1; resize: vertical;" readonly><%= "🚀 *LOKMANYA TILAK COLLEGE OF ENGINEERING*\n🏛 *" + event.getOrganizerName() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n📢 *" + event.getTitle() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n✨ *About the Opportunity:*\n" + (event.getShortDescription() != null && !event.getShortDescription().trim().isEmpty() ? event.getShortDescription() : "Join us for an exciting departmental opportunity and upskill with campus peers!") + "\n\n📅 *Date:* " + event.getFormattedDate() + "\n⏰ *Time:* " + event.getStartTime() + " - " + event.getEndTime() + "\n📍 *Venue:* " + event.getVenue() + "\n🎓 *Eligibility:* " + (event.getEligibility() != null ? event.getEligibility() : "Open to all LTCE students") + " (" + event.getDepartment() + ", " + event.getEligibleYear() + ")\n📝 *Attendance:* " + (event.hasAttendance() ? (event.isDutyLeaveProvided() ? "Official College Attendance Provided ✅" : "Attendance Not Provided") : "Attendance Provided") + "\n" + (event.hasBenefits() ? "🏆 *Certificates & Perks:* " + event.getBenefits() + "\n" : "") + "\n🔗 *Official Registration Link (CampusConnect):*\n" + request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort() + request.getContextPath() + "/event-details?id=" + event.getId() + "\n\n🖼 *ATTACHMENT NOTICE:*\n👆 *Please check the official event flyer attached above for complete schedule & highlights!*\n\n📞 *For Queries & Helpdesk:*\n" + (event.getOrganizerContact() != null && !event.getOrganizerContact().trim().isEmpty() ? event.getOrganizerContact() : "Contact Department Coordinator or Club Council Desk") + "\n━━━━━━━━━━━━━━━━━━━━━━━━━\n_Official Broadcast via LTCE CampusConnect Portal_" %></textarea>
+            <textarea id="broadcastMessageText" rows="11" class="form-control" style="font-family: inherit; font-size: 0.85rem; line-height: 1.5; background: #f8fafc; border: 1px solid #cbd5e1; resize: vertical;" readonly><%= util.SecurityUtil.escapeHtml("🚀 *LOKMANYA TILAK COLLEGE OF ENGINEERING*\n🏛 *" + event.getOrganizerName() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n📢 *" + event.getTitle() + "*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n✨ *About the Opportunity:*\n" + (event.getShortDescription() != null && !event.getShortDescription().trim().isEmpty() ? event.getShortDescription() : "Join us for an exciting departmental opportunity and upskill with campus peers!") + "\n\n📅 *Date:* " + event.getFormattedDate() + "\n⏰ *Time:* " + event.getStartTime() + " - " + event.getEndTime() + "\n📍 *Venue:* " + event.getVenue() + "\n🎓 *Eligibility:* " + (event.getEligibility() != null ? event.getEligibility() : "Open to all LTCE students") + " (" + event.getDepartment() + ", " + event.getEligibleYear() + ")\n📝 *Attendance:* " + (event.hasAttendance() ? (event.isDutyLeaveProvided() ? "Official College Attendance Provided ✅" : "Attendance Not Provided") : "Attendance Provided") + "\n" + (event.hasBenefits() ? "🏆 *Certificates & Perks:* " + event.getBenefits() + "\n" : "") + "\n🔗 *Official Registration Link (CampusConnect):*\n" + request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort() + request.getContextPath() + "/event-details?id=" + event.getId() + "\n\n🖼 *ATTACHMENT NOTICE:*\n👆 *Please check the official event flyer attached above for complete schedule & highlights!*\n\n📞 *For Queries & Helpdesk:*\n" + (event.getOrganizerContact() != null && !event.getOrganizerContact().trim().isEmpty() ? event.getOrganizerContact() : "Contact Department Coordinator or Club Council Desk") + "\n━━━━━━━━━━━━━━━━━━━━━━━━━\n_Official Broadcast via LTCE CampusConnect Portal_") %></textarea>
 
             <div id="copyNoticeAlert" style="display: none; margin-top: 10px; padding: 8px 12px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; color: #065f46; font-size: 0.8rem; font-weight: 600;">
                 &#10003; <strong>Copied to clipboard!</strong> Now paste this in your WhatsApp group and attach the downloaded flyer image!

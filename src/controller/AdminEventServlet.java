@@ -159,9 +159,14 @@ public class AdminEventServlet extends HttpServlet {
                 req.setAttribute("attendees", attendees);
             }
             String statusParam = req.getParameter("status");
-            if (statusParam != null && !statusParam.trim().isEmpty()) {
-                req.setAttribute("initialStatus", statusParam.trim());
+            String safeInitialStatus = "";
+            if (statusParam != null) {
+                String upper = statusParam.trim().toUpperCase(java.util.Locale.ROOT);
+                if ("ATTENDED".equals(upper) || "CONFIRMED".equals(upper) || "CANCELLED".equals(upper) || "ALL".equals(upper)) {
+                    safeInitialStatus = upper;
+                }
             }
+            req.setAttribute("initialStatus", safeInitialStatus);
             req.getRequestDispatcher("/admin/registrations.jsp").forward(req, resp);
 
         } else if ("/admin/export-registrations".equals(path)) {

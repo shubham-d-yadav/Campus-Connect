@@ -319,6 +319,54 @@ public class SecurityUtil {
     }
 
     /**
+     * Escapes text for safe embedding inside a single- or double-quoted JavaScript string literal.
+     */
+    public static String escapeJs(String input) {
+        if (input == null) return "";
+        StringBuilder sb = new StringBuilder(input.length() * 2);
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            switch (c) {
+                case '\\': sb.append("\\\\"); break;
+                case '\'': sb.append("\\u0027"); break;
+                case '"': sb.append("\\u0022"); break;
+                case '<': sb.append("\\u003C"); break;
+                case '>': sb.append("\\u003E"); break;
+                case '&': sb.append("\\u0026"); break;
+                case '/': sb.append("\\/"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (c < 0x20 || c == 0x2028 || c == 0x2029) {
+                        sb.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    public static String getRootAdminEmail() {
+        String root = System.getenv("ROOT_ADMIN_EMAIL");
+        if (root != null && !root.trim().isEmpty()) {
+            return root.trim().toLowerCase(java.util.Locale.ROOT);
+        }
+        String init = System.getenv("INITIAL_ADMIN_EMAIL");
+        if (init != null && !init.trim().isEmpty()) {
+            return init.trim().toLowerCase(java.util.Locale.ROOT);
+        }
+        return "";
+    }
+
+    public static boolean isRootAdminEmail(String email) {
+        if (email == null || email.trim().isEmpty()) return false;
+        String root = getRootAdminEmail();
+        return !root.isEmpty() && root.equalsIgnoreCase(email.trim());
+    }
+
+    /**
      * Strips dangerous tags, script schemes, and event handlers from text inputs before database persistence.
      */
     public static String sanitize(String input) {
@@ -479,10 +527,10 @@ public class SecurityUtil {
 
     private static java.util.Set<String> getAllowedOriginHosts() {
         String env = System.getenv("ALLOWED_ORIGINS");
-        if (env == null || env.trim().isEmpty()) {
-            env = "campus-connect-ltceclg.vercel.app,campusconnect-ltce.onrender.com";
-        }
         java.util.Set<String> hosts = new java.util.HashSet<>();
+        if (env == null || env.trim().isEmpty()) {
+            return hosts;
+        }
         for (String raw : env.split(",")) {
             String h = raw.trim().toLowerCase(java.util.Locale.ROOT);
             if (h.startsWith("https://")) h = h.substring(8);

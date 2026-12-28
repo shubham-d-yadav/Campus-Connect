@@ -517,7 +517,7 @@ public class UserDAO {
     public boolean removeFacultyCoordinator(int userId, int requestingAdminId) {
         if (userId <= 0 || userId == requestingAdminId) return false;
         User target = getUserById(userId);
-        if (target == null || ("admin.ltce@gmail.com".equalsIgnoreCase(target.getEmail()) || "admin@campusconnect.com".equalsIgnoreCase(target.getEmail()))) {
+        if (target == null || SecurityUtil.isRootAdminEmail(target.getEmail())) {
             return false; // Root super admin cannot be revoked
         }
         String sql = "UPDATE users SET role = 'STUDENT', slot_type = NULL, club_name = NULL WHERE id = ?";

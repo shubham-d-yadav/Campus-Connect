@@ -40,6 +40,11 @@ credentials.json
 *.tmp
 *.swp
 *~
+backups/
+uploads/
+*.sql
+*.sql.gz
+*.dump
 
 # Architecture documentation manuals (Local personal reference only)
 CampusConnect_Complete_System_Architecture_Manual.*

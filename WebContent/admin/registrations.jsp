@@ -1922,8 +1922,7 @@ function updatePrintTime() {
 
 window.addEventListener('DOMContentLoaded', function() {
     updatePrintTime();
-    var urlParams = new URLSearchParams(window.location.search);
-    var initStatus = urlParams.get('status') || '<%= request.getAttribute("initialStatus") != null ? request.getAttribute("initialStatus") : "" %>';
+    var initStatus = '<%= util.SecurityUtil.escapeJs(request.getAttribute("initialStatus") != null ? String.valueOf(request.getAttribute("initialStatus")) : "") %>';
     if (initStatus === 'ATTENDED') {
         setAdminView('ATTENDED');
     }

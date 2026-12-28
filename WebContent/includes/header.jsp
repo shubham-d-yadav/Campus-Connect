@@ -48,7 +48,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <title><%= (request.getAttribute("pageTitle") != null) ? request.getAttribute("pageTitle") + " | " : "" %>CampusConnect &bull; Lokmanya Tilak College of Engineering</title>
+    <title><%= (request.getAttribute("pageTitle") != null) ? util.SecurityUtil.escapeHtml(String.valueOf(request.getAttribute("pageTitle"))) + " | " : "" %>CampusConnect &bull; Lokmanya Tilak College of Engineering</title>
     
     <!-- Favicon using Official CampusConnect Emblem -->
     <link rel="icon" type="image/png" href="<%= cp %>/images/favicon.png">

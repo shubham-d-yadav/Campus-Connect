@@ -1580,7 +1580,7 @@
                         <tbody>
                             <% if (facultyCoordinators != null && !facultyCoordinators.isEmpty()) { 
                                 for (User fc : facultyCoordinators) { 
-                                    boolean isRootAdmin = ("admin.ltce@gmail.com".equalsIgnoreCase(fc.getEmail()) || "admin@campusconnect.com".equalsIgnoreCase(fc.getEmail()));
+                                    boolean isRootAdmin = util.SecurityUtil.isRootAdminEmail(fc.getEmail());
                                     boolean isSelf = fc.getId() == adminUser.getId();
                             %>
                                 <tr>
@@ -1938,7 +1938,7 @@
                         <div style="display:grid; grid-template-columns: 1fr 1fr 2fr; gap:12px; margin-bottom:12px;">
                             <div>
                                 <label class="form-label" style="font-size:0.775rem;">Department</label>
-                                <input type="text" name="department" class="form-control" value="<%= adminUser.getDepartment() %>" required style="font-size:0.85rem;">
+                                <input type="text" name="department" class="form-control" value="<%= util.SecurityUtil.escapeHtml(adminUser.getDepartment()) %>" required style="font-size:0.85rem;">
                             </div>
                             <div>
                                 <label class="form-label" style="font-size:0.775rem;">Academic Year</label>

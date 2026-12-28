@@ -103,25 +103,25 @@
                 <div class="featured-badge <%= featured.isPastEvent() ? "concluded" : "" %>">
                     <%= featured.isPastEvent() ? "Concluded Event" : "Featured Event" %>
                 </div>
-                <h2 class="featured-title"><%= featured.getTitle() %></h2>
+                <h2 class="featured-title"><%= util.SecurityUtil.escapeHtml(featured.getTitle()) %></h2>
                 
                 <div class="featured-meta">
                     <span style="display:inline-flex; align-items:center; gap:5px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                        <%= featured.getFormattedDate() %> &bull; <%= featured.getStartTime() %>
+                        <%= featured.getFormattedDate() %> &bull; <%= util.SecurityUtil.escapeHtml(featured.getStartTime()) %>
                     </span>
                     <span style="display:inline-flex; align-items:center; gap:5px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                        <%= featured.getVenue() %>
+                        <%= util.SecurityUtil.escapeHtml(featured.getVenue()) %>
                     </span>
                     <span style="display:inline-flex; align-items:center; gap:5px;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-                        <%= featured.getOrganizerName() %>
+                        <%= util.SecurityUtil.escapeHtml(featured.getOrganizerName()) %>
                     </span>
                 </div>
 
                 <p class="featured-desc">
-                    <%= featured.getShortDescription() %>
+                    <%= util.SecurityUtil.escapeHtml(featured.getShortDescription()) %>
                 </p>
 
                 <div class="featured-actions">
@@ -137,7 +137,7 @@
                 </div>
             </div>
             <div class="featured-image-wrapper">
-                <img src="<%= request.getContextPath() %>/images/<%= featured.getImage() %>" alt="<%= featured.getTitle() %>" onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'">
+                <img src="<%= request.getContextPath() %>/images/<%= util.SecurityUtil.escapeHtml(featured.getImage()) %>" alt="<%= util.SecurityUtil.escapeHtml(featured.getTitle()) %>" onerror="this.src='<%= request.getContextPath() %>/images/gdg_hacktoberfest.jpg'">
             </div>
         </div>
     <% } %>
@@ -265,28 +265,28 @@
 
                 <div class="event-card-body">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
-                        <span class="event-dept-tag" style="margin-bottom:0;"><%= e.getDepartment() %> &bull; <%= e.getEligibleYear() %></span>
+                        <span class="event-dept-tag" style="margin-bottom:0;"><%= util.SecurityUtil.escapeHtml(e.getDepartment()) %> &bull; <%= util.SecurityUtil.escapeHtml(e.getEligibleYear()) %></span>
                         <% if (e.isDutyLeaveProvided()) { %>
                             <span style="font-size:0.675rem; font-weight:700; color:#166534; background:#dcfce7; border:1px solid #bbf7d0; padding:1px 6px; border-radius:4px; flex-shrink:0;" title="Attendance Provided">
                                 &#127891; Attendance
                             </span>
                         <% } %>
                     </div>
-                    <h3 class="event-card-title"><%= e.getTitle() %></h3>
-                    <p class="event-card-desc"><%= e.getShortDescription() %></p>
+                    <h3 class="event-card-title"><%= util.SecurityUtil.escapeHtml(e.getTitle()) %></h3>
+                    <p class="event-card-desc"><%= util.SecurityUtil.escapeHtml(e.getShortDescription()) %></p>
 
                     <div class="event-meta-list">
                         <div class="event-meta-item">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                            <span><%= e.getFormattedDate() %> &bull; <%= e.getStartTime() %></span>
+                            <span><%= e.getFormattedDate() %> &bull; <%= util.SecurityUtil.escapeHtml(e.getStartTime()) %></span>
                         </div>
                         <div class="event-meta-item">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                            <span><%= e.getVenue() %></span>
+                            <span><%= util.SecurityUtil.escapeHtml(e.getVenue()) %></span>
                         </div>
                         <div class="event-meta-item event-organizer-row">
-                            <img src="<%= request.getContextPath() %>/images/clubs/<%= e.getClubLogo() %>?v=3.0" alt="<%= e.getOrganizerName() %>" class="club-logo-mini" onerror="this.src='<%= request.getContextPath() %>/images/clubs/ltce.svg'">
-                            <span><%= e.getOrganizerName() %></span>
+                            <img src="<%= request.getContextPath() %>/images/clubs/<%= util.SecurityUtil.escapeHtml(e.getClubLogo()) %>?v=3.0" alt="<%= util.SecurityUtil.escapeHtml(e.getOrganizerName()) %>" class="club-logo-mini" onerror="this.src='<%= request.getContextPath() %>/images/clubs/ltce.svg'">
+                            <span><%= util.SecurityUtil.escapeHtml(e.getOrganizerName()) %></span>
                         </div>
                     </div>
 
