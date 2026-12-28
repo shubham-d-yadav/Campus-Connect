@@ -106,7 +106,7 @@ def main():
         "removeAvatar": "false"
     }
     body, ctype = encode_multipart_formdata(post_fields, {})
-    req = urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype})
+    req = urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype, "Origin": "http://localhost:8080"})
     resp = opener.open(req)
     updated_html = resp.read().decode("utf-8")
     assert "profile_updated" in resp.geturl() or "profile_updated" in updated_html, "profile_updated feedback missing"
@@ -119,7 +119,7 @@ def main():
     post_fields["csrfToken"] = csrf
     post_fields["presetAvatar"] = "avatar-2.svg"
     body, ctype = encode_multipart_formdata(post_fields, {})
-    req = urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype})
+    req = urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype, "Origin": "http://localhost:8080"})
     resp = opener.open(req)
     preset_html = resp.read().decode("utf-8")
     assert "avatar-2.svg" in preset_html, "Preset avatar avatar-2.svg not rendered in profile"
@@ -140,7 +140,7 @@ def main():
         "avatarFile": ("my_test_photo.png", png_bytes, "image/png")
     }
     body, ctype = encode_multipart_formdata(post_fields, files)
-    req = urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype})
+    req = urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype, "Origin": "http://localhost:8080"})
     resp = opener.open(req)
     custom_avatar_html = resp.read().decode("utf-8")
     assert "avatar_" in custom_avatar_html, "Custom uploaded avatar filename not found in profile HTML"
@@ -161,18 +161,19 @@ def main():
         "newPassword": "newStudentPassword@2026",
         "confirmPassword": "newStudentPassword@2026"
     }).encode("utf-8")
-    resp = opener.open(urllib.request.Request(f"{BASE_URL}/profile", data=pwd_bad_data))
+    resp = opener.open(urllib.request.Request(f"{BASE_URL}/profile", data=pwd_bad_data, headers={"Origin": "http://localhost:8080"}))
     assert "invalid_current_password" in resp.geturl(), "Wrong password did not fail!"
     print("PASS 6a: Invalid current password correctly rejected!")
 
     # 6b: Valid password upgrade
+    tmp_pass = f"TempPass@{os.getpid()}!Aa"
     csrf, _ = get_csrf(opener, f"{BASE_URL}/profile")
     pwd_good_data = urllib.parse.urlencode({
         "action": "change_password",
         "csrfToken": csrf,
         "currentPassword": stu_pass,
-        "newPassword": "studentNewPassword@2026",
-        "confirmPassword": "studentNewPassword@2026"
+        "newPassword": tmp_pass,
+        "confirmPassword": tmp_pass
     }).encode("utf-8")
     resp = opener.open(urllib.request.Request(f"{BASE_URL}/profile", data=pwd_good_data, headers={"Origin": "http://localhost:8080"}))
     assert "password_changed" in resp.geturl(), "Valid password change failed!"
@@ -181,7 +182,7 @@ def main():
     # 6c: Verify new password can authenticate
     new_cj = http.cookiejar.CookieJar()
     new_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(new_cj))
-    login_res = login(new_opener, stu_email, "studentNewPassword@2026")
+    login_res = login(new_opener, stu_email, tmp_pass)
     assert "dashboard" in login_res or "Aarav" in login_res, "Login with updated password failed!"
     print("PASS 6c: Authentication with new password verified!")
 
@@ -190,7 +191,7 @@ def main():
     pwd_restore_data = urllib.parse.urlencode({
         "action": "change_password",
         "csrfToken": csrf,
-        "currentPassword": "studentNewPassword@2026",
+        "currentPassword": tmp_pass,
         "newPassword": stu_pass,
         "confirmPassword": stu_pass
     }).encode("utf-8")
@@ -212,7 +213,7 @@ def main():
         "removeAvatar": "false"
     }
     r_body, r_ctype = encode_multipart_formdata(restore_student_fields, {})
-    new_opener.open(urllib.request.Request(f"{BASE_URL}/profile", data=r_body, headers={"Content-Type": r_ctype}))
+    new_opener.open(urllib.request.Request(f"{BASE_URL}/profile", data=r_body, headers={"Content-Type": r_ctype, "Origin": "http://localhost:8080"}))
     print("PASS 6e: Original student details restored cleanly!")
 
     # CHECK 7: Club President Profile View

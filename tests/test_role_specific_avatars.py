@@ -22,7 +22,7 @@ def login(opener, email, password):
         "email": email,
         "password": password
     }).encode("utf-8")
-    resp = opener.open(urllib.request.Request(f"{BASE_URL}/login", data=data))
+    resp = opener.open(urllib.request.Request(f"{BASE_URL}/login", data=data, headers={"Origin": "http://localhost:8080"}))
     return resp.read().decode("utf-8")
 
 def encode_multipart_formdata(fields, files):
@@ -182,7 +182,7 @@ def main():
         "presetAvatar": "avatar-student-ai.svg"
     }
     body, ctype = encode_multipart_formdata(stud_post, {})
-    res_stud = opener_stud.open(urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype}))
+    res_stud = opener_stud.open(urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype, "Origin": "http://localhost:8080"}))
     res_stud_html = res_stud.read().decode("utf-8")
     assert "avatar-student-ai.svg" in res_stud_html, "Student avatar-student-ai.svg not updated"
     assert "Active" in res_stud_html, "Active badge not displayed for selected avatar"
@@ -200,7 +200,7 @@ def main():
         "presetAvatar": "avatar-pres-event.svg"
     }
     body, ctype = encode_multipart_formdata(pres_post, {})
-    res_pres = opener_pres.open(urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype}))
+    res_pres = opener_pres.open(urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype, "Origin": "http://localhost:8080"}))
     res_pres_html = res_pres.read().decode("utf-8")
     assert "avatar-pres-event.svg" in res_pres_html, "President avatar-pres-event.svg not updated"
     assert "Active" in res_pres_html, "Active badge not displayed for selected avatar"
@@ -218,7 +218,7 @@ def main():
         "presetAvatar": "avatar-fac-reviewer.svg"
     }
     body, ctype = encode_multipart_formdata(fac_post, {})
-    res_fac = opener_fac.open(urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype}))
+    res_fac = opener_fac.open(urllib.request.Request(f"{BASE_URL}/profile", data=body, headers={"Content-Type": ctype, "Origin": "http://localhost:8080"}))
     res_fac_html = res_fac.read().decode("utf-8")
     assert "avatar-fac-reviewer.svg" in res_fac_html, "Faculty avatar-fac-reviewer.svg not updated"
     assert "Active" in res_fac_html, "Active badge not displayed for selected avatar"

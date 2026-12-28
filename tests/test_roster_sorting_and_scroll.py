@@ -61,13 +61,15 @@ def main():
     assert "COALESCE(NULLIF(TRIM(u.prn), ''), '') ASC" in dao_src, "SQL PRN/Roll No sorting missing in RegistrationDAO.java"
     print("PASS 5: SQL Division & Roll No sorting verified in RegistrationDAO.java!")
 
-    with open("src/util/DBConnection.java", "r", encoding="utf-8") as f:
-        db_src = f.read()
+    with open("WebContent/WEB-INF/classes/db/migration/V7__roster_sorting_indexes.sql", "r", encoding="utf-8") as f:
+        v7_src = f.read()
+    with open("WebContent/WEB-INF/classes/db/migration/V5__shared_rate_limits_and_sessions.sql", "r", encoding="utf-8") as f:
+        v5_src = f.read()
 
-    assert "idx_users_div_prn" in db_src, "idx_users_div_prn composite index missing in DBConnection.java"
-    assert "idx_users_yr_div_prn" in db_src, "idx_users_yr_div_prn composite index missing in DBConnection.java"
-    assert "idx_reg_event_user" in db_src, "idx_reg_event_user composite index missing in DBConnection.java"
-    print("PASS 6: Large dataset composite B-Tree indexes verified in DBConnection.java!")
+    assert "idx_users_div_prn" in v7_src, "idx_users_div_prn composite index missing in V7__roster_sorting_indexes.sql"
+    assert "idx_users_yr_div_prn" in v7_src, "idx_users_yr_div_prn composite index missing in V7__roster_sorting_indexes.sql"
+    assert "idx_reg_event_status_user" in v5_src, "registration composite index missing in V5__shared_rate_limits_and_sessions.sql"
+    print("PASS 6: Large dataset composite B-Tree indexes verified in Flyway migrations!")
 
     # 4. Live HTTP verification
     cj = http.cookiejar.CookieJar()

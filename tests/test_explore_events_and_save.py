@@ -76,13 +76,16 @@ def main():
 
     # 3. TEST ASYNC SAVE / BOOKMARK FLOW
     post_csrf = re.search(r'var csrfToken = "([^"]+)"', dash_html).group(1)
-    test_event_id = "20"
+    ev_match = re.search(r'event-details\?id=(\d+)', dash_html)
+    assert ev_match, "No event-details link found on /dashboard"
+    test_event_id = ev_match.group(1)
 
     # Step A: Toggle Save ON
     params = urllib.parse.urlencode({"eventId": test_event_id, "ajax": "true", "csrfToken": post_csrf}).encode("utf-8")
     req = urllib.request.Request(f"{BASE_URL}/toggle-save", data=params, headers={
         "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-        "X-CSRF-Token": post_csrf
+        "X-CSRF-Token": post_csrf,
+        "Origin": "http://localhost:8080"
     })
     res = opener.open(req)
     assert res.getcode() == 200, f"Expected 200 OK from /toggle-save, got {res.getcode()}"

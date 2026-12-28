@@ -84,7 +84,7 @@ def main():
         "eventId": str(target_event_id),
         "certificateDriveUrl": "https://evil-phishing.com/fake-drive"
     }).encode("utf-8")
-    bad_resp = admin_opener.open(urllib.request.Request(f"{BASE_URL}/admin/update-certificate-link", data=bad_data))
+    bad_resp = admin_opener.open(urllib.request.Request(f"{BASE_URL}/admin/update-certificate-link", data=bad_data, headers={"Origin": "http://localhost:8080"}))
     assert "invalid_drive_url" in bad_resp.geturl(), f"Invalid Drive URL should be rejected, got {bad_resp.geturl()}"
 
     # Test valid Google Drive URL save
@@ -94,7 +94,7 @@ def main():
         "eventId": str(target_event_id),
         "certificateDriveUrl": drive_link
     }).encode("utf-8")
-    good_resp = admin_opener.open(urllib.request.Request(f"{BASE_URL}/admin/update-certificate-link", data=good_data))
+    good_resp = admin_opener.open(urllib.request.Request(f"{BASE_URL}/admin/update-certificate-link", data=good_data, headers={"Origin": "http://localhost:8080"}))
     assert "certificate_updated" in good_resp.geturl(), f"Valid Drive URL failed to save: {good_resp.geturl()}"
     print(f"PASS 3: Organizer Drive URL validation & persistence verified for event #{target_event_id}!")
 
@@ -135,7 +135,7 @@ def main():
             "csrfToken": adm_csrf2,
             "eventId": fb_ev_id,
             "certificateDriveUrl": drive_link
-        }).encode("utf-8")))
+        }).encode("utf-8"), headers={"Origin": "http://localhost:8080"}))
 
         # 5a. Ensure /certificate is blocked BEFORE feedback
         try:
@@ -152,7 +152,7 @@ def main():
             "rating": "5",
             "comments": "Great session!",
             "redirect": "my-registrations"
-        }).encode("utf-8")))
+        }).encode("utf-8"), headers={"Origin": "http://localhost:8080"}))
         assert "feedback_submitted" in fb_resp.geturl(), f"Feedback submission failed: {fb_resp.geturl()}"
 
         # 5c. Duplicate feedback submission handled gracefully
@@ -162,7 +162,7 @@ def main():
             "rating": "5",
             "comments": "Duplicate test",
             "redirect": "my-registrations"
-        }).encode("utf-8")))
+        }).encode("utf-8"), headers={"Origin": "http://localhost:8080"}))
         assert "feedback_already_submitted" in dup_resp.geturl(), f"Duplicate feedback not handled: {dup_resp.geturl()}"
 
         # 5d. Ensure /certificate NOW redirects to Google Drive

@@ -262,7 +262,7 @@ $clickResp2 = & curl.exe -s -i -b "scratch_student_cookies.txt" -c "scratch_stud
 $clickStatus2 = ($clickResp2 | Select-String "Location: (.*)").Matches.Groups[1].Value
 
 # Clean up temporary test event so DB remains 100% clean
-$delResp = & curl.exe -s -i -b "scratch_adm_tmp.txt" -d "id=$dynEventId&csrfToken=$tPostCsrf" "$baseUrl/admin/delete-event"
+$delResp = & curl.exe -s -i -b "scratch_adm_tmp.txt" -H "Origin: http://localhost:8080" -d "id=$dynEventId&csrfToken=$tPostCsrf" "$baseUrl/admin/delete-event"
 Remove-Item -Path "scratch_adm_tmp.txt" -ErrorAction SilentlyContinue
 
 if ($hasOneClickBtn -and $clickStatus1 -match "status=registered_success" -and $clickStatus2 -match "status=already_registered") {
@@ -279,16 +279,16 @@ Write-Host "`n[TEST 13] Club President Scoped Authorization & IDOR Cross-Club Bo
 # Login as GDG President
 $gdgInit = & curl.exe -s -i -c "scratch_gdg_cookies.txt" "$baseUrl/login"
 $gdgCsrf = ([regex]::Match($gdgInit, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
-$gdgLogin = & curl.exe -s -i -b "scratch_gdg_cookies.txt" -c "scratch_gdg_cookies.txt" `
-    -d "email=gdg.president@gmail.com&password=ltce@2026&csrfToken=$gdgCsrf" "$baseUrl/login"
+$gdgLogin = & curl.exe -s -i -b "scratch_gdg_cookies.txt" -c "scratch_gdg_cookies.txt" -H "Origin: http://localhost:8080" `
+    -d "email=$($env:TEST_PRESIDENT_EMAIL)&password=$($env:TEST_PRESIDENT_PASSWORD)&csrfToken=$gdgCsrf" "$baseUrl/login"
 
 # Handle first-time mandatory profile claim if pending
 $gdgDashPre = & curl.exe -s -i -b "scratch_gdg_cookies.txt" "$baseUrl/admin/dashboard"
 if ($gdgDashPre -match "claim-profile") {
     $claimPage = & curl.exe -s -b "scratch_gdg_cookies.txt" "$baseUrl/president/claim-profile"
     $claimCsrf = ([regex]::Match($claimPage, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
-    $null = & curl.exe -s -i -b "scratch_gdg_cookies.txt" -c "scratch_gdg_cookies.txt" `
-        -d "name=Harsh+Singh&email=gdg.president@gmail.com&phone=9876543210&prn=LTCE2026GDG&newPassword=ltce@2026&confirmPassword=ltce@2026&csrfToken=$claimCsrf" `
+    $null = & curl.exe -s -i -b "scratch_gdg_cookies.txt" -c "scratch_gdg_cookies.txt" -H "Origin: http://localhost:8080" `
+        -d "name=GDG+President&email=$($env:TEST_PRESIDENT_EMAIL)&phone=9876543210&prn=LTCE2026GDG&newPassword=$($env:TEST_PRESIDENT_PASSWORD)&confirmPassword=$($env:TEST_PRESIDENT_PASSWORD)&csrfToken=$claimCsrf" `
         "$baseUrl/president/claim-profile"
 }
 

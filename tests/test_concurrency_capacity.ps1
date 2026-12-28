@@ -23,20 +23,20 @@ $postCsrf = ([regex]::Match($createPage, 'name="csrfToken"\s+value="([^"]+)"')).
 $targetCapacity = 5
 $eventTitle = "High-Concurrency Benchmark Workshop $(Get-Random -Minimum 1000 -Maximum 9999)"
 
-$createResp = & curl.exe -s -i -b $admCookie `
+$createResp = & curl.exe -s -i -b $admCookie -H "Origin: http://localhost:8080" `
     -F "title=$eventTitle" `
     -F "shortDescription=Benchmarking concurrent capacity safety" `
     -F "description=Load testing event row locking" `
     -F "category=Technical" `
     -F "department=CSE (AI & ML)" `
     -F "eligibleYear=All Years" `
-    -F "eventDate=2026-11-30" `
+    -F "eventDate=2027-11-30" `
     -F "startTime=10:00 AM" `
     -F "endTime=12:00 PM" `
     -F "venue=Auditorium 1" `
     -F "organizerName=AIMSA" `
     -F "organizerContact=aimsa@ltce.in" `
-    -F "registrationDeadline=2026-11-29" `
+    -F "registrationDeadline=2027-11-29" `
     -F "maxParticipants=$targetCapacity" `
     -F "registrationMode=INTERNAL" `
     -F "status=Published" `
@@ -51,25 +51,26 @@ if (-not $eventId) {
 }
 Write-Host " Created Benchmark Event ID: $eventId with Max Participants = $targetCapacity" -ForegroundColor Green
 
-# Step 2: Provision 20 Distinct Student Sessions with Valid JSESSIONIDs and CSRF Tokens
+# Step 2: Log in 20 Pre-Seeded Student Sessions with Valid JSESSIONIDs and CSRF Tokens
 $concurrentStudents = 20
-Write-Host "`n[STEP 2] Provisioning $concurrentStudents Distinct Student Sessions..." -ForegroundColor Yellow
+Write-Host "`n[STEP 2] Logging in $concurrentStudents Distinct Student Sessions..." -ForegroundColor Yellow
 
 $students = @()
 for ($i = 1; $i -le $concurrentStudents; $i++) {
     $cFile = Join-Path $scriptDir "scratch_stud_$i.txt"
-    $init = & curl.exe -s -i -c $cFile "$baseUrl/register"
+    $init = & curl.exe -s -i -c $cFile "$baseUrl/login"
     $csrf = ([regex]::Match($init, 'name="csrfToken"\s+value="([^"]+)"')).Groups[1].Value
-    $email = "loadtest.student$i.$(Get-Random -Minimum 10000 -Maximum 99999)@campusconnect.com"
-    $pwd = "TestPass123!"
+    $email = "conc_stu_$i@ltce.in"
+    $pwd = $env:TEST_STUDENT_PASSWORD
 
-    # Register and automatically authenticate
-    $regResp = & curl.exe -s -i -b $cFile -c $cFile `
-        -d "name=TestStudent$i&email=$email&password=$pwd&confirmPassword=$pwd&department=CSE+(AI+%26+ML)&year=TE+-+3rd+Year&csrfToken=$csrf" "$baseUrl/register"
+    # Authenticate pre-seeded student
+    $regResp = & curl.exe -s -i -b $cFile -c $cFile -H "Origin: http://localhost:8080" `
+        -d "email=$email&password=$pwd&csrfToken=$csrf" "$baseUrl/login"
 
     # Extract JSESSIONID from cookie jar file
     $cookieContent = Get-Content $cFile -Raw
-    $jsessionId = ([regex]::Match($cookieContent, 'JSESSIONID\s+([A-Za-z0-9]+)')).Groups[1].Value
+    $jsessionId = ([regex]::Match($cookieContent, 'JSESSIONID\s+([^\s]+)')).Groups[1].Value
+    $sharedSid = ([regex]::Match($cookieContent, 'CC_SHARED_SID\s+([^\s]+)')).Groups[1].Value
 
     # Extract action CSRF token from event-details
     $detailsPage = & curl.exe -s -b $cFile "$baseUrl/event-details?id=$eventId"
@@ -92,21 +93,22 @@ $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $jobs = @()
 
 foreach ($s in $students) {
-    $jsId = $s.JSessionId
+    $cJar = $s.CookieFile
     $tok = $s.CsrfToken
     $sb = {
-        param($bUrl, $eId, $jsId, $tok, $studId)
+        param($bUrl, $eId, $cJar, $tok, $studId)
         $t0 = [System.Diagnostics.Stopwatch]::StartNew()
-        $resp = & curl.exe -s -i -H "Cookie: JSESSIONID=$jsId" -d "eventId=$eId&csrfToken=$tok" "$bUrl/register-event"
+        $resp = & curl.exe -s -i -H "Origin: http://localhost:8080" -b $cJar -d "eventId=$eId&csrfToken=$tok" "$bUrl/register-event"
         $t0.Stop()
-        $loc = ($resp | Select-String "Location: (.*)").Matches.Groups[1].Value
+        $locMatch = [regex]::Match(($resp -join "`n"), 'Location:\s*([^\r\n]+)')
+        $loc = if ($locMatch.Success) { $locMatch.Groups[1].Value.Trim() } else { "NO_LOCATION" }
         [PSCustomObject]@{
             StudentId = $studId
             Location = $loc
             ElapsedMs = $t0.ElapsedMilliseconds
         }
     }
-    $jobs += Start-Job -ScriptBlock $sb -ArgumentList $baseUrl, $eventId, $jsId, $tok, $s.Id
+    $jobs += Start-Job -ScriptBlock $sb -ArgumentList $baseUrl, $eventId, $cJar, $tok, $s.Id
 }
 
 # Wait for all background requests to complete
@@ -150,7 +152,7 @@ $p99 = $sorted[$p99Index]
 
 # Verify with Database via Admin Attendees endpoint
 $attendeesHtml = & curl.exe -s -b $admCookie "$baseUrl/admin/registrations?eventId=$eventId"
-$confirmedMatches = ([regex]::Matches($attendeesHtml, 'TestStudent')).Count
+$confirmedMatches = ([regex]::Matches($attendeesHtml, 'Conc Student')).Count
 
 $colorSuccess = if ($successCount -eq $targetCapacity) { "Green" } else { "Red" }
 $colorFull = if ($eventFullCount -eq ($concurrentStudents - $targetCapacity)) { "Green" } else { "Red" }
@@ -178,7 +180,7 @@ Write-Host "-----------------------------------------------------------------" -
 
 # Step 5: Clean Up Test Artifacts
 Write-Host "`n[STEP 5] Cleaning Up Test Event and Cookies..." -ForegroundColor Yellow
-$delResp = & curl.exe -s -i -b $admCookie -d "id=$eventId&csrfToken=$postCsrf" "$baseUrl/admin/delete-event"
+$delResp = & curl.exe -s -i -b $admCookie -H "Origin: http://localhost:8080" -d "id=$eventId&csrfToken=$postCsrf" "$baseUrl/admin/delete-event"
 Remove-Item -Path $admCookie -ErrorAction SilentlyContinue
 for ($i = 1; $i -le $concurrentStudents; $i++) {
     $cFile = Join-Path $scriptDir "scratch_stud_$i.txt"
