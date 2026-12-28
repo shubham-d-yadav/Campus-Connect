@@ -65,6 +65,15 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq mysql-client
           chmod +x scripts/backup_mysql.sh scripts/restore_mysql.sh
+          MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" campusconnect_db -e "
+            INSERT INTO users (name, email, password, role, department, academic_year, email_verified, session_version)
+            VALUES ('Drill Student', 'drill_student@ltce.in', 'PBKDF2\$1000\$drill\$drill', 'STUDENT', 'CSE (AIML)', 'TE', TRUE, 1);
+            SET @u_id = LAST_INSERT_ID();
+            INSERT INTO events (title, short_description, description, category, department, eligible_year, event_date, start_time, end_time, venue, organizer_name, normalized_organizer, organizer_contact, registration_deadline, max_participants, eligibility, image, status, created_by)
+            VALUES ('Drill Event', 'Drill', 'Drill', 'Workshop', 'CSE (AIML)', 'All', '2027-10-01', '10:00', '12:00', 'LTCE', 'CSI AIML', 'csi aiml', 'events@ltce.in', '2027-09-30', 50, 'All', 'default.jpg', 'Published', 1);
+            SET @e_id = LAST_INSERT_ID();
+            INSERT INTO registrations (user_id, event_id, status) VALUES (@u_id, @e_id, 'CONFIRMED');
+          "
           MYSQL_DB=campusconnect_db ./scripts/backup_mysql.sh ./backups
           BACKUP_FILE="$(ls -1 ./backups/campusconnect_*.sql.gz | head -n 1)"
           MYSQL_DB=campusconnect_restore_drill ./scripts/restore_mysql.sh "$BACKUP_FILE"
