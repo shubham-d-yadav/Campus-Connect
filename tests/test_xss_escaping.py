@@ -52,7 +52,7 @@ def main():
         '      e.setEventDate(Date.valueOf("2027-12-01")); e.setStartTime("10:00"); e.setEndTime("12:00");'
         '      e.setVenue("<u>Hall</u>"); e.setOrganizerName("<b>Org</b>"); e.setOrganizerContact("x@ltce.in");'
         '      e.setRegistrationDeadline(Date.valueOf("2027-11-30")); e.setMaxParticipants(50);'
-        '      e.setEligibility("All"); e.setImage("default.jpg"); e.setStatus("Published"); e.setCreatedBy(1);'
+        '      e.setEligibility("All"); e.setImage("default_event.jpg"); e.setStatus("Published"); e.setCreatedBy(1);'
         '      d.createEvent(e); System.out.println("XSS_ID=" + e.getId());'
         '    } else { d.deleteEvent(Integer.parseInt(a[1])); }'
         '  }'

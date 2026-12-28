@@ -402,11 +402,11 @@
                                 <%= util.SecurityUtil.escapeHtml(ev.getCategory()) %>
                             </span>
                             <% if (ev.isExternalForm()) { %>
-                                <span style="position:absolute; bottom:12px; left:12px; background:rgba(15,23,42,0.85); color:#60a5fa; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(96,165,250,0.3); z-index:2;">
+                                <span style="position:absolute; bottom:12px; right:12px; background:rgba(15,23,42,0.85); color:#60a5fa; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(96,165,250,0.3); z-index:2;">
                                     📋 Google Form
                                 </span>
                             <% } else { %>
-                                <span style="position:absolute; bottom:12px; left:12px; background:rgba(15,23,42,0.85); color:#4ade80; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(74,222,128,0.3); z-index:2;">
+                                <span style="position:absolute; bottom:12px; right:12px; background:rgba(15,23,42,0.85); color:#4ade80; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; backdrop-filter:blur(4px); border:1px solid rgba(74,222,128,0.3); z-index:2;">
                                     ⚡ 1-Click Pass
                                 </span>
                             <% } %>

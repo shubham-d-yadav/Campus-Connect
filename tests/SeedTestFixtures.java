@@ -112,7 +112,7 @@ public class SeedTestFixtures {
                         "event_date, start_time, end_time, venue, organizer_name, normalized_organizer, organizer_contact, registration_deadline, " +
                         "max_participants, eligibility, image, status, created_by) VALUES " +
                         "(1, 'GDG x Hacktoberfest Orientation', 'Open Source orientation', 'Open Source orientation', 'Technical', 'Computer Engineering', 'All Years', " +
-                        "'2027-10-06', '14:00', '16:30', 'Auditorium', 'GDG on Campus LTCE', 'gdg on campus ltce', 'gdg@ltce.in', '2027-10-05', 200, 'All', 'default.jpg', 'Published', ?)")) {
+                        "'2027-10-06', '14:00', '16:30', 'Auditorium', 'GDG on Campus LTCE', 'gdg on campus ltce', 'gdg@ltce.in', '2027-10-05', 200, 'All', 'gdg_hacktoberfest.jpg', 'Published', ?)")) {
                     ps.setInt(1, adminId);
                     ps.executeUpdate();
                 }
@@ -124,7 +124,7 @@ public class SeedTestFixtures {
                         "event_date, start_time, end_time, venue, organizer_name, normalized_organizer, organizer_contact, registration_deadline, " +
                         "max_participants, eligibility, image, status, created_by) VALUES " +
                         "(2, 'AIMSA Tech Workshop', 'Hands-on AI workshop', 'Hands-on AI workshop', 'Workshop', 'All', 'All Years', " +
-                        "'2025-10-15', '10:00', '13:00', 'Seminar Hall', 'AIMSA', 'aimsa', 'aimsa@ltce.in', '2025-10-14', 150, 'All', 'default.jpg', 'Completed', ?)")) {
+                        "'2025-10-15', '10:00', '13:00', 'Seminar Hall', 'AIMSA', 'aimsa', 'aimsa@ltce.in', '2025-10-14', 150, 'All', 'iic_aimsa_poster.jpg', 'Completed', ?)")) {
                     ps.setInt(1, adminId);
                     ps.executeUpdate();
                 }
@@ -136,7 +136,7 @@ public class SeedTestFixtures {
                         "event_date, start_time, end_time, venue, organizer_name, normalized_organizer, organizer_contact, registration_deadline, " +
                         "max_participants, eligibility, image, status, created_by) VALUES " +
                         "(3, 'CESA Coding Sprint', 'Competitive coding', 'Competitive coding', 'Competition', 'Computer Engineering', 'All Years', " +
-                        "'2027-11-20', '11:00', '15:00', 'Lab 301', 'CESA', 'cesa', 'cesa@ltce.in', '2027-11-19', 100, 'All', 'default.jpg', 'Published', ?)")) {
+                        "'2027-11-20', '11:00', '15:00', 'Lab 301', 'CESA', 'cesa', 'cesa@ltce.in', '2027-11-19', 100, 'All', 'cesa_codesprint.png', 'Published', ?)")) {
                     ps.setInt(1, adminId);
                     ps.executeUpdate();
                 }
