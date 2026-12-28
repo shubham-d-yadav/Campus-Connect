@@ -6344,6 +6344,10 @@ input.search-input,
     overflow: hidden;
 }
 
+.details-banner-wrapper.skeleton-shimmer {
+    min-height: 220px;
+}
+
 [data-theme="light"] .skeleton-shimmer,
 .light-theme .skeleton-shimmer,
 body:not([data-theme="dark"]) .skeleton-shimmer {

@@ -79,6 +79,6 @@
         </div>
     </footer>
 
-    <script src="<%= request.getContextPath() %>/js/main.js?v=6.7"></script>
+    <script src="<%= request.getContextPath() %>/js/main.js?v=6.8"></script>
 </body>
 </html>

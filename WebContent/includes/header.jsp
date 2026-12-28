@@ -65,7 +65,7 @@
     </noscript>
     
     <!-- Primary Stylesheet with bumped version for instant browser refresh -->
-    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=9.0">
+    <link rel="stylesheet" href="<%= cp %>/css/style.css?v=9.1">
     
     <% if (authUser != null) { 
         String sBrowserKey = (String) session.getAttribute("sessionBrowserKey");

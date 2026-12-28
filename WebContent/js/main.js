@@ -401,7 +401,7 @@ function filterByClub(clubName) {
  * and provides continuous user engagement while images and resources stream.
  */
 function initSkeletonPreloaders() {
-    const cardMediaList = document.querySelectorAll('.event-card-media, .club-card-banner, .featured-card');
+    const cardMediaList = document.querySelectorAll('.event-card-media, .club-card-banner, .featured-card, .ticket-banner-wrap, .card-media-wrap, .details-banner-wrapper');
     cardMediaList.forEach(wrap => {
         const img = wrap.querySelector('img');
         if (!img) return;
